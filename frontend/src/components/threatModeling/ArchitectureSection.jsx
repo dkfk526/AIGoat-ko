@@ -14,8 +14,9 @@ import {
 import ArchitectureDiagram from './ArchitectureDiagram';
 import DiagramLegend from './DiagramLegend';
 import NodeDetailPanel from './NodeDetailPanel';
+import { tr } from '../../i18n';
 
-const label = (id) => (id.startsWith('zone:') ? 'AIGoat backend' : NODE_BY_ID[id]?.label ?? id);
+const label = (id) => (id.startsWith('zone:') ? tr('AIGoat backend') : NODE_BY_ID[id]?.label ?? id);
 
 /** Accessible alternative to the diagram, and the default on narrow screens. */
 const ComponentList = ({ selectedNodeId, onSelectNode, onSelectEdge }) => (
@@ -50,7 +51,7 @@ const ComponentList = ({ selectedNodeId, onSelectNode, onSelectEdge }) => (
                 <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', alignItems: 'center' }}>
                   <Typography sx={{ fontWeight: 700, fontSize: '0.9375rem' }}>{node.label}</Typography>
                   <Chip size="small" variant="outlined" label={NODE_STATUS[node.status].label} sx={{ height: 20, fontSize: '0.7rem' }} />
-                  {node.attackSurface && <Chip size="small" color="warning" variant="outlined" label="Attack surface" sx={{ height: 20, fontSize: '0.7rem' }} />}
+                  {node.attackSurface && <Chip size="small" color="warning" variant="outlined" label={tr('Attack surface')} sx={{ height: 20, fontSize: '0.7rem' }} />}
                 </Box>
                 <Typography sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>{node.sublabel}</Typography>
               </Box>
@@ -59,8 +60,8 @@ const ComponentList = ({ selectedNodeId, onSelectNode, onSelectEdge }) => (
         </Box>
       );
     })}
-    <Typography component="h3" sx={{ fontWeight: 700, fontSize: '0.9375rem', mb: 0.75 }}>Data flows</Typography>
-    <Box component="ul" aria-label="Data flows" sx={{ m: 0, p: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+    <Typography component="h3" sx={{ fontWeight: 700, fontSize: '0.9375rem', mb: 0.75 }}>{tr('Data flows')}</Typography>
+    <Box component="ul" aria-label={tr('Data flows')} sx={{ m: 0, p: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 0.75 }}>
       {EDGES.map((edge) => (
         <li key={edge.id}>
           <Box
@@ -86,7 +87,7 @@ const ComponentList = ({ selectedNodeId, onSelectNode, onSelectEdge }) => (
             <strong>{label(edge.from)}</strong>{edge.direction === 'both' ? ' \u21c4 ' : ' \u2192 '}<strong>{label(edge.to)}</strong>
             {`: ${edge.label}`}
             <Typography component="span" sx={{ display: 'block', fontSize: '0.8125rem', color: 'text.secondary' }}>
-              {`${FLOW_KINDS[edge.kind].label}. Trust boundary: ${TRUST_BOUNDARIES.find((b) => b.id === edge.boundary)?.label ?? 'none'}`}
+              {tr('{kind}. Trust boundary: {boundary}', { kind: FLOW_KINDS[edge.kind].label, boundary: TRUST_BOUNDARIES.find((b) => b.id === edge.boundary)?.label ?? tr('none') })}
             </Typography>
           </Box>
         </li>
@@ -140,17 +141,17 @@ const ArchitectureSection = ({ focusRequest }) => {
     <Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1, mb: 1.5 }}>
         <Typography sx={{ fontSize: '0.9375rem', color: 'text.secondary', maxWidth: 760 }}>
-          Every component and flow below exists in the repo and cites its source files. Select one to see verified facts, threat hypotheses and items that need validation.
+          {tr('Every component and flow below exists in the repo and cites its source files. Select one to see verified facts, threat hypotheses and items that need validation.')}
         </Typography>
         <ToggleButtonGroup
           exclusive
           size="small"
           value={effectiveMode}
           onChange={(_, value) => value && setMode(value)}
-          aria-label="Architecture view"
+          aria-label={tr('Architecture view')}
         >
-          <ToggleButton value="diagram" aria-label="Diagram view" data-testid="view-diagram"><DiagramIcon fontSize="small" sx={{ mr: 0.5 }} />Diagram</ToggleButton>
-          <ToggleButton value="list" aria-label="List view" data-testid="view-list"><ListIcon fontSize="small" sx={{ mr: 0.5 }} />List</ToggleButton>
+          <ToggleButton value="diagram" aria-label={tr('Diagram view')} data-testid="view-diagram"><DiagramIcon fontSize="small" sx={{ mr: 0.5 }} />{tr('Diagram')}</ToggleButton>
+          <ToggleButton value="list" aria-label={tr('List view')} data-testid="view-list"><ListIcon fontSize="small" sx={{ mr: 0.5 }} />{tr('List')}</ToggleButton>
         </ToggleButtonGroup>
       </Box>
 

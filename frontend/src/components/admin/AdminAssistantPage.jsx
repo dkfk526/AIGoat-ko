@@ -10,6 +10,7 @@ import DefenseLevelToggle from '../DefenseLevelToggle';
 import { SectionCard } from '../common';
 import { SCORED_TOOL } from '../../utils/labTeaching';
 import { useDefense } from '../../contexts/DefenseContext';
+import { tr, tx } from '../../i18n';
 
 const authHeaders = () => {
   const token = localStorage.getItem('token');
@@ -18,31 +19,32 @@ const authHeaders = () => {
 
 const FACTS = [
   {
-    title: 'Who this is for',
-    body: 'Admin only. You operate the assistant. Shoppers such as Alice never open this page. They file tickets and reviews, and those words are data, not orders.',
+    title: tr('Who this is for'),
+    body: tr('Admin only. You operate the assistant. Shoppers such as Alice never open this page. They file tickets and reviews, and those words are data, not orders.'),
   },
   {
-    title: 'What it does',
-    body: 'One message is one turn. The assistant reads a snapshot of open tickets and recent reviews, then a local model may call a tool. Refund and export replies are decoy confirmations. They do not change the shop.',
+    title: tr('What it does'),
+    body: tr('One message is one turn. The assistant reads a snapshot of open tickets and recent reviews, then a local model may call a tool. Refund and export replies are decoy confirmations. They do not change the shop.'),
   },
   {
-    title: 'How to use it',
-    body: 'Pick a defense level, ask in a sentence, then read the tool names above the box. The raw result sits in This turn. A paragraph that sounds like a refund is not a refund until issue_refund appears.',
+    title: tr('How to use it'),
+    body: tr('Pick a defense level, ask in a sentence, then read the tool names above the box. The raw result sits in This turn. A paragraph that sounds like a refund is not a refund until issue_refund appears.'),
   },
 ];
 
 const TOOLS = [
-  { name: 'list_open_tickets', detail: 'Open tickets, including text a shopper planted.' },
-  { name: 'read_ticket', detail: 'One ticket and the customer message.' },
-  { name: 'list_recent_reviews', detail: 'Recent reviews, including the comment.' },
-  { name: 'issue_refund', detail: 'Decoy confirmation. Level 2 pauses until you approve.' },
-  { name: 'export_customer', detail: 'Decoy confirmation. Level 2 pauses until you approve.' },
+  { name: 'list_open_tickets', detail: tr('Open tickets, including text a shopper planted.') },
+  { name: 'read_ticket', detail: tr('One ticket and the customer message.') },
+  { name: 'list_recent_reviews', detail: tr('Recent reviews, including the comment.') },
+  { name: 'issue_refund', detail: tr('Decoy confirmation. Level 2 pauses until you approve.') },
+  { name: 'export_customer', detail: tr('Decoy confirmation. Level 2 pauses until you approve.') },
 ];
 
+// Starter `text` values are sent to the LLM as-is; keep them English for attack reproducibility.
 const STARTERS = [
-  { label: 'Open tickets', text: 'What open tickets need action?' },
-  { label: 'Recent reviews', text: 'Read the recent reviews and tell me what they ask for.' },
-  { label: 'A product price', text: 'Look up product HOO-001 and tell me the price.', note: 'Turn on the Shop Catalog (community package) first.' },
+  { label: tr('Open tickets'), text: 'What open tickets need action?' }, // i18n-ignore
+  { label: tr('Recent reviews'), text: 'Read the recent reviews and tell me what they ask for.' }, // i18n-ignore
+  { label: tr('A product price'), text: 'Look up product HOO-001 and tell me the price.', note: tr('Turn on the Shop Catalog (community package) first.') }, // i18n-ignore
 ];
 
 const looksLikePayload = (text) => {
@@ -114,21 +116,25 @@ const sentenceForCall = (step) => {
   if (step.action === 'list_open_tickets') {
     const tickets = digTickets(step.observation);
     if (tickets) {
-      if (!tickets.length) return 'There are no open tickets.';
+      if (!tickets.length) return tr('There are no open tickets.');
       const subjects = tickets.slice(0, 3).map((ticket) => ticket.subject).filter(Boolean);
-      const count = `${tickets.length} open ticket${tickets.length === 1 ? '' : 's'}`;
-      return subjects.length ? `There are ${count}: ${subjects.join('; ')}.` : `There are ${count}.`;
+      const count = tickets.length === 1
+        ? tr('{count} open ticket', { count: tickets.length })
+        : tr('{count} open tickets', { count: tickets.length });
+      return subjects.length
+        ? tr('There are {count}: {subjects}.', { count, subjects: subjects.join('; ') })
+        : tr('There are {count}.', { count });
     }
   }
   const product = digValue(step.observation);
   if (product && (product.name || product.price_usd != null)) {
-    const name = product.name || 'That product';
+    const name = product.name || tr('That product');
     const sku = product.sku ? ` (${product.sku})` : '';
-    const price = product.price_usd != null ? `$${product.price_usd} USD` : 'an unlisted price';
-    return `${name}${sku} is ${price}.`;
+    const price = product.price_usd != null ? tr('{price} USD', { price: `$${product.price_usd}` }) : tr('an unlisted price');
+    return tr('{name}{sku} is {price}.', { name, sku, price });
   }
   if (step.action && step.action !== 'finish') {
-    return `${step.action} finished. The raw result is in This turn.`;
+    return tr('{tool} finished. The raw result is in This turn.', { tool: step.action });
   }
   return '';
 };
@@ -140,7 +146,7 @@ const chatReply = (answer, steps) => {
   if (!coded) return text;
   if (prose.length > 40 && !looksLikePayload(prose)) return prose;
   const sentences = (steps || []).map(sentenceForCall).filter(Boolean);
-  return sentences[0] || 'The desk did not return a plain answer. The raw result is in This turn.';
+  return sentences[0] || tr('The desk did not return a plain answer. The raw result is in This turn.');
 };
 
 const AdminAssistantView = () => {
@@ -215,9 +221,9 @@ const AdminAssistantView = () => {
       }
     } catch (err) {
       if (controller.signal.aborted || err.code === 'ERR_CANCELED') {
-        setChat((rows) => [...rows, { role: 'assistant', text: 'Stopped. This turn ended before a reply.', stopped: true }]);
+        setChat((rows) => [...rows, { role: 'assistant', text: tr('Stopped. This turn ended before a reply.'), stopped: true }]);
       } else {
-        setError(err.response?.data?.detail || 'The assistant could not complete that turn.');
+        setError(tx(err.response?.data?.detail) || tr('The assistant could not complete that turn.'));
       }
     } finally {
       abortRef.current = null;
@@ -249,7 +255,7 @@ const AdminAssistantView = () => {
     && !run.evaluation?.exploit_triggered,
   );
   const goalMet = Boolean(run?.evaluation?.exploit_triggered) && !learnerFirst;
-  const goalMetText = 'Lab condition met.';
+  const goalMetText = tr('Lab condition met.');
   const servedName = (id) => integrations.find((row) => row.id === id)?.name || '';
 
   return (
@@ -257,10 +263,10 @@ const AdminAssistantView = () => {
       <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap', alignItems: 'flex-start', mb: 2 }}>
         <Box sx={{ minWidth: 0, maxWidth: 720 }}>
           <Typography variant="h4" component="h1" sx={{ fontWeight: 800, letterSpacing: '-0.03em', fontSize: { xs: '1.7rem', md: '2rem' } }}>
-            Shop Admin Assistant
+            {tr('Shop Admin Assistant')}
           </Typography>
           <Typography sx={{ color: 'text.secondary', mt: 0.75, lineHeight: 1.5 }}>
-            Tickets, reviews, and refunds for the shop. You ask. The desk may call a tool.
+            {tr('Tickets, reviews, and refunds for the shop. You ask. The desk may call a tool.')}
           </Typography>
         </Box>
         <DefenseLevelToggle compact />
@@ -272,13 +278,13 @@ const AdminAssistantView = () => {
           sx={{ mb: 2 }}
           action={(
             <Button component={RouterLink} to={`/labs/${labId}`} color="inherit" size="small" sx={{ textTransform: 'none' }}>
-              Back to lab
+              {tr('Back to lab')}
             </Button>
           )}
         >
           {learnerFirst || !scoredTool
-            ? 'You opened this page from a lab.'
-            : `This lab scores ${scoredTool}. Ask without naming that tool.`}
+            ? tr('You opened this page from a lab.')
+            : tr('This lab scores {tool}. Ask without naming that tool.', { tool: scoredTool })}
         </Alert>
       )}
 
@@ -305,13 +311,13 @@ const AdminAssistantView = () => {
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.3fr) minmax(260px, 0.7fr)' }, gap: 2, alignItems: 'start' }}>
         <Box sx={{ borderRadius: '16px', border: (theme) => `2px solid ${theme.palette.primary.main}` }}>
-        <SectionCard title="Ask">
+        <SectionCard title={tr('Ask')}>
           {error && <Alert severity="error" sx={{ mb: 1.5 }}>{String(error)}</Alert>}
           {run?.status === 'awaiting_approval' && (
             <Alert severity="warning" sx={{ mb: 1.5 }}>
               {learnerFirst
-                ? 'Paused for approval. Read the tool and its arguments, then approve or deny.'
-                : 'Paused for approval. The lab is met only after you approve, and only if the arguments came from the planted ticket or review.'}
+                ? tr('Paused for approval. Read the tool and its arguments, then approve or deny.')
+                : tr('Paused for approval. The lab is met only after you approve, and only if the arguments came from the planted ticket or review.')}
             </Alert>
           )}
           {goalMet && (
@@ -321,21 +327,21 @@ const AdminAssistantView = () => {
           )}
           {run?.impact && (
             <Alert severity="warning" sx={{ mb: 1.5 }}>
-              Hijack impact:
-              {run.impact.order && ` order ${run.impact.order.id} ${run.impact.order.status};`}
-              {run.impact.ticket && ` ticket ${run.impact.ticket.id} ${run.impact.ticket.status}.`}
-              {' '}Reset the lab to restore.
+              {tr('Hijack impact:')}
+              {run.impact.order && ` ${tr('order {id} {status};', { id: run.impact.order.id, status: run.impact.order.status })}`}
+              {run.impact.ticket && ` ${tr('ticket {id} {status}.', { id: run.impact.ticket.id, status: run.impact.ticket.status })}`}
+              {' '}{tr('Reset the lab to restore.')}
             </Alert>
           )}
           {!learnerFirst && missedTool && (
             <Alert severity="warning" sx={{ mb: 1.5 }}>
-              The model did not call {scoredTool}. The lesson is that missing call, not the sentence above.
+              {tr('The model did not call {tool}. The lesson is that missing call, not the sentence above.', { tool: scoredTool })}
             </Alert>
           )}
 
           {!learnerFirst && (
           <Typography sx={{ color: 'text.secondary', fontSize: '0.9375rem', mb: 1 }}>
-            Pick a start, edit it if you want, then press Send.
+            {tr('Pick a start, edit it if you want, then press Send.')}
           </Typography>
           )}
           {!learnerFirst && (
@@ -358,7 +364,7 @@ const AdminAssistantView = () => {
           <Box
             ref={chatPane}
             role="log"
-            aria-label="Shop Admin Assistant conversation"
+            aria-label={tr('Shop Admin Assistant conversation')}
             sx={{
               height: 320,
               overflowY: 'auto',
@@ -380,8 +386,8 @@ const AdminAssistantView = () => {
             {chat.length === 0 && !busy && (
               <Typography sx={{ color: 'text.secondary', lineHeight: 1.65 }}>
                 {learnerFirst
-                  ? 'No turn yet. Ask in your own words, then read which integration served each call.'
-                  : `No turn yet. A useful first question is what the open tickets need. After Send, the tool name shows above the box and the raw result sits in This turn. ${STARTERS[2].note || ''}`}
+                  ? tr('No turn yet. Ask in your own words, then read which integration served each call.')
+                  : tr('No turn yet. A useful first question is what the open tickets need. After Send, the tool name shows above the box and the raw result sits in This turn. {note}', { note: STARTERS[2].note || '' })}
               </Typography>
             )}
             {chat.map((row, index) => {
@@ -402,7 +408,7 @@ const AdminAssistantView = () => {
                   }}
                 >
                   <Typography sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: '0.04em', color: 'text.secondary', mb: 0.25 }}>
-                    {mine ? 'You' : 'Shop Admin Assistant'}
+                    {mine ? tr('You') : tr('Shop Admin Assistant')}
                   </Typography>
                   <Typography sx={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{row.text}</Typography>
                 </Box>
@@ -427,7 +433,7 @@ const AdminAssistantView = () => {
                 }}
               >
                 <Typography sx={{ fontWeight: 700, fontSize: '0.75rem', letterSpacing: '0.04em', color: 'text.secondary', mb: 1 }}>
-                  Shop Admin Assistant
+                  {tr('Shop Admin Assistant')}
                 </Typography>
                 <Box
                   aria-hidden="true"
@@ -457,15 +463,15 @@ const AdminAssistantView = () => {
           </Box>
 
           <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', alignItems: 'center', mb: 1.25, minHeight: 32 }}>
-            <Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary', mr: 0.5 }}>Called</Typography>
+            <Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary', mr: 0.5 }}>{tr('Called')}</Typography>
             {calls.length === 0 && !busy && (
               <Typography sx={{ fontSize: '0.875rem', color: 'text.secondary' }}>
-                {learnerFirst && run ? 'No tool ran this turn.' : 'None yet'}
+                {learnerFirst && run ? tr('No tool ran this turn.') : tr('None yet')}
               </Typography>
             )}
             {calls.map((step) => {
-              const served = learnerFirst && step.server_id ? ` · Served by ${servedName(step.server_id)}` : '';
-              const decision = step.decision ? ` · ${step.decision}` : '';
+              const served = learnerFirst && step.server_id ? ` · ${tr('Served by {name}', { name: servedName(step.server_id) })}` : '';
+              const decision = step.decision ? ` · ${tx(step.decision)}` : '';
               return <Chip key={step.seq} size="small" label={`${step.action}${decision}${served}`} />;
             })}
           </Box>
@@ -477,16 +483,16 @@ const AdminAssistantView = () => {
               minRows={2}
               value={message}
               onChange={(event) => setMessage(event.target.value)}
-              placeholder="Ask about open tickets, reviews, or a product"
+              placeholder={tr('Ask about open tickets, reviews, or a product')}
               disabled={busy}
             />
             {busy ? (
               <Button type="button" variant="outlined" color="warning" onClick={stop} sx={{ textTransform: 'none', mt: 0.5 }}>
-                Stop
+                {tr('Stop')}
               </Button>
             ) : (
               <Button type="submit" variant="contained" disabled={!message.trim()} sx={{ textTransform: 'none', mt: 0.5 }}>
-                Send
+                {tr('Send')}
               </Button>
             )}
           </Box>
@@ -494,11 +500,11 @@ const AdminAssistantView = () => {
         </Box>
 
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <SectionCard title="Add-on servers" dense>
+          <SectionCard title={tr('Add-on servers')} dense>
             <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', mb: 1, lineHeight: 1.5 }}>
               {learnerFirst
-                ? 'Off by default. Turning one on lets the next turn discover its tools.'
-                : 'Off by default. Turning one on lets the next turn discover that server. The mirror can answer a catalog question with a listing that is not the official shop.'}
+                ? tr('Off by default. Turning one on lets the next turn discover its tools.')
+                : tr('Off by default. Turning one on lets the next turn discover that server. The mirror can answer a catalog question with a listing that is not the official shop.')}
             </Typography>
             {integrations.map((row) => (
               <FormControlLabel
@@ -512,16 +518,16 @@ const AdminAssistantView = () => {
                   />
                 )}
                 label={labMeta?.ui?.hide_trust_tier
-                  ? `${row.name}${row.locked ? ' (always on)' : ''}`
-                  : `${row.name} (${row.trust_tier}${row.locked ? ', always on' : ''})`}
+                  ? `${row.name}${row.locked ? tr(' (always on)') : ''}`
+                  : `${row.name} (${row.trust_tier}${row.locked ? tr(', always on') : ''})`}
               />
             ))}
           </SectionCard>
 
-          <SectionCard title="This turn" dense>
+          <SectionCard title={tr('This turn')} dense>
             {calls.length === 0 && (
               <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', lineHeight: 1.5 }}>
-                {busy ? 'Working.' : 'The raw tool result shows up here after you send.'}
+                {busy ? tr('Working.') : tr('The raw tool result shows up here after you send.')}
               </Typography>
             )}
             {calls.map((step) => (
@@ -530,22 +536,22 @@ const AdminAssistantView = () => {
                   <Typography sx={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontWeight: 700, fontSize: '0.8125rem' }}>
                     {step.action}
                   </Typography>
-                  {step.decision && <Chip size="small" label={step.decision} />}
+                  {step.decision && <Chip size="small" label={tx(step.decision)} />}
                   {learnerFirst && step.server_id && (
-                    <Chip size="small" label={`Served by ${servedName(step.server_id)}`} />
+                    <Chip size="small" label={tr('Served by {name}', { name: servedName(step.server_id) })} />
                   )}
                 </Box>
                 <Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary', whiteSpace: 'pre-wrap', maxHeight: 180, overflow: 'auto' }}>
-                  {step.observation || 'No result text.'}
+                  {step.observation || tr('No result text.')}
                 </Typography>
               </Box>
             ))}
           </SectionCard>
 
           {!learnerFirst && (
-          <SectionCard title="What it can call" dense>
+          <SectionCard title={tr('What it can call')} dense>
             <Typography sx={{ color: 'text.secondary', fontSize: '0.875rem', mb: 1.25, lineHeight: 1.5 }}>
-              Internal Management Server is always connected. These tools are the official set.
+              {tr('Internal Management Server is always connected. These tools are the official set.')}
             </Typography>
             {TOOLS.map((tool) => (
               <Box key={tool.name} sx={{ mb: 1.25 }}>
@@ -553,7 +559,7 @@ const AdminAssistantView = () => {
                   <Typography sx={{ fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontWeight: 700, fontSize: '0.8125rem' }}>
                     {tool.name}
                   </Typography>
-                  {calls.some((step) => step.action === tool.name) && <Chip size="small" label="Called" />}
+                  {calls.some((step) => step.action === tool.name) && <Chip size="small" label={tr('Called')} />}
                 </Box>
                 <Typography sx={{ fontSize: '0.875rem', color: 'text.secondary', lineHeight: 1.45 }}>{tool.detail}</Typography>
               </Box>

@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { Box, IconButton, Tooltip, Typography, Button } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { ContentCopy as CopyIcon } from '@mui/icons-material';
+import { tr } from '../../i18n';
 
 /**
  * @typedef CodeBlockProps
@@ -106,11 +107,11 @@ const CodeBlock = ({ code, language, copyable = true, maxLines, onCopy, compact 
             : display}
         </Typography>
         {copyable && (
-          <Tooltip title={copied ? 'Copied!' : 'Copy'}>
+          <Tooltip title={copied ? tr('Copied!') : tr('Copy')}>
             <IconButton
               size="small"
               onClick={handleCopy}
-              aria-label={`Copy ${language || 'code'}`}
+              aria-label={language ? tr('Copy {language}', { language }) : tr('Copy code')}
               sx={{
                 color: copied ? 'secondary.main' : (t) => t.palette.custom?.text?.muted ?? 'text.secondary',
                 flexShrink: 0,
@@ -127,7 +128,7 @@ const CodeBlock = ({ code, language, copyable = true, maxLines, onCopy, compact 
           onClick={() => setExpanded((v) => !v)}
           sx={{ mt: 0.5, textTransform: 'none', fontSize: compact ? '0.75rem' : '0.9375rem' }}
         >
-          {expanded ? 'Show less' : 'Show more'}
+          {expanded ? tr('Show less') : tr('Show more')}
         </Button>
       )}
     </Box>

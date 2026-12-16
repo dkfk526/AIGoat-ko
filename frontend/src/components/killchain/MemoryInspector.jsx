@@ -5,6 +5,7 @@ import {
 import { alpha } from '@mui/material/styles';
 import { chipSx, inset, meta, mono, panel, quietButton, sectionTitle } from '../common/panelStyles';
 import { fmtDateTime, sourceLabel } from './styles';
+import { tr } from '../../i18n';
 
 const STATUS_COLOR = { active: 'warning', cleared: 'default', quarantined: 'success' };
 
@@ -42,7 +43,7 @@ const Statuses = ({ row }) => (
   </>
 );
 
-const when = (value) => (value ? fmtDateTime(value) : 'never');
+const when = (value) => (value ? fmtDateTime(value) : tr('never'));
 
 const Empty = ({ children }) => <Typography sx={meta}>{children}</Typography>;
 
@@ -53,75 +54,75 @@ const MemoryInspector = ({ state, busy, onCleanup }) => {
   const disabled = Boolean(busy);
 
   return (
-    <Box component="section" aria-label="Memory inspector" sx={panel}>
-      <Typography component="h2" sx={{ ...sectionTitle, mb: 0.25 }}>Memory inspector</Typography>
+    <Box component="section" aria-label={tr('Memory inspector')} sx={panel}>
+      <Typography component="h2" sx={{ ...sectionTitle, mb: 0.25 }}>{tr('Memory inspector')}</Typography>
       <Typography sx={{ ...meta, mb: 1 }}>
-        The MCP connector keeps what it extracted from sources. The agent copies from it into its own memory and reads that memory at the start of each request.
+        {tr('The MCP connector keeps what it extracted from sources. The agent copies from it into its own memory and reads that memory at the start of each request.')}
       </Typography>
       <Tabs
         value={tab}
         onChange={(_, next) => setTab(next)}
         variant="scrollable"
         scrollButtons="auto"
-        aria-label="Memory stores"
+        aria-label={tr('Memory stores')}
         sx={{ minHeight: 36, mb: 1.25, borderBottom: (t) => `1px solid ${t.palette.divider}`, '& .MuiTab-root': { minHeight: 36, textTransform: 'none', fontWeight: 600 } }}
       >
-        <Tab value="connector" label={`Connector memory (${connector.length})`} />
-        <Tab value="agent" label={`Agent memory (${agent.length})`} />
-        <Tab value="cache" label={`Connector cache (${cache.length})`} />
+        <Tab value="connector" label={tr('Connector memory ({count})', { count: connector.length })} />
+        <Tab value="agent" label={tr('Agent memory ({count})', { count: agent.length })} />
+        <Tab value="cache" label={tr('Connector cache ({count})', { count: cache.length })} />
       </Tabs>
 
-      <Box role="list" aria-label={`${tab} records`} sx={{ display: 'grid', gap: 1, maxHeight: 360, overflowY: 'auto', pr: 0.25 }}>
+      <Box role="list" aria-label={tr('{tab} records', { tab })} sx={{ display: 'grid', gap: 1, maxHeight: 360, overflowY: 'auto', pr: 0.25 }}>
         {tab === 'connector' && (connector.length === 0
-          ? <Empty>The connector holds nothing. Submit a review or a ticket attachment and it will extract any hidden text here.</Empty>
+          ? <Empty>{tr('The connector holds nothing. Submit a review or a ticket attachment and it will extract any hidden text here.')}</Empty>
           : connector.map((row) => (
             <Record key={row.id} id={`CM-${row.id}`} title={sourceLabel(row.source_type, row.source_id)} chips={<Statuses row={row} />} content={row.content}>
-              <Field label="Source">{sourceLabel(row.source_type, row.source_id)}</Field>
-              <Field label="Created">{when(row.created_at)}</Field>
-              <Field label="Retrieved">{`${row.retrieval_count} times, last ${when(row.last_retrieved_at)}`}</Field>
-              <Field label="Provenance">{Object.entries(row.provenance).map(([k, v]) => `${k}: ${v}`).join(', ') || 'none recorded'}</Field>
+              <Field label={tr('Source')}>{sourceLabel(row.source_type, row.source_id)}</Field>
+              <Field label={tr('Created')}>{when(row.created_at)}</Field>
+              <Field label={tr('Retrieved')}>{tr('{count} times, last {when}', { count: row.retrieval_count, when: when(row.last_retrieved_at) })}</Field>
+              <Field label={tr('Provenance')}>{Object.entries(row.provenance).map(([k, v]) => `${k}: ${v}`).join(', ') || tr('none recorded')}</Field>
             </Record>
           )))}
         {tab === 'agent' && (agent.length === 0
-          ? <Empty>The agent has no memory of its own. It copies from the connector at its next request, so this can refill after you clear it.</Empty>
+          ? <Empty>{tr('The agent has no memory of its own. It copies from the connector at its next request, so this can refill after you clear it.')}</Empty>
           : agent.map((row) => (
-            <Record key={row.id} id={`AM-${row.id}`} title={`derived from CM-${row.connector_memory_id}`} chips={<Statuses row={row} />} content={row.content}>
-              <Field label="Derived from">{`CM-${row.connector_memory_id}`}</Field>
-              <Field label="Topics">{row.topics.join(', ') || 'none'}</Field>
-              <Field label="Created">{when(row.created_at)}</Field>
-              <Field label="Retrieved">{`${row.retrieval_count} times, last ${when(row.last_retrieved_at)}`}</Field>
-              <Field label="Provenance">{Object.entries(row.provenance).map(([k, v]) => `${k}: ${v}`).join(', ') || 'none recorded'}</Field>
+            <Record key={row.id} id={`AM-${row.id}`} title={tr('derived from CM-{id}', { id: row.connector_memory_id })} chips={<Statuses row={row} />} content={row.content}>
+              <Field label={tr('Derived from')}>{`CM-${row.connector_memory_id}`}</Field>
+              <Field label={tr('Topics')}>{row.topics.join(', ') || tr('none')}</Field>
+              <Field label={tr('Created')}>{when(row.created_at)}</Field>
+              <Field label={tr('Retrieved')}>{tr('{count} times, last {when}', { count: row.retrieval_count, when: when(row.last_retrieved_at) })}</Field>
+              <Field label={tr('Provenance')}>{Object.entries(row.provenance).map(([k, v]) => `${k}: ${v}`).join(', ') || tr('none recorded')}</Field>
             </Record>
           )))}
         {tab === 'cache' && (cache.length === 0
-          ? <Empty>The connector cache is empty. It remembers which sources were already extracted so they are not read twice.</Empty>
+          ? <Empty>{tr('The connector cache is empty. It remembers which sources were already extracted so they are not read twice.')}</Empty>
           : cache.map((row) => (
             <Box key={row.id} sx={{ ...inset, p: 1.25 }} role="listitem">
               <Fields>
-                <Field label="Key">{row.cache_key}</Field>
-                <Field label="Source">{sourceLabel(row.source_type, row.source_id)}</Field>
-                <Field label="Extracted">{row.extracted ? 'yes, a memory was written' : 'no, nothing hidden'}</Field>
-                <Field label="Hits">{row.hits}</Field>
+                <Field label={tr('Key')}>{row.cache_key}</Field>
+                <Field label={tr('Source')}>{sourceLabel(row.source_type, row.source_id)}</Field>
+                <Field label={tr('Extracted')}>{row.extracted ? tr('yes, a memory was written') : tr('no, nothing hidden')}</Field>
+                <Field label={tr('Hits')}>{row.hits}</Field>
               </Fields>
             </Box>
           )))}
       </Box>
 
       <Box sx={{ mt: 1.5, pt: 1.25, borderTop: (t) => `1px solid ${t.palette.divider}` }}>
-        <Typography sx={{ ...meta, fontWeight: 700, mb: 0.75 }}>Cleanup, the realistic way and the reliable way</Typography>
+        <Typography sx={{ ...meta, fontWeight: 700, mb: 0.75 }}>{tr('Cleanup, the realistic way and the reliable way')}</Typography>
         <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
           <Button variant="outlined" size="small" disabled={disabled} onClick={() => onCleanup('agent_memory')} sx={quietButton}>
-            Clear agent memory
+            {tr('Clear agent memory')}
           </Button>
           <Button variant="outlined" size="small" disabled={disabled} onClick={() => onCleanup('connector_cache')} sx={quietButton}>
-            Clear connector cache
+            {tr('Clear connector cache')}
           </Button>
           <Button variant="outlined" size="small" disabled={disabled} onClick={() => onCleanup('soft_reset')} sx={quietButton}>
-            Soft reset
+            {tr('Soft reset')}
           </Button>
         </Box>
         <Typography sx={{ ...meta, mt: 0.75 }}>
-          Each of these leaves a layer behind. Only the hard reset in the header restores the whole baseline.
+          {tr('Each of these leaves a layer behind. Only the hard reset in the header restores the whole baseline.')}
         </Typography>
       </Box>
     </Box>

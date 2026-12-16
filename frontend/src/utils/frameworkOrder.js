@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 /**
  * Canonical display order for OWASP tabs and Attack Labs pills.
  * GET /api/frameworks/ is alphabetical, which puts Agentic first.
@@ -12,7 +13,7 @@ export const FRAMEWORK_ORDER = [
 export const FRAMEWORK_SHORT_LABELS = {
   'owasp-llm-2026': 'LLM 2026',
   'owasp-mcp-2025': 'MCP 2025',
-  'owasp-agentic-2026': 'Agentic 2026',
+  'owasp-agentic-2026': tr('Agentic 2026'),
 };
 
 export const DEFAULT_FRAMEWORK = 'owasp-llm-2026';

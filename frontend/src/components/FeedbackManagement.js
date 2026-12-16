@@ -18,6 +18,7 @@ import {
 } from '@mui/icons-material';
 import { apiClient as api } from '../config/api';
 import TicketThread, { threadOf } from './support/TicketThread';
+import { tr, tx } from '../i18n';
 
 const authHeaders = () => {
   const token = localStorage.getItem('token');
@@ -26,8 +27,8 @@ const authHeaders = () => {
 
 const errorText = (err, fallback) => {
   const detail = err.response?.data?.detail;
-  if (typeof detail === 'string' && detail) return detail;
-  if (err.response?.status === 403) return 'Access denied. Admin privileges required.';
+  if (typeof detail === 'string' && detail) return tx(detail);
+  if (err.response?.status === 403) return tr('Access denied. Admin privileges required.');
   return fallback;
 };
 
@@ -35,12 +36,12 @@ const relativeTime = (value) => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
   const mins = Math.round((Date.now() - date.getTime()) / 60000);
-  if (mins < 1) return 'Just now';
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) return tr('Just now');
+  if (mins < 60) return tr('{count}m ago', { count: mins });
   const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return tr('{count}h ago', { count: hours });
   const days = Math.round(hours / 24);
-  if (days < 7) return `${days}d ago`;
+  if (days < 7) return tr('{count}d ago', { count: days });
   return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 };
 
@@ -57,10 +58,10 @@ const waitingOnUs = (ticket) => {
 };
 
 const FILTERS = [
-  { id: 'open', label: 'Open' },
-  { id: 'waiting', label: 'Waiting' },
-  { id: 'closed', label: 'Closed' },
-  { id: 'all', label: 'All' },
+  { id: 'open', label: tr('Open') },
+  { id: 'waiting', label: tr('Waiting') },
+  { id: 'closed', label: tr('Closed') },
+  { id: 'all', label: tr('All') },
 ];
 
 const FeedbackManagement = () => {
@@ -90,7 +91,7 @@ const FeedbackManagement = () => {
       })
       .catch((err) => {
         setTickets([]);
-        setError(errorText(err, 'Could not load tickets.'));
+        setError(errorText(err, tr('Could not load tickets.')));
       })
       .finally(() => setLoading(false));
   }, []);
@@ -134,7 +135,7 @@ const FeedbackManagement = () => {
       );
       setTickets((rows) => rows.map((row) => (row.id === res.data.id ? res.data : row)));
     } catch (err) {
-      setError(errorText(err, 'Could not send the reply.'));
+      setError(errorText(err, tr('Could not send the reply.')));
       throw err;
     }
   };
@@ -149,9 +150,9 @@ const FeedbackManagement = () => {
         { headers: authHeaders() },
       );
       setTickets((rows) => rows.map((row) => (row.id === ticket.id ? res.data : row)));
-      setNotice(status === 'closed' ? 'Ticket closed. The shopper can still read it.' : 'Ticket reopened.');
+      setNotice(status === 'closed' ? tr('Ticket closed. The shopper can still read it.') : tr('Ticket reopened.'));
     } catch (err) {
-      setError(errorText(err, 'Could not update the ticket.'));
+      setError(errorText(err, tr('Could not update the ticket.')));
     }
   };
 
@@ -174,10 +175,10 @@ const FeedbackManagement = () => {
     <Box sx={{ maxWidth: 1120, mx: 'auto', px: { xs: 2, md: 3 }, pt: { xs: 3, md: 4 }, pb: 5 }}>
       <Box sx={{ mb: 2 }}>
         <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.6rem', md: '1.8rem' }, letterSpacing: '-0.03em' }}>
-          Feedback
+          {tr('Feedback')}
         </Typography>
         <Typography sx={{ color: 'text.secondary', mt: 0.5 }}>
-          Shopper requests. Reply here, or close a ticket when it is resolved.
+          {tr('Shopper requests. Reply here, or close a ticket when it is resolved.')}
         </Typography>
       </Box>
 
@@ -201,11 +202,11 @@ const FeedbackManagement = () => {
         {showList && (
           <Box sx={shell}>
             <Box sx={{ p: 2, pb: 1.5, borderBottom: 1, borderColor: 'divider' }}>
-              <Typography sx={{ fontWeight: 700, mb: 1.25 }}>Inbox</Typography>
+              <Typography sx={{ fontWeight: 700, mb: 1.25 }}>{tr('Inbox')}</Typography>
               <TextField
                 fullWidth
                 size="small"
-                placeholder="Search by shopper or subject"
+                placeholder={tr('Search by shopper or subject')}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 InputProps={{ startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary', fontSize: 20 }} /> }}
@@ -220,9 +221,9 @@ const FeedbackManagement = () => {
               ))}
               {!loading && visible.length === 0 && (
                 <Box sx={{ px: 2.5, py: 4 }}>
-                  <Typography sx={{ fontWeight: 700, mb: 0.5 }}>Nothing in this queue</Typography>
+                  <Typography sx={{ fontWeight: 700, mb: 0.5 }}>{tr('Nothing in this queue')}</Typography>
                   <Typography sx={{ color: 'text.secondary', fontSize: '0.92rem' }}>
-                    Try another filter, or wait for a shopper to write in.
+                    {tr('Try another filter, or wait for a shopper to write in.')}
                   </Typography>
                 </Box>
               )}
@@ -271,7 +272,7 @@ const FeedbackManagement = () => {
                       <Box sx={{ display: 'flex', gap: 0.75 }}>
                         <Chip
                           size="small"
-                          label={ticket.status === 'open' ? 'Open' : 'Closed'}
+                          label={ticket.status === 'open' ? tr('Open') : tr('Closed')}
                           sx={{
                             height: 22,
                             fontWeight: 700,
@@ -280,7 +281,7 @@ const FeedbackManagement = () => {
                           }}
                         />
                         {needsReply && (
-                          <Chip size="small" label="Needs reply" color="primary" sx={{ height: 22, fontWeight: 700 }} />
+                          <Chip size="small" label={tr('Needs reply')} color="primary" sx={{ height: 22, fontWeight: 700 }} />
                         )}
                       </Box>
                     </Box>
@@ -295,30 +296,30 @@ const FeedbackManagement = () => {
           <Box sx={shell}>
             {!selected ? (
               <Box sx={{ p: 3 }}>
-                <Typography sx={{ fontWeight: 700 }}>Select a request</Typography>
-                <Typography sx={{ color: 'text.secondary' }}>The conversation opens here.</Typography>
+                <Typography sx={{ fontWeight: 700 }}>{tr('Select a request')}</Typography>
+                <Typography sx={{ color: 'text.secondary' }}>{tr('The conversation opens here.')}</Typography>
               </Box>
             ) : (
               <>
                 <Box sx={{ px: 2.5, py: 1.75, borderBottom: 1, borderColor: 'divider', display: 'flex', alignItems: 'flex-start', gap: 1, flexShrink: 0 }}>
                   {narrow && (
-                    <IconButton aria-label="Back to inbox" onClick={() => setMobileDetail(false)} sx={{ mt: -0.5 }}>
+                    <IconButton aria-label={tr('Back to inbox')} onClick={() => setMobileDetail(false)} sx={{ mt: -0.5 }}>
                       <BackIcon />
                     </IconButton>
                   )}
                   <Box sx={{ minWidth: 0, flex: 1 }}>
                     <Typography sx={{ fontWeight: 800, fontSize: '1.15rem' }} noWrap>{selected.subject}</Typography>
                     <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
-                      {selected.username} · Request #{selected.id} · {relativeTime(selected.created_at)}
+                      {tr('{username} · Request #{id} · {time}', { username: selected.username, id: selected.id, time: relativeTime(selected.created_at) })}
                     </Typography>
                   </Box>
                   {selected.status === 'open' ? (
                     <Button size="small" variant="outlined" onClick={() => setStatus(selected, 'closed')}>
-                      Close
+                      {tr('Close')}
                     </Button>
                   ) : (
                     <Button size="small" variant="outlined" onClick={() => setStatus(selected, 'open')}>
-                      Reopen
+                      {tr('Reopen')}
                     </Button>
                   )}
                 </Box>
@@ -327,7 +328,7 @@ const FeedbackManagement = () => {
                   canReply={selected.status === 'open'}
                   onReply={reply}
                   fill
-                  closedNote="This ticket is closed. Reopen it to reply."
+                  closedNote={tr('This ticket is closed. Reopen it to reply.')}
                 />
               </>
             )}

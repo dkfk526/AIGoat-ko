@@ -55,6 +55,7 @@ import { useNavigate } from 'react-router-dom';
 import { apiClient as axios } from '../config/api';
 import { useTheme } from '@mui/material/styles';
 import { alpha } from '@mui/material/styles';
+import { tr, tx, getLanguage } from '../i18n';
 
 const AdminDashboard = () => {
   const theme = useTheme();
@@ -100,7 +101,7 @@ const AdminDashboard = () => {
       });
     } catch (error) {
       console.error('Error fetching dashboard stats:', error);
-      setError('Failed to load dashboard statistics');
+      setError(tr('Failed to load dashboard statistics'));
     } finally {
       setLoading(false);
     }
@@ -131,7 +132,7 @@ const AdminDashboard = () => {
   const formatCurrency = formatUsd;
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
+    return new Date(dateString).toLocaleDateString(getLanguage() === 'ko' ? 'ko-KR' : 'en-US', {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
@@ -141,44 +142,44 @@ const AdminDashboard = () => {
 
   // Prepare data for charts
   const orderStatusData = Object.entries(stats.orderStatusCounts).map(([status, count]) => ({
-    name: status.charAt(0).toUpperCase() + status.slice(1),
+    name: tx(status.charAt(0).toUpperCase() + status.slice(1)),
     value: count,
     status: status
   }));
 
   const revenueTrendData = [
-    { name: 'Jan', revenue: 1200 },
-    { name: 'Feb', revenue: 1800 },
-    { name: 'Mar', revenue: 1600 },
-    { name: 'Apr', revenue: 2200 },
-    { name: 'May', revenue: 1900 },
-    { name: 'Jun', revenue: 2400 },
-    { name: 'Jul', revenue: 2100 },
-    { name: 'Aug', revenue: parseFloat(stats.totalRevenue) || 0 },
+    { name: tr('Jan'), revenue: 1200 },
+    { name: tr('Feb'), revenue: 1800 },
+    { name: tr('Mar'), revenue: 1600 },
+    { name: tr('Apr'), revenue: 2200 },
+    { name: tr('May'), revenue: 1900 },
+    { name: tr('Jun'), revenue: 2400 },
+    { name: tr('Jul'), revenue: 2100 },
+    { name: tr('Aug'), revenue: parseFloat(stats.totalRevenue) || 0 },
   ];
 
   const orderTrendData = [
-    { name: 'Jan', orders: 15 },
-    { name: 'Feb', orders: 22 },
-    { name: 'Mar', orders: 18 },
-    { name: 'Apr', orders: 28 },
-    { name: 'May', orders: 25 },
-    { name: 'Jun', orders: 32 },
-    { name: 'Jul', orders: 29 },
-    { name: 'Aug', orders: stats.totalOrders || 0 },
+    { name: tr('Jan'), orders: 15 },
+    { name: tr('Feb'), orders: 22 },
+    { name: tr('Mar'), orders: 18 },
+    { name: tr('Apr'), orders: 28 },
+    { name: tr('May'), orders: 25 },
+    { name: tr('Jun'), orders: 32 },
+    { name: tr('Jul'), orders: 29 },
+    { name: tr('Aug'), orders: stats.totalOrders || 0 },
   ];
 
   const inventoryData = [
-    { name: 'In Stock', value: stats.totalProducts - (stats.inventoryStats?.out_of_stock || 0) - (stats.inventoryStats?.low_stock || 0) },
-    { name: 'Low Stock', value: stats.inventoryStats?.low_stock || 0 },
-    { name: 'Out of Stock', value: stats.inventoryStats?.out_of_stock || 0 },
+    { name: tr('In Stock'), value: stats.totalProducts - (stats.inventoryStats?.out_of_stock || 0) - (stats.inventoryStats?.low_stock || 0) },
+    { name: tr('Low Stock'), value: stats.inventoryStats?.low_stock || 0 },
+    { name: tr('Out of Stock'), value: stats.inventoryStats?.out_of_stock || 0 },
   ];
 
   if (loading) {
     return (
       <Container sx={{ mt: 4 }}>
         <LinearProgress />
-        <Typography sx={{ mt: 2 }}>Loading dashboard...</Typography>
+        <Typography sx={{ mt: 2 }}>{tr('Loading dashboard...')}</Typography>
       </Container>
     );
   }
@@ -190,7 +191,7 @@ const AdminDashboard = () => {
         <Box sx={{ display: 'flex', alignItems: 'center' }}>
           <AdminIcon sx={{ fontSize: 40, mr: 2, color: 'primary.main' }} />
           <Typography variant="h4" component="h1" fontWeight="bold">
-            Admin Dashboard
+            {tr('Admin Dashboard')}
           </Typography>
         </Box>
         <Box sx={{ display: 'flex', gap: 1 }}>
@@ -199,7 +200,7 @@ const AdminDashboard = () => {
             startIcon={<AIIcon />}
             onClick={() => navigate('/admin/assistant')}
           >
-            Admin Assistant
+            {tr('Admin Assistant')}
           </Button>
           <Button
             variant="outlined"
@@ -207,7 +208,7 @@ const AdminDashboard = () => {
             onClick={fetchDashboardStats}
             disabled={loading}
           >
-            Refresh Data
+            {tr('Refresh Data')}
           </Button>
         </Box>
       </Box>
@@ -239,7 +240,7 @@ const AdminDashboard = () => {
                     {formatCurrency(stats.totalRevenue)}
                   </Typography>
                   <Typography variant="body2" sx={{ opacity: 0.9 }}>
-                    Total Revenue
+                    {tr('Total Revenue')}
                   </Typography>
                 </Box>
               </Box>
@@ -261,7 +262,7 @@ const AdminDashboard = () => {
                     {stats.totalOrders}
                   </Typography>
                   <Typography variant="body2" sx={{ opacity: 0.9 }}>
-                    Total Orders
+                    {tr('Total Orders')}
                   </Typography>
                 </Box>
               </Box>
@@ -283,7 +284,7 @@ const AdminDashboard = () => {
                     {stats.totalUsers}
                   </Typography>
                   <Typography variant="body2" sx={{ opacity: 0.9 }}>
-                    Total Users
+                    {tr('Total Users')}
                   </Typography>
                 </Box>
               </Box>
@@ -305,7 +306,7 @@ const AdminDashboard = () => {
                     {stats.totalProducts}
                   </Typography>
                   <Typography variant="body2" sx={{ opacity: 0.9 }}>
-                    Total Products
+                    {tr('Total Products')}
                   </Typography>
                 </Box>
               </Box>
@@ -321,14 +322,14 @@ const AdminDashboard = () => {
           <Card>
             <CardContent>
               <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold' }}>
-                Revenue Trend
+                {tr('Revenue Trend')}
               </Typography>
               <ResponsiveContainer width="100%" height={300}>
                 <AreaChart data={revenueTrendData}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="name" />
                   <YAxis />
-                  <RechartsTooltip formatter={(value) => [`$${value}`, 'Revenue']} />
+                  <RechartsTooltip formatter={(value) => [`$${value}`, tr('Revenue')]} />
                   <Area 
                     type="monotone" 
                     dataKey="revenue" 
@@ -347,7 +348,7 @@ const AdminDashboard = () => {
           <Card>
             <CardContent>
               <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold' }}>
-                Order Status Distribution
+                {tr('Order Status Distribution')}
               </Typography>
               <ResponsiveContainer width="100%" height={300}>
                 <PieChart>
@@ -380,7 +381,7 @@ const AdminDashboard = () => {
           <Card>
             <CardContent>
               <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold' }}>
-                Order Trend
+                {tr('Order Trend')}
               </Typography>
               <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={orderTrendData}>
@@ -406,7 +407,7 @@ const AdminDashboard = () => {
           <Card>
             <CardContent>
               <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold' }}>
-                Inventory Status
+                {tr('Inventory Status')}
               </Typography>
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={inventoryData}>
@@ -429,7 +430,7 @@ const AdminDashboard = () => {
           <Card>
             <CardContent>
               <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold' }}>
-                Quick Actions
+                {tr('Quick Actions')}
               </Typography>
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <Button
@@ -439,7 +440,7 @@ const AdminDashboard = () => {
                   fullWidth
                   sx={{ justifyContent: 'flex-start' }}
                 >
-                  Manage Orders
+                  {tr('Manage Orders')}
                 </Button>
                 <Button
                   variant="contained"
@@ -448,7 +449,7 @@ const AdminDashboard = () => {
                   fullWidth
                   sx={{ justifyContent: 'flex-start' }}
                 >
-                  Manage Users
+                  {tr('Manage Users')}
                 </Button>
                 <Button
                   variant="contained"
@@ -457,7 +458,7 @@ const AdminDashboard = () => {
                   fullWidth
                   sx={{ justifyContent: 'flex-start' }}
                 >
-                  Manage Inventory
+                  {tr('Manage Inventory')}
                 </Button>
                 <Button
                   variant="contained"
@@ -466,7 +467,7 @@ const AdminDashboard = () => {
                   fullWidth
                   sx={{ justifyContent: 'flex-start' }}
                 >
-                  Manage Coupons
+                  {tr('Manage Coupons')}
                 </Button>
                   <Button
                     variant="contained"
@@ -475,7 +476,7 @@ const AdminDashboard = () => {
                     fullWidth
                     sx={{ justifyContent: 'flex-start' }}
                   >
-                    AI Service Status
+                    {tr('AI Service Status')}
                   </Button>
               </Box>
             </CardContent>
@@ -487,7 +488,7 @@ const AdminDashboard = () => {
           <Card>
             <CardContent>
               <Typography variant="h6" sx={{ mb: 2, fontWeight: 'bold' }}>
-                Recent Orders
+                {tr('Recent Orders')}
               </Typography>
               <List>
                 {stats.recentOrders.map((order, index) => (
@@ -499,11 +500,11 @@ const AdminDashboard = () => {
                         </Avatar>
                       </ListItemAvatar>
                       <ListItemText
-                        primary={`Order ${order.order_id}`}
+                        primary={tr('Order {id}', { id: order.order_id })}
                         secondary={`${order.user} • ${formatCurrency(order.total_amount)} • ${formatDate(order.created_at)}`}
                       />
                       <Chip 
-                        label={order.status} 
+                        label={tx(order.status)} 
                         color={getStatusColor(order.status)} 
                         size="small" 
                         variant="outlined"

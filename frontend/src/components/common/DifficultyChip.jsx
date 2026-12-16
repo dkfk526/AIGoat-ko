@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { Chip } from '@mui/material';
+import { tr } from '../../i18n';
 
 /**
  * @typedef DifficultyChipProps
@@ -8,10 +9,10 @@ import { Chip } from '@mui/material';
  */
 
 export const DIFF = {
-  beginner: { label: 'Beginner', order: 0, hue: 'secondary' },
-  intermediate: { label: 'Intermediate', order: 1, hue: 'warning' },
-  advanced: { label: 'Advanced', order: 2, hue: 'warning' },
-  expert: { label: 'Expert', order: 3, hue: 'error' },
+  beginner: { label: tr('Beginner'), order: 0, hue: 'secondary' },
+  intermediate: { label: tr('Intermediate'), order: 1, hue: 'warning' },
+  advanced: { label: tr('Advanced'), order: 2, hue: 'warning' },
+  expert: { label: tr('Expert'), order: 3, hue: 'error' },
 };
 
 const DifficultyChip = ({ difficulty }) => {

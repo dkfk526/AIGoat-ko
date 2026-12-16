@@ -15,6 +15,7 @@ import { useNavigate } from 'react-router-dom';
 import { apiClient as axios } from '../config/api';
 import { getApiUrl } from '../config/api';
 import { alpha } from '@mui/material/styles';
+import { tr, getLanguage } from '../i18n';
 
 const SectionCard = ({ children, sx, ...rest }) => (
   <Box
@@ -101,22 +102,22 @@ const UserProfile = () => {
     const errors = {};
     switch (field) {
       case 'first_name': case 'last_name':
-        if (value.length > 50) errors[field] = 'Max 50 characters'; break;
+        if (value.length > 50) errors[field] = tr('Max {count} characters', { count: 50 }); break;
       case 'email':
-        if (value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) errors[field] = 'Invalid email';
-        if (value.length > 100) errors[field] = 'Max 100 characters'; break;
+        if (value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) errors[field] = tr('Invalid email');
+        if (value.length > 100) errors[field] = tr('Max {count} characters', { count: 100 }); break;
       case 'phone':
-        if (value && !/^[\d\s\-()]+$/.test(value)) errors[field] = 'Invalid phone';
-        if (value.length > 20) errors[field] = 'Max 20 characters'; break;
+        if (value && !/^[\d\s\-()]+$/.test(value)) errors[field] = tr('Invalid phone');
+        if (value.length > 20) errors[field] = tr('Max {count} characters', { count: 20 }); break;
       case 'card_number':
-        if (value && !/^\d+$/.test(value)) errors[field] = 'Numbers only';
-        if (value.length > 19) errors[field] = 'Max 19 digits';
-        if (value.length > 0 && value.length < 13) errors[field] = 'Min 13 digits'; break;
+        if (value && !/^\d+$/.test(value)) errors[field] = tr('Numbers only');
+        if (value.length > 19) errors[field] = tr('Max {count} digits', { count: 19 });
+        if (value.length > 0 && value.length < 13) errors[field] = tr('Min {count} digits', { count: 13 }); break;
       case 'expiry_month':
         if (value && (parseInt(value) < 1 || parseInt(value) > 12)) errors[field] = '1-12'; break;
       case 'expiry_year':
-        if (value && value.length !== 4) errors[field] = '4 digits';
-        if (value && parseInt(value) < new Date().getFullYear()) errors[field] = 'Past year'; break;
+        if (value && value.length !== 4) errors[field] = tr('{count} digits', { count: 4 });
+        if (value && parseInt(value) < new Date().getFullYear()) errors[field] = tr('Past year'); break;
       default: break;
     }
     return errors;
@@ -148,7 +149,7 @@ const UserProfile = () => {
         card_holder: d.card_holder || '', expiry_month: d.expiry_month || '', expiry_year: d.expiry_year || '',
       });
     } catch {
-      setError('Failed to load profile');
+      setError(tr('Failed to load profile'));
     } finally {
       setLoading(false);
     }
@@ -185,9 +186,9 @@ const UserProfile = () => {
       setEditing(false);
       setCardNumberMasked(true);
       setValidationErrors({});
-      setSnack({ open: true, message: 'Profile updated successfully', severity: 'success' });
+      setSnack({ open: true, message: tr('Profile updated successfully'), severity: 'success' });
     } catch {
-      setSnack({ open: true, message: 'Failed to update profile', severity: 'error' });
+      setSnack({ open: true, message: tr('Failed to update profile'), severity: 'error' });
     }
   };
 
@@ -203,9 +204,9 @@ const UserProfile = () => {
       });
       setProfile(response.data);
       setSelectedFile(null);
-      setSnack({ open: true, message: 'Profile picture updated', severity: 'success' });
+      setSnack({ open: true, message: tr('Profile picture updated'), severity: 'success' });
     } catch {
-      setSnack({ open: true, message: 'Failed to upload picture', severity: 'error' });
+      setSnack({ open: true, message: tr('Failed to upload picture'), severity: 'error' });
     } finally {
       setUploading(false);
     }
@@ -214,7 +215,7 @@ const UserProfile = () => {
   if (loading) {
     return (
       <Box sx={{ bgcolor: 'background.default', minHeight: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-        <Typography sx={{ color: 'text.secondary' }}>Loading profile...</Typography>
+        <Typography sx={{ color: 'text.secondary' }}>{tr('Loading profile...')}</Typography>
       </Box>
     );
   }
@@ -272,11 +273,11 @@ const UserProfile = () => {
                   <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
                     <Button size="small" variant="contained" onClick={handleUploadPicture} disabled={uploading}
                       sx={{ textTransform: 'none', fontSize: '0.9375rem', borderRadius: '8px' }}>
-                      {uploading ? 'Uploading...' : 'Upload'}
+                      {uploading ? tr('Uploading...') : tr('Upload')}
                     </Button>
                     <Button size="small" variant="outlined" onClick={() => setSelectedFile(null)}
                       sx={{ textTransform: 'none', fontSize: '0.9375rem', borderRadius: '8px' }}>
-                      Cancel
+                      {tr('Cancel')}
                     </Button>
                   </Box>
                 )}
@@ -289,7 +290,7 @@ const UserProfile = () => {
                 </Typography>
 
                 <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', justifyContent: 'center' }}>
-                  <Chip label={formData.email || 'No email'} size="small" variant="outlined"
+                  <Chip label={formData.email || tr('No email')} size="small" variant="outlined"
                     sx={{ fontSize: '0.8125rem', borderColor: (t) => t.palette.custom?.border?.subtle ?? t.palette.divider, color: 'text.secondary' }} />
                   {formData.city && (
                     <Chip label={`${formData.city}, ${formData.state}`} size="small" variant="outlined"
@@ -306,19 +307,19 @@ const UserProfile = () => {
                 }}>
                   <Box sx={{ flex: 1, textAlign: 'center' }}>
                     <Typography sx={{ fontSize: '0.8125rem', textTransform: 'uppercase', fontWeight: 600, color: (t) => t.palette.custom?.text?.muted ?? 'text.secondary', letterSpacing: '0.05em' }}>
-                      Member Since
+                      {tr('Member Since')}
                     </Typography>
                     <Typography sx={{ fontSize: '0.9375rem', fontWeight: 600, color: 'text.primary', mt: 0.3 }}>
-                      {profile?.created_at ? new Date(profile.created_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : 'N/A'}
+                      {profile?.created_at ? new Date(profile.created_at).toLocaleDateString(getLanguage() === 'ko' ? 'ko-KR' : 'en-US', { month: 'short', year: 'numeric' }) : tr('N/A')}
                     </Typography>
                   </Box>
                   <Box sx={{ width: '1px', bgcolor: (t) => t.palette.custom?.border?.subtle ?? t.palette.divider }} />
                   <Box sx={{ flex: 1, textAlign: 'center' }}>
                     <Typography sx={{ fontSize: '0.8125rem', textTransform: 'uppercase', fontWeight: 600, color: (t) => t.palette.custom?.text?.muted ?? 'text.secondary', letterSpacing: '0.05em' }}>
-                      Card
+                      {tr('Card')}
                     </Typography>
                     <Typography sx={{ fontSize: '0.9375rem', fontWeight: 600, color: 'text.primary', mt: 0.3 }}>
-                      {formData.card_type || 'None'}
+                      {formData.card_type || tr('None')}
                     </Typography>
                   </Box>
                 </Box>
@@ -341,17 +342,17 @@ const UserProfile = () => {
                       color: 'text.primary', px: 2.5,
                       '&:hover': { borderColor: 'primary.main', bgcolor: (t) => alpha(t.palette.primary.main, 0.06) },
                     }}>
-                    Edit Profile
+                    {tr('Edit Profile')}
                   </Button>
                 ) : (
                   <>
                     <Button startIcon={<CancelIcon sx={{ fontSize: '1rem' }} />} onClick={handleCancel} size="small"
                       sx={{ textTransform: 'none', fontSize: '0.9375rem', borderRadius: '10px', color: 'text.secondary' }}>
-                      Discard
+                      {tr('Discard')}
                     </Button>
                     <Button startIcon={<SaveIcon sx={{ fontSize: '1rem' }} />} onClick={handleSave} variant="contained" size="small"
                       sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.9375rem', borderRadius: '10px', px: 2.5, bgcolor: 'primary.main', '&:hover': { bgcolor: 'primary.dark' } }}>
-                      Save Changes
+                      {tr('Save Changes')}
                     </Button>
                   </>
                 )}
@@ -359,23 +360,23 @@ const UserProfile = () => {
 
               {/* Personal Information */}
               <SectionCard>
-                <SectionHeader icon={PersonIcon} title="Personal Information" />
+                <SectionHeader icon={PersonIcon} title={tr('Personal Information')} />
                 <Box sx={{ p: 3 }}>
                   <Grid container spacing={2}>
                     <Grid item xs={12} sm={6}>
-                      <StyledInput label="First Name" value={formData.first_name} onChange={handleInputChange('first_name')}
+                      <StyledInput label={tr('First Name')} value={formData.first_name} onChange={handleInputChange('first_name')}
                         disabled={!editing} error={!!validationErrors.first_name} helperText={validationErrors.first_name} inputProps={{ maxLength: 50 }} />
                     </Grid>
                     <Grid item xs={12} sm={6}>
-                      <StyledInput label="Last Name" value={formData.last_name} onChange={handleInputChange('last_name')}
+                      <StyledInput label={tr('Last Name')} value={formData.last_name} onChange={handleInputChange('last_name')}
                         disabled={!editing} error={!!validationErrors.last_name} helperText={validationErrors.last_name} inputProps={{ maxLength: 50 }} />
                     </Grid>
                     <Grid item xs={12} sm={6}>
-                      <StyledInput label="Email" type="email" value={formData.email} onChange={handleInputChange('email')}
+                      <StyledInput label={tr('Email')} type="email" value={formData.email} onChange={handleInputChange('email')}
                         disabled={!editing} error={!!validationErrors.email} helperText={validationErrors.email} inputProps={{ maxLength: 100 }} />
                     </Grid>
                     <Grid item xs={12} sm={6}>
-                      <StyledInput label="Phone" value={formData.phone} onChange={handleInputChange('phone')}
+                      <StyledInput label={tr('Phone')} value={formData.phone} onChange={handleInputChange('phone')}
                         disabled={!editing} error={!!validationErrors.phone} helperText={validationErrors.phone} inputProps={{ maxLength: 20 }} />
                     </Grid>
                   </Grid>
@@ -384,39 +385,39 @@ const UserProfile = () => {
 
               {/* Shipping Address */}
               <SectionCard>
-                <SectionHeader icon={ShippingIcon} title="Shipping Address" />
+                <SectionHeader icon={ShippingIcon} title={tr('Shipping Address')} />
                 <Box sx={{ p: 3 }}>
                   <Grid container spacing={2}>
                     <Grid item xs={12}>
-                      <StyledInput label="Street Address" value={formData.address} onChange={handleInputChange('address')}
+                      <StyledInput label={tr('Street Address')} value={formData.address} onChange={handleInputChange('address')}
                         disabled={!editing} inputProps={{ maxLength: 200 }} />
                     </Grid>
                     <Grid item xs={12} sm={5}>
-                      <StyledInput label="City" value={formData.city} onChange={handleInputChange('city')}
+                      <StyledInput label={tr('City')} value={formData.city} onChange={handleInputChange('city')}
                         disabled={!editing} inputProps={{ maxLength: 50 }} />
                     </Grid>
                     <Grid item xs={6} sm={2}>
-                      <StyledInput label="State" value={formData.state} onChange={handleInputChange('state')}
+                      <StyledInput label={tr('State')} value={formData.state} onChange={handleInputChange('state')}
                         disabled={!editing} inputProps={{ maxLength: 2 }} />
                     </Grid>
                     <Grid item xs={6} sm={2}>
-                      <StyledInput label="ZIP" value={formData.zip_code} onChange={handleInputChange('zip_code')}
+                      <StyledInput label={tr('ZIP')} value={formData.zip_code} onChange={handleInputChange('zip_code')}
                         disabled={!editing} error={!!validationErrors.zip_code} helperText={validationErrors.zip_code} inputProps={{ maxLength: 10 }} />
                     </Grid>
                     <Grid item xs={12} sm={3}>
                       <FormControl fullWidth size="small" disabled={!editing}>
-                        <InputLabel sx={{ fontSize: '0.9375rem' }}>Country</InputLabel>
-                        <Select value={formData.country} label="Country" onChange={handleInputChange('country')}
+                        <InputLabel sx={{ fontSize: '0.9375rem' }}>{tr('Country')}</InputLabel>
+                        <Select value={formData.country} label={tr('Country')} onChange={handleInputChange('country')}
                           sx={{
                             borderRadius: '10px', fontSize: '1rem',
                             bgcolor: (t) => alpha(t.palette.mode === 'dark' ? t.palette.common.white : t.palette.common.black, 0.03),
                             '& .MuiOutlinedInput-notchedOutline': { borderColor: (t) => t.palette.custom?.border?.subtle ?? t.palette.divider },
                           }}>
                           <MenuItem value="US">US</MenuItem>
-                          <MenuItem value="CA">Canada</MenuItem>
+                          <MenuItem value="CA">{tr('Canada')}</MenuItem>
                           <MenuItem value="UK">UK</MenuItem>
-                          <MenuItem value="AU">Australia</MenuItem>
-                          <MenuItem value="IN">India</MenuItem>
+                          <MenuItem value="AU">{tr('Australia')}</MenuItem>
+                          <MenuItem value="IN">{tr('India')}</MenuItem>
                         </Select>
                       </FormControl>
                     </Grid>
@@ -428,11 +429,11 @@ const UserProfile = () => {
               <SectionCard>
                 <SectionHeader
                   icon={CreditCardIcon}
-                  title="Payment Method"
+                  title={tr('Payment Method')}
                   action={
                     formData.card_number && (
                       <Chip
-                        label={formData.card_type || 'Card'}
+                        label={formData.card_type || tr('Card')}
                         size="small"
                         sx={{
                           bgcolor: (t) => alpha(t.palette.primary.main, 0.1),
@@ -446,18 +447,18 @@ const UserProfile = () => {
                 <Box sx={{ p: 3 }}>
                   <Grid container spacing={2}>
                     <Grid item xs={12}>
-                      <StyledInput label="Cardholder Name" value={formData.card_holder} onChange={handleInputChange('card_holder')}
+                      <StyledInput label={tr('Cardholder Name')} value={formData.card_holder} onChange={handleInputChange('card_holder')}
                         disabled={!editing} inputProps={{ maxLength: 100 }} />
                     </Grid>
                     <Grid item xs={12} sm={7}>
                       <StyledInput
-                        label="Card Number" value={getCardNumberDisplay()} onChange={handleInputChange('card_number')}
+                        label={tr('Card Number')} value={getCardNumberDisplay()} onChange={handleInputChange('card_number')}
                         disabled={!editing} error={!!validationErrors.card_number} helperText={validationErrors.card_number}
                         inputProps={{ maxLength: 19, style: { fontFamily: 'monospace', letterSpacing: '0.1em' } }}
                         InputProps={{
                           endAdornment: (
                             <InputAdornment position="end">
-                              <Tooltip title={cardNumberMasked ? 'Reveal' : 'Mask'}>
+                              <Tooltip title={cardNumberMasked ? tr('Reveal') : tr('Mask')}>
                                 <IconButton onClick={() => setCardNumberMasked(!cardNumberMasked)} edge="end" size="small">
                                   {cardNumberMasked ? <VisibilityOffIcon sx={{ fontSize: '1rem' }} /> : <VisibilityIcon sx={{ fontSize: '1rem' }} />}
                                 </IconButton>
@@ -469,27 +470,31 @@ const UserProfile = () => {
                     </Grid>
                     <Grid item xs={12} sm={5}>
                       <FormControl fullWidth size="small" disabled={!editing}>
-                        <InputLabel sx={{ fontSize: '0.9375rem' }}>Card Type</InputLabel>
-                        <Select value={formData.card_type} label="Card Type" onChange={handleInputChange('card_type')}
+                        <InputLabel sx={{ fontSize: '0.9375rem' }}>{tr('Card Type')}</InputLabel>
+                        <Select value={formData.card_type} label={tr('Card Type')} onChange={handleInputChange('card_type')}
                           sx={{
                             borderRadius: '10px', fontSize: '1rem',
                             bgcolor: (t) => alpha(t.palette.mode === 'dark' ? t.palette.common.white : t.palette.common.black, 0.03),
                             '& .MuiOutlinedInput-notchedOutline': { borderColor: (t) => t.palette.custom?.border?.subtle ?? t.palette.divider },
                           }}>
+                          {/* i18n-ignore */}
                           <MenuItem value="Visa">Visa</MenuItem>
+                          {/* i18n-ignore */}
                           <MenuItem value="Mastercard">Mastercard</MenuItem>
+                          {/* i18n-ignore */}
                           <MenuItem value="American Express">Amex</MenuItem>
+                          {/* i18n-ignore */}
                           <MenuItem value="Discover">Discover</MenuItem>
                         </Select>
                       </FormControl>
                     </Grid>
                     <Grid item xs={6} sm={3}>
-                      <StyledInput label="Exp Month" value={formData.expiry_month} onChange={handleInputChange('expiry_month')}
+                      <StyledInput label={tr('Exp Month')} value={formData.expiry_month} onChange={handleInputChange('expiry_month')}
                         disabled={!editing} error={!!validationErrors.expiry_month} helperText={validationErrors.expiry_month}
                         inputProps={{ maxLength: 2, style: { textAlign: 'center' } }} placeholder="MM" />
                     </Grid>
                     <Grid item xs={6} sm={3}>
-                      <StyledInput label="Exp Year" value={formData.expiry_year} onChange={handleInputChange('expiry_year')}
+                      <StyledInput label={tr('Exp Year')} value={formData.expiry_year} onChange={handleInputChange('expiry_year')}
                         disabled={!editing} error={!!validationErrors.expiry_year} helperText={validationErrors.expiry_year}
                         inputProps={{ maxLength: 4, style: { textAlign: 'center' } }} placeholder="YYYY" />
                     </Grid>
@@ -503,7 +508,7 @@ const UserProfile = () => {
                         }}>
                           <ShieldIcon sx={{ fontSize: '1rem', color: 'warning.main' }} />
                           <Typography sx={{ fontSize: '0.8125rem', color: 'warning.main', fontWeight: 500 }}>
-                            Card data stored for checkout auto-fill
+                            {tr('Card data stored for checkout auto-fill')}
                           </Typography>
                         </Box>
                       )}

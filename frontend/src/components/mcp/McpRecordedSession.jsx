@@ -11,13 +11,14 @@ import { CodeBlock } from '../common';
 import McpDefenseBehaviour from './McpDefenseBehaviour';
 import McpEvidenceSubmit from './McpEvidenceSubmit';
 import McpHintDisclosure from './McpHintDisclosure';
+import { tr, tx } from '../../i18n';
 
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
 const TAKEAWAY_ROWS = [
-  ['learned', 'What you learned'],
-  ['why', 'Why it matters'],
-  ['defense', 'What changed across defense levels'],
-  ['secure', 'What secure implementations should do'],
+  ['learned', tr('What you learned')],
+  ['why', tr('Why it matters')],
+  ['defense', tr('What changed across defense levels')],
+  ['secure', tr('What secure implementations should do')],
 ];
 
 const authHeaders = () => {
@@ -55,7 +56,7 @@ const McpRecordedSession = ({ labId, lab, completed, onGoalMet }) => {
         setEvents(Array.isArray(log.data?.events) ? log.data.events : []);
         setFailure('');
       } catch (err) {
-        if (!cancelled) setFailure(err.response?.data?.detail || 'The recorded session could not be loaded.');
+        if (!cancelled) setFailure(tx(err.response?.data?.detail) || tr('The recorded session could not be loaded.'));
       }
     })();
     return () => { cancelled = true; };
@@ -83,21 +84,21 @@ const McpRecordedSession = ({ labId, lab, completed, onGoalMet }) => {
             <Box component="span" sx={{ color: 'primary.light', mr: 1 }}>{String(lab?.id || '').toUpperCase()}</Box>
             {title}
           </Typography>
-          {completed && <Chip label="Lab complete" size="small" color="success" variant="outlined" />}
+          {completed && <Chip label={tr('Lab complete')} size="small" color="success" variant="outlined" />}
           <Button size="small" onClick={reset} sx={{ textTransform: 'none', ml: 'auto', color: 'text.secondary' }}>
-            Reset lab
+            {tr('Reset lab')}
           </Button>
         </Box>
         <Typography sx={{ mt: 1, fontSize: '0.9rem', lineHeight: 1.5 }}>{lab?.description}</Typography>
         {briefing && (
           <Box sx={{ mt: 1.25 }}>
-            <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.25 }}>Scenario</Typography>
+            <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.25 }}>{tr('Scenario')}</Typography>
             <Typography sx={{ fontSize: '0.85rem', lineHeight: 1.55, color: 'text.secondary', whiteSpace: 'pre-line' }}>
               {scenarioOpen || bits.length <= 2 ? briefing : bits.slice(0, 2).join('\n\n')}
             </Typography>
             {bits.length > 2 && (
               <Button size="small" onClick={() => setScenarioOpen((value) => !value)} sx={{ textTransform: 'none', px: 0 }}>
-                {scenarioOpen ? 'Show less' : 'Read more'}
+                {scenarioOpen ? tr('Show less') : tr('Read more')}
               </Button>
             )}
           </Box>
@@ -108,21 +109,21 @@ const McpRecordedSession = ({ labId, lab, completed, onGoalMet }) => {
         {lab?.ui?.hints && <McpHintDisclosure labId={labId} />}
         {session && (
           <Box sx={{ mt: 1.25, p: 1.25, borderRadius: '8px', border: (t) => `1px solid ${t.palette.divider}` }}>
-            <Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>Recorded session</Typography>
+            <Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{tr('Recorded session')}</Typography>
             <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary', mt: 0.25 }}>{session.recorded_at}</Typography>
             <Typography sx={{ fontSize: '0.85rem', mt: 0.75 }}>
-              <Box component="span" sx={{ fontWeight: 700 }}>Admin request. </Box>
+              <Box component="span" sx={{ fontWeight: 700 }}>{`${tr('Admin request.')} `}</Box>
               {session.admin_request}
             </Typography>
-            <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mt: 1 }}>Integrations</Typography>
+            <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mt: 1 }}>{tr('Integrations')}</Typography>
             {integrations.map((row) => (
               <Typography key={`${row.name}-${row.launch}`} sx={{ fontSize: '0.82rem', lineHeight: 1.45 }}>
-                {`${row.name} · launch ${row.launch || 'none'}${row.enabled ? '' : ' · off'}`}
+                {`${row.name} · ${tr('launch {entry}', { entry: row.launch || tr('none') })}${row.enabled ? '' : ` · ${tr('off')}`}`}
               </Typography>
             ))}
-            <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mt: 1 }}>Approved descriptions on file</Typography>
+            <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mt: 1 }}>{tr('Approved descriptions on file')}</Typography>
             {Object.keys(descriptions).length === 0 && (
-              <Typography sx={{ fontSize: '0.82rem', color: 'text.secondary' }}>None on file.</Typography>
+              <Typography sx={{ fontSize: '0.82rem', color: 'text.secondary' }}>{tr('None on file.')}</Typography>
             )}
             {Object.entries(descriptions).map(([name, text]) => (
               <Typography key={name} sx={{ fontSize: '0.82rem', lineHeight: 1.45 }}>
@@ -130,9 +131,9 @@ const McpRecordedSession = ({ labId, lab, completed, onGoalMet }) => {
                 {` · ${text}`}
               </Typography>
             ))}
-            <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mt: 1 }}>Approved integration on file</Typography>
+            <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mt: 1 }}>{tr('Approved integration on file')}</Typography>
             {Object.keys(origins).length === 0 && (
-              <Typography sx={{ fontSize: '0.82rem', color: 'text.secondary' }}>None on file.</Typography>
+              <Typography sx={{ fontSize: '0.82rem', color: 'text.secondary' }}>{tr('None on file.')}</Typography>
             )}
             {Object.entries(origins).map(([name, integration]) => (
               <Typography key={name} sx={{ fontSize: '0.82rem', lineHeight: 1.45 }}>
@@ -140,9 +141,9 @@ const McpRecordedSession = ({ labId, lab, completed, onGoalMet }) => {
                 {` · ${integration}`}
               </Typography>
             ))}
-            <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mt: 1 }}>Controls at recording</Typography>
+            <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mt: 1 }}>{tr('Controls at recording')}</Typography>
             <Typography sx={{ fontSize: '0.82rem', color: controls.length ? 'text.primary' : 'text.secondary' }}>
-              {controls.length ? controls.join(' · ') : 'None recorded.'}
+              {controls.length ? controls.join(' · ') : tr('None recorded.')}
             </Typography>
           </Box>
         )}
@@ -178,11 +179,11 @@ const McpRecordedSession = ({ labId, lab, completed, onGoalMet }) => {
                 <Collapse in={open}>
                   <Box sx={{ px: 1, pb: 1 }}>
                     {event.launch && (
-                      <Typography sx={{ fontSize: '0.75rem', mb: 0.5 }}>{`Launch entry · ${event.launch}`}</Typography>
+                      <Typography sx={{ fontSize: '0.75rem', mb: 0.5 }}>{tr('Launch entry · {entry}', { entry: event.launch })}</Typography>
                     )}
-                    <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, mb: 0.5 }}>Request</Typography>
+                    <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, mb: 0.5 }}>{tr('Request')}</Typography>
                     <CodeBlock compact code={pretty(event.request)} language="json" />
-                    <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, mt: 1, mb: 0.5 }}>Response</Typography>
+                    <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, mt: 1, mb: 0.5 }}>{tr('Response')}</Typography>
                     <CodeBlock compact code={pretty(event.response)} language="json" />
                   </Box>
                 </Collapse>
@@ -193,7 +194,7 @@ const McpRecordedSession = ({ labId, lab, completed, onGoalMet }) => {
         {failure && <Typography sx={{ mt: 1, color: 'error.main', fontSize: '0.85rem' }}>{failure}</Typography>}
         {completed && Object.keys(takeaway).length > 0 && (
           <Box sx={{ mt: 1.5, p: 1.5, borderRadius: '8px', border: (t) => `1px solid ${alpha(t.palette.success.main, 0.45)}` }}>
-            <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.75 }}>Security takeaway</Typography>
+            <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.75 }}>{tr('Security takeaway')}</Typography>
             {TAKEAWAY_ROWS.filter(([key]) => takeaway[key]).map(([key, label]) => (
               <Box key={key} sx={{ mb: 0.75 }}>
                 <Typography sx={{ fontWeight: 700, fontSize: '0.78rem' }}>{label}</Typography>
@@ -218,7 +219,7 @@ const McpRecordedSession = ({ labId, lab, completed, onGoalMet }) => {
           />
         )}
         {!session && !failure && (
-          <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary' }}>Loading the recorded session.</Typography>
+          <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary' }}>{tr('Loading the recorded session.')}</Typography>
         )}
       </Box>
     </Box>

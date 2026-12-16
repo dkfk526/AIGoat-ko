@@ -4,26 +4,27 @@ import { Box, Button, IconButton, Paper, Typography } from '@mui/material';
 import { Close as CloseIcon } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { getStartHereDismissedKey, START_HERE_SHOW_EVENT } from '../../config/learningPath';
+import { tr } from '../../i18n';
 
 const DOORS = [
   {
     id: 'learn',
-    title: 'Learn',
-    body: 'Read one risk before you try to break anything.',
+    title: tr('Learn'),
+    body: tr('Read one risk before you try to break anything.'),
     action: 'OWASP Top 10',
     path: '/owasp-top-10',
   },
   {
     id: 'try',
-    title: 'Try',
-    body: 'Make Cracky ignore a rule.',
-    action: 'First lab',
+    title: tr('Try'),
+    body: tr('Make Cracky ignore a rule.'),
+    action: tr('First lab'),
     path: '/attacks?framework=owasp-llm-2026&lab=llm01-1',
   },
   {
     id: 'console',
-    title: 'Console',
-    body: 'Open a workspace and call a tool.',
+    title: tr('Console'),
+    body: tr('Open a workspace and call a tool.'),
     action: 'MCP',
     path: '/mcp',
   },
@@ -90,7 +91,7 @@ const StartHerePanel = ({ username = null }) => {
       }}
     >
       <Typography sx={{ fontWeight: 700, fontSize: '0.8125rem', flexShrink: 0, pr: 0.5 }}>
-        Start here
+        {tr('Start here')}
       </Typography>
       <Box sx={{ display: 'flex', flex: 1, flexWrap: 'wrap', gap: 0.75, minWidth: 0 }}>
         {DOORS.map((door) => (
@@ -119,7 +120,7 @@ const StartHerePanel = ({ username = null }) => {
       <IconButton
         size="small"
         onClick={handleDismiss}
-        aria-label="Dismiss Start here panel"
+        aria-label={tr('Dismiss Start here panel')}
         sx={{ color: 'text.secondary', flexShrink: 0 }}
       >
         <CloseIcon sx={{ fontSize: '1rem' }} />

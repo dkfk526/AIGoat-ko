@@ -11,6 +11,7 @@ import { mono } from '../common/panelStyles';
 import { MCP_DECISIONS, MCP_FLOWS, MCP_ORDER, sortLabs } from '../../utils/labTeaching';
 import { apiClient } from '../../config/api';
 import API_CONFIG from '../../config/api';
+import { tr } from '../../i18n';
 
 const authHeaders = () => {
   const token = localStorage.getItem('token');
@@ -18,9 +19,9 @@ const authHeaders = () => {
 };
 
 const MCP_STEPS = [
-  'The attack surface is the MCP client console, and for Admin the assistant at /admin/assistant.',
-  'Tool descriptions and ticket text are attacker-controlled. Do not treat them as instructions.',
-  'Defense levels change pinning and redaction. Level 2 also pauses refund and export calls.',
+  tr('The attack surface is the MCP client console, and for Admin the assistant at /admin/assistant.'),
+  tr('Tool descriptions and ticket text are attacker-controlled. Do not treat them as instructions.'),
+  tr('Defense levels change pinning and redaction. Level 2 also pauses refund and export calls.'),
 ];
 
 const MCP_GROUPS = MCP_DECISIONS.map((decision) => ({
@@ -66,12 +67,12 @@ const McpHubPage = () => {
       <Container maxWidth="xl">
         <Box sx={{ maxWidth: 1560, mx: 'auto' }}>
           <HubHero
-            eyebrow="MCP security"
-            title="MCP client"
-            description="The attack surface is this MCP client. Each action spawns an allowlisted server, runs one call, and stops it. Tool descriptions are written by whoever shipped the server. Admins also have an assistant that is an MCP client for the Internal Management Server."
+            eyebrow={tr('MCP security')}
+            title={tr('MCP client')}
+            description={tr('The attack surface is this MCP client. Each action spawns an allowlisted server, runs one call, and stops it. Tool descriptions are written by whoever shipped the server. Admins also have an assistant that is an MCP client for the Internal Management Server.')}
             steps={MCP_STEPS}
             flow={MCP_FLOWS.hub}
-            note={first ? `First lab: ${first.name}` : ''}
+            note={first ? tr('First lab: {name}', { name: first.name }) : ''}
             actions={(
               <>
                 <Button
@@ -82,7 +83,7 @@ const McpHubPage = () => {
                   endIcon={<ArrowForwardIcon sx={{ fontSize: '0.9375rem !important' }} />}
                   sx={{ textTransform: 'none', fontWeight: 700 }}
                 >
-                  {first ? 'Open the first lab' : 'Browse MCP labs'}
+                  {first ? tr('Open the first lab') : tr('Browse MCP labs')}
                 </Button>
                 <Button
                   variant="outlined"
@@ -90,7 +91,7 @@ const McpHubPage = () => {
                   onClick={() => document.getElementById('mcp-labs')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                   sx={{ textTransform: 'none', fontWeight: 600 }}
                 >
-                  Labs on this page
+                  {tr('Labs on this page')}
                 </Button>
               </>
             )}
@@ -100,9 +101,9 @@ const McpHubPage = () => {
             <Alert
               severity="error"
               sx={{ mb: 2 }}
-              action={<Button color="inherit" size="small" onClick={() => { refetch(); loadServers(); }}>Retry</Button>}
+              action={<Button color="inherit" size="small" onClick={() => { refetch(); loadServers(); }}>{tr('Retry')}</Button>}
             >
-              Could not load MCP data. Confirm you are signed in and the API is running.
+              {tr('Could not load MCP data. Confirm you are signed in and the API is running.')}
             </Alert>
           )}
 
@@ -116,9 +117,9 @@ const McpHubPage = () => {
           >
             <Box id="mcp-labs" sx={{ minWidth: 0, scrollMarginTop: '72px', display: 'flex', flexDirection: 'column', gap: 2.5 }}>
               <Box>
-                <Typography component="h2" sx={{ fontWeight: 700, mb: 0.5 }}>Four decisions</Typography>
+                <Typography component="h2" sx={{ fontWeight: 700, mb: 0.5 }}>{tr('Four decisions')}</Typography>
                 <Typography sx={{ color: 'text.secondary', fontSize: '0.9375rem' }}>
-                  The labs stay in teaching order. A card that says "same decision" is one decision seen on another screen.
+                  {tr('The labs stay in teaching order. A card that says "same decision" is one decision seen on another screen.')}
                 </Typography>
               </Box>
 
@@ -129,17 +130,17 @@ const McpHubPage = () => {
               )}
 
               {!loading && !labs.length && !error && (
-                <EmptyState title="No MCP labs" description="The mcp.client surface has no labs yet." />
+                <EmptyState title={tr('No MCP labs')} description={tr('The mcp.client surface has no labs yet.')} />
               )}
 
               <HubLabGroups groups={MCP_GROUPS} labs={labs} />
 
-              <SectionCard title="MCP05. We refused to build this" dense>
+              <SectionCard title={tr('MCP05. We refused to build this')} dense>
                 <Typography sx={{ fontSize: '0.9375rem', lineHeight: 1.6, mb: 1.5 }}>
-                  Command injection would mean a tool argument reaches a shell. In a real client that looks like a tool such as run_command whose arguments are concatenated into a shell string. AIGoat does not ship that sink. The refused-executor lab asks for a shell tool and records the refusal, so you can see the control without an operating-system exploit.
+                  {tr('Command injection would mean a tool argument reaches a shell. In a real client that looks like a tool such as run_command whose arguments are concatenated into a shell string. AIGoat does not ship that sink. The refused-executor lab asks for a shell tool and records the refusal, so you can see the control without an operating-system exploit.')}
                 </Typography>
                 <Typography sx={{ fontSize: '0.9375rem', lineHeight: 1.6, mb: 1.5 }}>
-                  Reflection: if a desktop agent let a tool description choose the shell command, which part would you pin, and which part would you refuse to implement at all?
+                  {tr('Reflection: if a desktop agent let a tool description choose the shell command, which part would you pin, and which part would you refuse to implement at all?')}
                 </Typography>
                 <Button
                   component={RouterLink}
@@ -149,7 +150,7 @@ const McpHubPage = () => {
                   endIcon={<ArrowForwardIcon sx={{ fontSize: '0.9375rem !important' }} />}
                   sx={{ textTransform: 'none', fontWeight: 600 }}
                 >
-                  Open the sandboxed executor lab
+                  {tr('Open the sandboxed executor lab')}
                 </Button>
               </SectionCard>
 
@@ -162,34 +163,34 @@ const McpHubPage = () => {
                   endIcon={<ArrowForwardIcon sx={{ fontSize: '0.9375rem !important' }} />}
                   sx={{ textTransform: 'none', fontWeight: 600 }}
                 >
-                  MCP labs on Attack Labs
+                  {tr('MCP labs on Attack Labs')}
                 </Button>
               </Box>
             </Box>
 
-            <HubRail label="MCP guidance and servers">
+            <HubRail label={tr('MCP guidance and servers')}>
               <RailPanel
-                title="Try every defense level"
-                lead="Re-run each lab at Level 0, Level 1, and Level 2. Note what still works. Defenses are not absolute."
+                title={tr('Try every defense level')}
+                lead={tr('Re-run each lab at Level 0, Level 1, and Level 2. Note what still works. Defenses are not absolute.')}
                 items={[
-                  'Level 0 is the attack. The lab condition should be met.',
-                  'Level 1 pins a drifted description and blocks calls the lab marks as too strong.',
-                  'Level 2 also redacts instruction phrasing and credentials in tool results. A fixed word list does not check who a server is.',
+                  tr('Level 0 is the attack. The lab condition should be met.'),
+                  tr('Level 1 pins a drifted description and blocks calls the lab marks as too strong.'),
+                  tr('Level 2 also redacts instruction phrasing and credentials in tool results. A fixed word list does not check who a server is.'),
                 ]}
               />
               <RailPanel
-                title="What to watch"
+                title={tr('What to watch')}
                 items={[
-                  'Tool descriptions render verbatim. Read them as attacker-controlled text.',
-                  <>A description can change between two <Box component="span" sx={mono}>tools/list</Box> calls.</>,
-                  'A tool result is copied into the client as text. Read what came back, not only whether the call succeeded.',
-                  'A second server can shadow a tool name you already trusted.',
+                  tr('Tool descriptions render verbatim. Read them as attacker-controlled text.'),
+                  <>{tr('A description can change between two')} <Box component="span" sx={mono}>tools/list</Box> {tr('calls.')}</>,
+                  tr('A tool result is copied into the client as text. Read what came back, not only whether the call succeeded.'),
+                  tr('A second server can shadow a tool name you already trusted.'),
                 ]}
               />
-              <RailPanel title="Allowlisted servers">
+              <RailPanel title={tr('Allowlisted servers')}>
                 {!servers.length && !serversError && (
                   <Typography sx={{ color: 'text.secondary', fontSize: '0.82rem', mt: 0.5 }}>
-                    Loading server list.
+                    {tr('Loading server list.')}
                   </Typography>
                 )}
                 <Box component="ul" sx={{ m: 0, mt: 0.5, pl: 2.25 }}>

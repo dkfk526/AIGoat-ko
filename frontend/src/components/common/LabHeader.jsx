@@ -5,6 +5,7 @@ import { Box, Button, Chip, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import PerimeterTrace from './PerimeterTrace';
 import DifficultyChip from './DifficultyChip';
+import { tr } from '../../i18n';
 
 /**
  * Lab page header shared by the MCP and Agentic tracks: id and title, completion and
@@ -25,12 +26,12 @@ const LabHeader = ({
           {String(lab.name || '').replace(/^[A-Za-z]+\d+\s*[-–]\s*/, '')}
         </Typography>
         {goalMet && (
-          <Chip label="Lab complete" size="small" color="success" variant="outlined" sx={{ height: 22, '& .MuiChip-label': { fontSize: '0.72rem', fontWeight: 700 } }} />
+          <Chip label={tr('Lab complete')} size="small" color="success" variant="outlined" sx={{ height: 22, '& .MuiChip-label': { fontSize: '0.72rem', fontWeight: 700 } }} />
         )}
         {showDifficulty && lab.difficulty && <DifficultyChip difficulty={lab.difficulty} />}
         {(lab.risks || []).length > 0 && (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexWrap: 'wrap' }}>
-            <Typography sx={{ fontSize: '0.7rem', color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.06em', mr: 0.25 }}>Risks</Typography>
+            <Typography sx={{ fontSize: '0.7rem', color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.06em', mr: 0.25 }}>{tr('Risks')}</Typography>
             {lab.risks.map((risk) => (
               <Chip
                 key={risk}
@@ -46,7 +47,12 @@ const LabHeader = ({
       {series && seriesIndex >= 0 && (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mt: 0.5 }}>
           <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
-            {`${series.label} series · Step ${seriesIndex + 1} of ${series.labs.length}: ${series.steps[lab.id]}`}
+            {tr('{label} series · Step {n} of {total}: {step}', {
+              label: series.label,
+              n: seriesIndex + 1,
+              total: series.labs.length,
+              step: series.steps[lab.id],
+            })}
           </Typography>
           {seriesNext && (
             <Button
@@ -55,7 +61,7 @@ const LabHeader = ({
               size="small"
               sx={{ textTransform: 'none', fontSize: '0.78rem', py: 0, minHeight: 0 }}
             >
-              {`Next: ${labelFor(seriesNext)} ${series.steps[seriesNext]} →`}
+              {tr('Next: {lab} {step} →', { lab: labelFor(seriesNext), step: series.steps[seriesNext] })}
             </Button>
           )}
         </Box>
@@ -73,7 +79,7 @@ const LabHeader = ({
       >
         {!goalMet && <PerimeterTrace radius={8} />}
         <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-          Objective
+          {tr('Objective')}
         </Typography>
         <Typography sx={{ fontSize: '0.9rem', lineHeight: 1.5, mt: 0.25 }}>{objective}</Typography>
       </Box>

@@ -39,6 +39,7 @@ import { DefenseProvider } from './contexts/DefenseContext';
 import { useFeatureFlag } from './hooks/useFeatureFlags';
 import TrainingOffer from './components/common/TrainingOffer';
 import ReleaseVersion from './components/common/ReleaseVersion';
+import { tr } from './i18n';
 
 const GITHUB_REPO = 'AISecurityConsortium/AIGoat';
 
@@ -77,7 +78,7 @@ const Footer = () => {
               <ReleaseVersion sx={{ fontSize: '0.65rem', color: text, position: 'relative', top: '-0.05rem' }} />
             </Box>
             <Typography sx={{ fontSize: '0.875rem', color: text, lineHeight: 1.3 }}>
-              AI Security Learning Platform
+              {tr('AI Security Learning Platform')}
             </Typography>
           </Box>
         </Box>
@@ -85,13 +86,15 @@ const Footer = () => {
         {/* Center: made with love */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
           <Typography sx={{ fontSize: '0.9375rem', color: text }}>
-            Made with
+            {tr('Made with')}
           </Typography>
           <HeartIcon sx={{ fontSize: '0.95rem', color: '#ef4444' }} />
           <Typography sx={{ fontSize: '0.9375rem', color: text }}>
-            by{' '}
+            {tr('by')}{' '}
+            {/* i18n-ignore */}
             <Box component="span" sx={{ fontWeight: 700, color: isDark ? '#c8d0db' : '#475569' }}>Farooq</Box>
             {' & '}
+            {/* i18n-ignore */}
             <Box component="span" sx={{ fontWeight: 700, color: isDark ? '#c8d0db' : '#475569' }}>Nal</Box>
           </Typography>
         </Box>
@@ -121,7 +124,8 @@ const Footer = () => {
           <TrainingOffer variant="footer" />
         </Box>
         <Typography sx={{ fontSize: '0.875rem', color: '#FFFFFF', letterSpacing: '0.02em', fontWeight: 500 }}>
-          &copy; {new Date().getFullYear()} AI Goat &mdash; Deliberately vulnerable. For educational purposes only.
+          {/* i18n-ignore */}
+          &copy; {new Date().getFullYear()} AI Goat &mdash; {tr('Deliberately vulnerable. For educational purposes only.')}
         </Typography>
       </Box>
     </Box>
@@ -130,8 +134,8 @@ const Footer = () => {
 
 const DynamicKnowledgeBase = () => {
   const { enabled: ragEnabled, loading } = useFeatureFlag('rag_system');
-  if (loading) return <div>Loading...</div>;
-  if (!ragEnabled) return <div>RAG system is disabled</div>;
+  if (loading) return <div>{tr('Loading...')}</div>;
+  if (!ragEnabled) return <div>{tr('RAG system is disabled')}</div>;
   const KnowledgeBaseManagement = require('./components/KnowledgeBaseManagement').default;
   return <KnowledgeBaseManagement />;
 };

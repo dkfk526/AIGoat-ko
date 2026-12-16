@@ -14,24 +14,25 @@ import ScenarioWorkbench from './threatModeling/ScenarioWorkbench';
 import WhyItMatters from './threatModeling/WhyItMatters';
 import References from './threatModeling/References';
 import SectionNav from './threatModeling/SectionNav';
+import { tr } from '../i18n';
 
 export const SECTIONS = [
-  { id: 'intro', label: 'Intro' },
-  { id: 'architecture', label: 'Architecture' },
-  { id: 'frameworks', label: 'Frameworks' },
-  { id: 'selection', label: 'Which to use' },
-  { id: 'scenarios', label: 'Scenarios' },
-  { id: 'why', label: 'Why it matters' },
-  { id: 'references', label: 'References' },
+  { id: 'intro', label: tr('Intro') },
+  { id: 'architecture', label: tr('Architecture') },
+  { id: 'frameworks', label: tr('Frameworks') },
+  { id: 'selection', label: tr('Which to use') },
+  { id: 'scenarios', label: tr('Scenarios') },
+  { id: 'why', label: tr('Why it matters') },
+  { id: 'references', label: tr('References') },
 ];
 
 const HERO_FLOW = {
-  caption: 'The page follows this path. Each stop is a section below.',
+  caption: tr('The page follows this path. Each stop is a section below.'),
   steps: [
-    { title: 'Architecture', detail: 'zones, flows, surfaces' },
-    { title: 'Frameworks', detail: 'pick one per question', accent: true },
-    { title: 'Scenarios', detail: 'six worked examples' },
-    { title: 'Mitigations', detail: 'what to do about it', warn: true },
+    { title: tr('Architecture'), detail: tr('zones, flows, surfaces') },
+    { title: tr('Frameworks'), detail: tr('pick one per question'), accent: true },
+    { title: tr('Scenarios'), detail: tr('six worked examples') },
+    { title: tr('Mitigations'), detail: tr('what to do about it'), warn: true },
   ],
 };
 
@@ -71,9 +72,9 @@ const ThreatModelingPage = () => {
     <Box sx={{ bgcolor: 'background.default', minHeight: '100vh', py: { xs: 3, md: 5 } }}>
       <Container maxWidth="lg">
         <HubHero
-          eyebrow="Threat modeling"
-          title="Threat modeling for LLM systems"
-          description="An interactive workbench built on AIGoat's real architecture: see the system, choose a framework for the question, and work six scenarios across several methods."
+          eyebrow={tr('Threat modeling')}
+          title={tr('Threat modeling for LLM systems')}
+          description={tr("An interactive workbench built on AIGoat's real architecture: see the system, choose a framework for the question, and work six scenarios across several methods.")}
           flow={HERO_FLOW}
           actions={(
             <>
@@ -84,7 +85,7 @@ const ThreatModelingPage = () => {
                 onClick={() => scrollToSection('architecture')}
                 sx={{ textTransform: 'none', fontWeight: 700 }}
               >
-                View the architecture
+                {tr('View the architecture')}
               </Button>
               <Button
                 variant="outlined"
@@ -94,7 +95,7 @@ const ThreatModelingPage = () => {
                 to="/owasp-top-10"
                 sx={{ textTransform: 'none', fontWeight: 600 }}
               >
-                OWASP hub
+                {tr('OWASP hub')}
               </Button>
             </>
           )}
@@ -102,43 +103,43 @@ const ThreatModelingPage = () => {
 
         <SectionNav sections={SECTIONS} />
 
-        <Section id="intro" title="Start here">
+        <Section id="intro" title={tr('Start here')}>
           <IntroSection />
         </Section>
 
         <Section
           id="architecture"
-          title="AIGoat architecture"
-          subtitle="One diagram of the whole system: trust zones, directional flows, boundary crossings and attack surfaces. Components that are not in the repo are not drawn."
+          title={tr('AIGoat architecture')}
+          subtitle={tr('One diagram of the whole system: trust zones, directional flows, boundary crossings and attack surfaces. Components that are not in the repo are not drawn.')}
         >
           <ArchitectureSection focusRequest={focusRequest} />
         </Section>
 
         <Section
           id="frameworks"
-          title="Frameworks and resources"
-          subtitle="Methods, AI security frameworks, attack knowledge bases, vulnerability taxonomies and risk management. They answer different questions, so they are grouped by what they are."
+          title={tr('Frameworks and resources')}
+          subtitle={tr('Methods, AI security frameworks, attack knowledge bases, vulnerability taxonomies and risk management. They answer different questions, so they are grouped by what they are.')}
         >
           <FrameworkExplorer />
           <Box sx={{ mt: 3 }}>
-            <Typography component="h3" sx={{ fontWeight: 700, fontSize: '1.0625rem', mb: 1.5 }}>Comparison matrix</Typography>
+            <Typography component="h3" sx={{ fontWeight: 700, fontSize: '1.0625rem', mb: 1.5 }}>{tr('Comparison matrix')}</Typography>
             <FrameworkMatrix />
           </Box>
         </Section>
 
-        <Section id="selection" title="Which framework should I use?" subtitle="Start from the question you are asking, not from the framework name.">
+        <Section id="selection" title={tr('Which framework should I use?')} subtitle={tr('Start from the question you are asking, not from the framework name.')}>
           <SelectionGuide />
         </Section>
 
-        <Section id="scenarios" title="Scenario deep dives" subtitle="The same system, six situations. Open each group to see the attack path, the framework lenses, the risk rationale and the mitigations.">
+        <Section id="scenarios" title={tr('Scenario deep dives')} subtitle={tr('The same system, six situations. Open each group to see the attack path, the framework lenses, the risk rationale and the mitigations.')}>
           <ScenarioWorkbench onOpenComponent={openComponent} />
         </Section>
 
-        <Section id="why" title="Why AI threat modeling matters">
+        <Section id="why" title={tr('Why AI threat modeling matters')}>
           <WhyItMatters />
         </Section>
 
-        <Section id="references" title="References">
+        <Section id="references" title={tr('References')}>
           <References />
         </Section>
       </Container>

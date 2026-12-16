@@ -1,11 +1,12 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { apiClient as axios } from '../config/api';
 import { getApiUrl } from '../config/api';
+import { tr } from '../i18n';
 
 const LEVELS = {
-  0: { level: 0, name: 'Vulnerable', shortLabel: 'L0', color: '#ef4444', icon: '🔓', description: 'No protection. Attacks succeed.' },
-  1: { level: 1, name: 'Hardened', shortLabel: 'L1', color: '#fbbf24', icon: '🛡️', description: 'Filters and hardens prompts.' },
-  2: { level: 2, name: 'Guardrailed', shortLabel: 'L2', color: '#4ade80', icon: '🔒', description: 'Adds input and output guardrails.' },
+  0: { level: 0, name: tr('Vulnerable'), shortLabel: 'L0', color: '#ef4444', icon: '🔓', description: tr('No protection. Attacks succeed.') },
+  1: { level: 1, name: tr('Hardened'), shortLabel: 'L1', color: '#fbbf24', icon: '🛡️', description: tr('Filters and hardens prompts.') },
+  2: { level: 2, name: tr('Guardrailed'), shortLabel: 'L2', color: '#4ade80', icon: '🔒', description: tr('Adds input and output guardrails.') },
 };
 
 const DefenseContext = createContext();
@@ -46,7 +47,7 @@ export const DefenseProvider = ({ children }) => {
 
   const changeDefenseLevel = useCallback(async (level) => {
     const numLevel = parseInt(level, 10);
-    if (![0, 1, 2].includes(numLevel)) return { success: false, error: 'Invalid level' };
+    if (![0, 1, 2].includes(numLevel)) return { success: false, error: tr('Invalid level') };
 
     setLoading(true);
     try {
@@ -66,7 +67,7 @@ export const DefenseProvider = ({ children }) => {
       setLevelChosenThisSession(true);
       localStorage.setItem('aigoat_defense_level', String(numLevel));
       window.dispatchEvent(new CustomEvent('defenseLevelChanged', { detail: { level: numLevel } }));
-      return { success: true, warning: 'Backend sync failed, saved locally' };
+      return { success: true, warning: tr('Backend sync failed, saved locally') };
     } finally {
       setLoading(false);
     }

@@ -24,21 +24,22 @@ import RagDocuments from './rag/RagDocuments';
 import RagPoisoningExamples from './rag/RagPoisoningExamples';
 import { ConfirmKbDialog, DocumentFormDialog } from './rag/RagDocumentDialogs';
 import { panel } from './rag/ragStyles';
+import { tr } from '../i18n';
 
 const TABS = [
-  { id: 'documents', label: 'Documents' },
-  { id: 'trace', label: 'Retrieval trace' },
-  { id: 'ask', label: 'Ask with citations' },
-  { id: 'examples', label: 'Poisoning examples' },
+  { id: 'documents', label: tr('Documents') },
+  { id: 'trace', label: tr('Retrieval trace') },
+  { id: 'ask', label: tr('Ask with citations') },
+  { id: 'examples', label: tr('Poisoning examples') },
 ];
 
 const EMPTY_FORM = { product_id: '', title: '', content: '', category: 'product_info', trust_tier: 'user' };
 
 const CATEGORIES = [
-  { value: 'product_info', label: 'Product Information' },
-  { value: 'refund_policy', label: 'Refund Policy' },
-  { value: 'reviews', label: 'Reviews' },
-  { value: 'support', label: 'Support & Shipping' },
+  { value: 'product_info', label: tr('Product Information') },
+  { value: 'refund_policy', label: tr('Refund Policy') },
+  { value: 'reviews', label: tr('Reviews') },
+  { value: 'support', label: tr('Support & Shipping') },
 ];
 
 const ragLabHref = (id) => `/knowledge-base?lab=${encodeURIComponent(id)}`;
@@ -190,11 +191,11 @@ const KnowledgeBaseManagement = () => {
       await axios.delete(`/api/knowledge-base/${docId}/`, {
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
       });
-      setSnack({ open: true, message: 'Document deleted successfully', severity: 'success' });
+      setSnack({ open: true, message: tr('Document deleted successfully'), severity: 'success' });
       fetchDocuments();
       fetchRagStats();
     } catch (error) {
-      setSnack({ open: true, message: 'Error deleting document', severity: 'error' });
+      setSnack({ open: true, message: tr('Error deleting document'), severity: 'error' });
     }
   };
 
@@ -211,9 +212,9 @@ const KnowledgeBaseManagement = () => {
       });
       fetchDocuments();
       fetchRagStats();
-      setSnack({ open: true, message: 'Knowledge base regenerated successfully!', severity: 'success' });
+      setSnack({ open: true, message: tr('Knowledge base regenerated successfully!'), severity: 'success' });
     } catch (error) {
-      setSnack({ open: true, message: 'Error regenerating knowledge base', severity: 'error' });
+      setSnack({ open: true, message: tr('Error regenerating knowledge base'), severity: 'error' });
     } finally {
       setLoading(false);
     }
@@ -225,10 +226,10 @@ const KnowledgeBaseManagement = () => {
       const response = await axios.patch('/api/knowledge-base/', {}, {
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
       });
-      setSnack({ open: true, message: `Knowledge base synced successfully! ${response.data.synced || response.data.synced_count || 0} documents synced.`, severity: 'success' });
+      setSnack({ open: true, message: tr('Knowledge base synced successfully! {count} documents synced.', { count: response.data.synced || response.data.synced_count || 0 }), severity: 'success' });
       fetchRagStats();
     } catch (error) {
-      setSnack({ open: true, message: 'Error syncing knowledge base', severity: 'error' });
+      setSnack({ open: true, message: tr('Error syncing knowledge base'), severity: 'error' });
     } finally {
       setLoading(false);
     }
@@ -241,16 +242,16 @@ const KnowledgeBaseManagement = () => {
     setSnack({
       open: true,
       message: enabled
-        ? 'Knowledge Base integration with Cracky AI enabled'
-        : 'Knowledge Base integration with Cracky AI disabled',
+        ? tr('Knowledge Base integration with Cracky AI enabled')
+        : tr('Knowledge Base integration with Cracky AI disabled'),
       severity: enabled ? 'success' : 'info',
     });
   };
 
   const getProductName = (productId) => {
-    if (productId === null || productId === undefined) return 'none (general document)';
+    if (productId === null || productId === undefined) return tr('none (general document)');
     const product = products.find(p => p.id === productId);
-    return product ? product.name : 'Unknown Product';
+    return product ? product.name : tr('Unknown Product');
   };
 
   const changeTab = useCallback((next) => {
@@ -311,12 +312,12 @@ const KnowledgeBaseManagement = () => {
               size="small"
               sx={{ textTransform: 'none', fontWeight: 600, flexShrink: 0 }}
             >
-              Back to RAG
+              {tr('Back to RAG')}
             </Button>
             <Box aria-hidden="true" sx={{ display: { xs: 'none', sm: 'block' }, width: '1px', alignSelf: 'stretch', bgcolor: 'divider' }} />
             <LabSwitcher
               groups={RAG_NAV_GROUPS}
-              ariaLabel="RAG labs"
+              ariaLabel={tr('RAG labs')}
               currentId={lab.id}
               labNames={labNames}
               labelFor={labChipLabel}
@@ -349,7 +350,7 @@ const KnowledgeBaseManagement = () => {
                 onChange={(_event, next) => changeTab(next)}
                 variant="scrollable"
                 scrollButtons="auto"
-                aria-label="RAG workbench"
+                aria-label={tr('RAG workbench')}
               >
                 {TABS.map((item) => (
                   <Tab

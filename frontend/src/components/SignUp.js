@@ -20,6 +20,7 @@ import {
 import { useNavigate, Link } from 'react-router-dom';
 import { apiClient as axios } from '../config/api';
 import { getApiUrl } from '../config/api';
+import { tr, tx } from '../i18n';
 
 const SignUp = () => {
   const [loading, setLoading] = useState(false);
@@ -65,18 +66,18 @@ const SignUp = () => {
 
       if (response.data.success) {
         setSuccess(
-          `Account created for ${response.data.user.first_name || formData.username}. Redirecting to login...`
+          tr('Account created for {name}. Redirecting to login...', { name: response.data.user.first_name || formData.username })
         );
         setTimeout(() => navigate('/login'), 2000);
       }
     } catch (err) {
       const detail = err.response?.data?.detail;
       if (typeof detail === 'string') {
-        setError(detail);
+        setError(tx(detail));
       } else if (Array.isArray(detail)) {
         setError(detail.map((d) => d.msg).join('. '));
       } else {
-        setError('Signup failed. Please try again.');
+        setError(tr('Signup failed. Please try again.'));
       }
     } finally {
       setLoading(false);
@@ -97,7 +98,7 @@ const SignUp = () => {
           <Box
             component="img"
             src="/media/images/logo.jpg"
-            alt="AI Goat Shop Logo"
+            alt={tr('AI Goat Shop Logo')}
             sx={{ height: 60, width: 'auto', mb: 2 }}
           />
           <Typography
@@ -109,7 +110,7 @@ const SignUp = () => {
                 t.palette.custom?.text?.heading ?? t.palette.text.primary,
             }}
           >
-            Create Account
+            {tr('Create Account')}
           </Typography>
           <Typography
             variant="body2"
@@ -118,7 +119,7 @@ const SignUp = () => {
                 t.palette.custom?.text?.muted ?? t.palette.text.secondary,
             }}
           >
-            Sign up for AI Goat Shop
+            {tr('Sign up for AI Goat Shop')}
           </Typography>
         </Box>
 
@@ -148,54 +149,54 @@ const SignUp = () => {
                 <Grid item xs={6}>
                   <TextField
                     fullWidth
-                    label="First Name"
+                    label={tr('First Name')}
                     value={formData.first_name}
                     onChange={handleInputChange('first_name')}
                     required
                     autoFocus
                     InputLabelProps={{ shrink: true }}
-                    placeholder="Alex"
+                    placeholder={tr('Alex')}
                   />
                 </Grid>
                 <Grid item xs={6}>
                   <TextField
                     fullWidth
-                    label="Last Name"
+                    label={tr('Last Name')}
                     value={formData.last_name}
                     onChange={handleInputChange('last_name')}
                     required
                     InputLabelProps={{ shrink: true }}
-                    placeholder="Rivera"
+                    placeholder={tr('Rivera')}
                   />
                 </Grid>
                 <Grid item xs={12}>
                   <TextField
                     fullWidth
-                    label="Username"
+                    label={tr('Username')}
                     value={formData.username}
                     onChange={handleInputChange('username')}
                     required
                     InputLabelProps={{ shrink: true }}
                     placeholder="alexrivera"
-                    helperText="Choose a unique username for login"
+                    helperText={tr('Choose a unique username for login')}
                   />
                 </Grid>
                 <Grid item xs={12}>
                   <TextField
                     fullWidth
-                    label="Email Address"
+                    label={tr('Email Address')}
                     type="email"
                     value={formData.email}
                     onChange={handleInputChange('email')}
                     required
                     InputLabelProps={{ shrink: true }}
-                    placeholder="alex@example.com"
+                    placeholder="alex@example.com" // i18n-ignore
                   />
                 </Grid>
                 <Grid item xs={12}>
                   <TextField
                     fullWidth
-                    label="Password"
+                    label={tr('Password')}
                     type={showPassword ? 'text' : 'password'}
                     value={formData.password}
                     onChange={handleInputChange('password')}
@@ -226,7 +227,7 @@ const SignUp = () => {
                 disabled={loading || !isFormValid}
                 sx={{ mt: 3, mb: 1 }}
               >
-                {loading ? 'Creating Account...' : 'Create Account'}
+                {loading ? tr('Creating Account...') : tr('Create Account')}
               </Button>
 
               <Box sx={{ textAlign: 'center', mt: 2 }}>
@@ -237,9 +238,9 @@ const SignUp = () => {
                       t.palette.custom?.text?.muted ?? t.palette.text.secondary,
                   }}
                 >
-                  Already have an account?{' '}
+                  {tr('Already have an account?')}{' '}
                   <MuiLink component={Link} to="/login" underline="hover">
-                    Sign in
+                    {tr('Sign in')}
                   </MuiLink>
                 </Typography>
               </Box>

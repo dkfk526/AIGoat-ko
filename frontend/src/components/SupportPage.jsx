@@ -20,11 +20,12 @@ import {
 } from '@mui/icons-material';
 import { apiClient as api } from '../config/api';
 import TicketThread, { threadOf } from './support/TicketThread';
+import { tr, tx } from '../i18n';
 
 const TOPICS = [
-  { label: 'Order status', subject: 'Where is my order?' },
-  { label: 'Damaged item', subject: 'Something arrived damaged' },
-  { label: 'Returns', subject: 'I would like to return an item' },
+  { label: tr('Order status'), subject: 'Where is my order?' },
+  { label: tr('Damaged item'), subject: 'Something arrived damaged' },
+  { label: tr('Returns'), subject: 'I would like to return an item' },
 ];
 
 const MAX_FILE = 2 * 1024 * 1024;
@@ -39,7 +40,7 @@ const errorText = (err, fallback) => {
   if (Array.isArray(detail)) {
     return detail.map((item) => item.msg || String(item)).join(' ');
   }
-  if (typeof detail === 'string' && detail) return detail;
+  if (typeof detail === 'string' && detail) return tx(detail);
   return fallback;
 };
 
@@ -47,12 +48,12 @@ const relativeTime = (value) => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
   const mins = Math.round((Date.now() - date.getTime()) / 60000);
-  if (mins < 1) return 'Just now';
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) return tr('Just now');
+  if (mins < 60) return tr('{count}m ago', { count: mins });
   const hours = Math.round(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return tr('{count}h ago', { count: hours });
   const days = Math.round(hours / 24);
-  if (days < 7) return `${days}d ago`;
+  if (days < 7) return tr('{count}d ago', { count: days });
   return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 };
 
@@ -94,7 +95,7 @@ const SupportPage = () => {
       })
       .catch((err) => {
         setTickets([]);
-        setError(errorText(err, 'Could not load your requests.'));
+        setError(errorText(err, tr('Could not load your requests.')));
       })
       .finally(() => setLoading(false));
   }, []);
@@ -137,7 +138,7 @@ const SupportPage = () => {
   const onFile = (event) => {
     const next = event.target.files?.[0] || null;
     if (next && next.size > MAX_FILE) {
-      setError('Attachment must be 2 MB or smaller.');
+      setError(tr('Attachment must be 2 MB or smaller.'));
       event.target.value = '';
       setFile(null);
       return;
@@ -165,14 +166,14 @@ const SupportPage = () => {
       setSubject('');
       setBody('');
       clearFile();
-      setNotice('Request sent. We will reply in this thread.');
+      setNotice(tr('Request sent. We will reply in this thread.'));
       picked.current = true;
       setComposing(false);
       setSelectedId(res.data.id);
       setMobileDetail(true);
       setTickets((rows) => [res.data, ...rows.filter((row) => row.id !== res.data.id)]);
     } catch (err) {
-      setError(errorText(err, 'Could not send the request.'));
+      setError(errorText(err, tr('Could not send the request.')));
     } finally {
       setSending(false);
     }
@@ -188,7 +189,7 @@ const SupportPage = () => {
       );
       setTickets((rows) => rows.map((row) => (row.id === res.data.id ? res.data : row)));
     } catch (err) {
-      setError(errorText(err, 'Could not send the reply.'));
+      setError(errorText(err, tr('Could not send the reply.')));
       throw err;
     }
   };
@@ -211,14 +212,14 @@ const SupportPage = () => {
       <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 2, mb: 2 }}>
         <Box>
           <Typography sx={{ fontWeight: 800, fontSize: { xs: '1.6rem', md: '1.8rem' }, letterSpacing: '-0.03em' }}>
-            Support
+            {tr('Support')}
           </Typography>
           <Typography sx={{ color: 'text.secondary', mt: 0.5 }}>
-            Questions about an order, a delivery, or a product. We reply in this thread.
+            {tr('Questions about an order, a delivery, or a product. We reply in this thread.')}
           </Typography>
         </Box>
         <Button variant="contained" startIcon={<AddIcon />} onClick={() => startRequest()} sx={{ flexShrink: 0 }}>
-          New request
+          {tr('New request')}
         </Button>
       </Box>
 
@@ -233,7 +234,7 @@ const SupportPage = () => {
           />
         ))}
         <Typography sx={{ alignSelf: 'center', fontSize: '0.85rem', color: 'text.secondary', ml: { md: 1 } }}>
-          {openCount} open
+          {tr('{count} open', { count: openCount })}
         </Typography>
       </Box>
 
@@ -244,11 +245,11 @@ const SupportPage = () => {
         {showList && (
           <Box sx={shell}>
             <Box sx={{ p: 2, pb: 1.5, borderBottom: 1, borderColor: 'divider' }}>
-              <Typography sx={{ fontWeight: 700, mb: 1.25 }}>Your requests</Typography>
+              <Typography sx={{ fontWeight: 700, mb: 1.25 }}>{tr('Your requests')}</Typography>
               <TextField
                 fullWidth
                 size="small"
-                placeholder="Search requests"
+                placeholder={tr('Search requests')}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 InputProps={{ startAdornment: <SearchIcon sx={{ mr: 1, color: 'text.secondary', fontSize: 20 }} /> }}
@@ -257,7 +258,7 @@ const SupportPage = () => {
                 {['all', 'open', 'closed'].map((key) => (
                   <Chip
                     key={key}
-                    label={key === 'all' ? 'All' : key[0].toUpperCase() + key.slice(1)}
+                    label={key === 'all' ? tr('All') : (key === 'open' ? tr('Open') : tr('Closed'))}
                     size="small"
                     onClick={() => setFilter(key)}
                     color={filter === key ? 'primary' : 'default'}
@@ -276,9 +277,9 @@ const SupportPage = () => {
               ))}
               {!loading && visible.length === 0 && (
                 <Box sx={{ px: 2.5, py: 4 }}>
-                  <Typography sx={{ fontWeight: 700, mb: 0.5 }}>No requests yet</Typography>
+                  <Typography sx={{ fontWeight: 700, mb: 0.5 }}>{tr('No requests yet')}</Typography>
                   <Typography sx={{ color: 'text.secondary', fontSize: '0.92rem' }}>
-                    Tell us what happened and the reply will show up here.
+                    {tr('Tell us what happened and the reply will show up here.')}
                   </Typography>
                 </Box>
               )}
@@ -318,7 +319,7 @@ const SupportPage = () => {
                     </Typography>
                     <Chip
                       size="small"
-                      label={ticket.status === 'open' ? 'Open' : 'Closed'}
+                      label={ticket.status === 'open' ? tr('Open') : tr('Closed')}
                       sx={{
                         height: 22,
                         fontWeight: 700,
@@ -339,18 +340,18 @@ const SupportPage = () => {
               <Box component="form" onSubmit={submit} sx={{ p: { xs: 2, md: 3 }, overflow: 'auto' }}>
                 {narrow && (
                   <Button startIcon={<BackIcon />} onClick={() => setMobileDetail(false)} sx={{ mb: 1, ml: -1 }}>
-                    Requests
+                    {tr('Requests')}
                   </Button>
                 )}
                 <Typography sx={{ fontWeight: 800, fontSize: '1.35rem', letterSpacing: '-0.02em', mb: 0.5 }}>
-                  How can we help?
+                  {tr('How can we help?')}
                 </Typography>
                 <Typography sx={{ color: 'text.secondary', mb: 2.5 }}>
-                  Include the order number if you have one. A photo or note can be attached.
+                  {tr('Include the order number if you have one. A photo or note can be attached.')}
                 </Typography>
                 <TextField
                   fullWidth
-                  label="Subject"
+                  label={tr('Subject')}
                   value={subject}
                   onChange={(event) => setSubject(event.target.value)}
                   sx={{ mb: 2 }}
@@ -360,7 +361,7 @@ const SupportPage = () => {
                   fullWidth
                   multiline
                   minRows={7}
-                  label="Message"
+                  label={tr('Message')}
                   value={body}
                   onChange={(event) => setBody(event.target.value)}
                   sx={{ mb: 2 }}
@@ -384,38 +385,38 @@ const SupportPage = () => {
                   >
                     <AttachFileIcon color={file ? 'primary' : 'action'} />
                     <Box sx={{ minWidth: 0 }}>
-                      <Typography sx={{ fontWeight: 600 }} noWrap>{file ? file.name : 'Attach a file'}</Typography>
-                      <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>Optional. Up to 2 MB.</Typography>
+                      <Typography sx={{ fontWeight: 600 }} noWrap>{file ? file.name : tr('Attach a file')}</Typography>
+                      <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{tr('Optional. Up to 2 MB.')}</Typography>
                     </Box>
                     <input hidden ref={fileInput} type="file" onChange={onFile} />
                   </Box>
                   {file && (
-                    <IconButton size="small" aria-label="Remove attachment" onClick={clearFile}>
+                    <IconButton size="small" aria-label={tr('Remove attachment')} onClick={clearFile}>
                       <CloseIcon fontSize="small" />
                     </IconButton>
                   )}
                 </Box>
                 <Button type="submit" variant="contained" disabled={sending}>
-                  {sending ? 'Sending…' : 'Send request'}
+                  {sending ? tr('Sending…') : tr('Send request')}
                 </Button>
               </Box>
             ) : (
               <>
                 <Box sx={{ px: 2.5, py: 1.75, borderBottom: 1, borderColor: 'divider', display: 'flex', alignItems: 'flex-start', gap: 1, flexShrink: 0 }}>
                   {narrow && (
-                    <IconButton aria-label="Back to requests" onClick={() => setMobileDetail(false)} sx={{ mt: -0.5 }}>
+                    <IconButton aria-label={tr('Back to requests')} onClick={() => setMobileDetail(false)} sx={{ mt: -0.5 }}>
                       <BackIcon />
                     </IconButton>
                   )}
                   <Box sx={{ minWidth: 0, flex: 1 }}>
                     <Typography sx={{ fontWeight: 800, fontSize: '1.15rem' }} noWrap>{selected.subject}</Typography>
                     <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
-                      Request #{selected.id}
+                      {tr('Request #{id}', { id: selected.id })}
                     </Typography>
                   </Box>
                   <Chip
                     size="small"
-                    label={selected.status === 'open' ? 'Open' : 'Closed'}
+                    label={selected.status === 'open' ? tr('Open') : tr('Closed')}
                     sx={{
                       fontWeight: 700,
                       bgcolor: (t) => alpha(selected.status === 'open' ? t.palette.warning.main : t.palette.text.secondary, 0.14),

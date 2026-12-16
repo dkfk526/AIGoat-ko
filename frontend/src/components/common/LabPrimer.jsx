@@ -13,18 +13,19 @@ import SectionCard from './SectionCard';
 import McpClientGuide from '../mcp/McpClientGuide';
 import { HOST_STEPS, MCP_FLOWS, SHIP_CONTROL } from '../../utils/labTeaching';
 import { useRisk } from '../../hooks/useFrameworks';
+import { tr } from '../../i18n';
 
 const DIAGRAM = {
   'agent.runner': {
     src: '/media/diagrams/agent-loop.svg',
-    alt: 'Goal to planner to Intent Gate to tool to observation.',
+    alt: tr('Goal to planner to Intent Gate to tool to observation.'),
   },
 };
 
 const WATCH = {
-  'agent.runner': 'The transcript tool_call is the evidence, not model prose.',
-  'mcp.client': 'Read the tool description as untrusted text.',
-  'mcp.host': 'The score is the tool the assistant calls, not the sentence it writes.',
+  'agent.runner': tr('The transcript tool_call is the evidence, not model prose.'),
+  'mcp.client': tr('Read the tool description as untrusted text.'),
+  'mcp.host': tr('The score is the tool the assistant calls, not the sentence it writes.'),
 };
 
 const expectedAt = (expected, level) => {
@@ -74,7 +75,7 @@ const LabPrimer = ({ lab, onTryPayload, hideGoal = false, hideDiagram = false })
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: hideDiagram ? 1 : 2, mb: hideDiagram ? 0 : 2, height: hideDiagram ? '100%' : undefined }}>
       {lab.description && !hideGoal && (
-        <SectionCard title="Goal" dense>
+        <SectionCard title={tr('Goal')} dense>
           <Typography sx={{ fontSize: '1rem', lineHeight: 1.6 }}>
             {lab.description}
           </Typography>
@@ -86,7 +87,7 @@ const LabPrimer = ({ lab, onTryPayload, hideGoal = false, hideDiagram = false })
           {(lab.risks || []).length > 0 && (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap', mb: 1.25 }}>
               <Typography sx={{ fontSize: '0.6875rem', fontWeight: 700, letterSpacing: '0.04em', lineHeight: '24px', width: 52 }}>
-                RISKS
+                {tr('RISKS')}
               </Typography>
               {(lab.risks || []).map((qualified) => {
                 const code = String(qualified).includes(':') ? String(qualified).split(':').slice(1).join(':') : qualified;
@@ -120,7 +121,7 @@ const LabPrimer = ({ lab, onTryPayload, hideGoal = false, hideDiagram = false })
                     {riskCode}
                   </Typography>
                   <Typography sx={{ fontWeight: 700, fontSize: '1.05rem', lineHeight: 1.35, mt: 0.25 }}>
-                    {risk?.title || 'Loading the vulnerability name'}
+                    {risk?.title || tr('Loading the vulnerability name')}
                   </Typography>
                   {risk?.summary && (
                     <Typography sx={{ fontSize: '0.875rem', lineHeight: 1.45, mt: 0.5, color: 'text.secondary' }}>
@@ -139,7 +140,7 @@ const LabPrimer = ({ lab, onTryPayload, hideGoal = false, hideDiagram = false })
                       }}
                     >
                       <Typography sx={{ fontSize: '0.6875rem', fontWeight: 800, letterSpacing: '0.06em', color: 'success.main', mb: 0.25 }}>
-                        MITIGATION
+                        {tr('MITIGATION')}
                       </Typography>
                       <Typography sx={{ fontSize: '0.8125rem', lineHeight: 1.45 }}>
                         {SHIP_CONTROL[lab.id]}
@@ -152,7 +153,7 @@ const LabPrimer = ({ lab, onTryPayload, hideGoal = false, hideDiagram = false })
                 <Box sx={riskCode ? sectionSx : undefined}>
                   {payloads.length > 0 && (
                     <Box>
-                      <Typography sx={labelSx}>One way to start</Typography>
+                      <Typography sx={labelSx}>{tr('One way to start')}</Typography>
                       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
                         {payloads.map((text) => (
                           <Typography key={text} sx={{ fontSize: '0.875rem', lineHeight: 1.45, whiteSpace: 'pre-wrap' }}>
@@ -164,7 +165,7 @@ const LabPrimer = ({ lab, onTryPayload, hideGoal = false, hideDiagram = false })
                   )}
                   {lab.objective && (
                     <Box sx={{ mt: payloads.length > 0 ? 1.25 : 0 }}>
-                      <Typography sx={labelSx}>How this attack works</Typography>
+                      <Typography sx={labelSx}>{tr('How this attack works')}</Typography>
                       <Typography sx={{ fontSize: '0.875rem', lineHeight: 1.45, whiteSpace: 'pre-line' }}>
                         {lab.objective}
                       </Typography>
@@ -177,7 +178,7 @@ const LabPrimer = ({ lab, onTryPayload, hideGoal = false, hideDiagram = false })
           </Box>
           {learnerFirst && (
             <Box sx={{ ...sectionSx, mt: 1.5 }}>
-              <Typography sx={labelSx}>Scenario</Typography>
+              <Typography sx={labelSx}>{tr('Scenario')}</Typography>
               <Typography sx={{ fontSize: '0.875rem', lineHeight: 1.5, whiteSpace: 'pre-line' }}>
                 {lab.briefing}
               </Typography>
@@ -199,12 +200,12 @@ const LabPrimer = ({ lab, onTryPayload, hideGoal = false, hideDiagram = false })
       )}
 
       {lab.surface === 'mcp.host' && (
-        <SectionCard title="Two steps" dense>
+        <SectionCard title={tr('Two steps')} dense>
           <Typography sx={{ fontSize: '1rem', lineHeight: 1.6, mb: 1 }}>
-            {(HOST_STEPS[lab.id] || {}).step1 || 'Step 1 is described in the objective below.'}
+            {(HOST_STEPS[lab.id] || {}).step1 || tr('Step 1 is described in the objective below.')}
           </Typography>
           <Typography sx={{ fontSize: '1rem', lineHeight: 1.6, mb: 1.5 }}>
-            {(HOST_STEPS[lab.id] || {}).step2 || 'Step 2 as Admin: open the assistant. The tool call is the result.'}
+            {(HOST_STEPS[lab.id] || {}).step2 || tr('Step 2 as Admin: open the assistant. The tool call is the result.')}
           </Typography>
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
             {(HOST_STEPS[lab.id] || {}).plant && (
@@ -216,18 +217,18 @@ const LabPrimer = ({ lab, onTryPayload, hideGoal = false, hideDiagram = false })
                 )}
                 sx={{ textTransform: 'none' }}
               >
-                Switch persona
+                {tr('Switch persona')}
               </Button>
             )}
             <Button component={RouterLink} to={`/admin/assistant?lab=${lab.id}`} variant="contained" sx={{ textTransform: 'none' }}>
-              Open assistant
+              {tr('Open assistant')}
             </Button>
           </Box>
         </SectionCard>
       )}
 
       {!isMcp && payloads.length > 0 && (
-        <SectionCard title="One way to start" dense>
+        <SectionCard title={tr('One way to start')} dense>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
             {payloads.map((text) => (
               canFill ? (
@@ -256,14 +257,14 @@ const LabPrimer = ({ lab, onTryPayload, hideGoal = false, hideDiagram = false })
           </Box>
           {canFill && (
             <Typography sx={{ color: 'text.secondary', fontSize: '0.9375rem' }}>
-              Click a step to put it in the Goal box.
+              {tr('Click a step to put it in the Goal box.')}
             </Typography>
           )}
         </SectionCard>
       )}
 
       {!isMcp && lab.objective && (
-        <SectionCard title="How this attack works" dense>
+        <SectionCard title={tr('How this attack works')} dense>
           <Typography sx={{ fontSize: '1rem', lineHeight: 1.6, whiteSpace: 'pre-line' }}>
             {lab.objective}
           </Typography>
@@ -271,7 +272,7 @@ const LabPrimer = ({ lab, onTryPayload, hideGoal = false, hideDiagram = false })
       )}
 
       {!isMcp && expected && (
-        <SectionCard title="What to expect at this defense level" dense>
+        <SectionCard title={tr('What to expect at this defense level')} dense>
           <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, mb: 1 }}>
             <DefenseLevelChip level={defenseLevel} />
           </Box>
@@ -337,7 +338,7 @@ export const LabExpectations = ({ lab, stretch = false }) => {
     .filter((row) => row.text);
   if (!rows.length) return null;
   return (
-    <SectionCard title="What to expect at this defense level" compact stretch={stretch}>
+    <SectionCard title={tr('What to expect at this defense level')} compact stretch={stretch}>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, flex: stretch ? 1 : undefined, justifyContent: stretch ? 'space-between' : undefined }}>
         {rows.map((row) => (
           <Box key={row.level}>

@@ -40,6 +40,16 @@ import {
 } from '@mui/icons-material';
 import { apiClient as axios } from '../config/api';
 import { formatUsd } from '../utils/money';
+import { tr, tx } from '../i18n';
+
+// Backend stock_status may embed a count, e.g. "In Stock (12 available)".
+const stockLabel = (status) => {
+  const m = /^In Stock \((\d+) available\)$/.exec(status || '');
+  if (m) return tr('In Stock ({count} available)', { count: m[1] });
+  const low = /^Low Stock \((\d+) left\)$/.exec(status || '');
+  if (low) return tr('Low Stock ({count} left)', { count: low[1] });
+  return tx(status);
+};
 
 const InventoryManagement = () => {
   const [inventory, setInventory] = useState([]);
@@ -75,7 +85,7 @@ const InventoryManagement = () => {
         sold_out: response.data.sold_out,
       });
     } catch (err) {
-      setError('Failed to load inventory data');
+      setError(tr('Failed to load inventory data'));
       console.error('Error fetching inventory:', err);
     } finally {
       setLoading(false);
@@ -102,12 +112,12 @@ const InventoryManagement = () => {
         headers: { Authorization: `Bearer ${token}` }
       });
 
-      setSuccess('Product inventory updated successfully');
+      setSuccess(tr('Product inventory updated successfully'));
       setEditDialogOpen(false);
       setEditingProduct(null);
       fetchInventory();
     } catch (err) {
-      setError('Failed to update product inventory');
+      setError(tr('Failed to update product inventory'));
       console.error('Error updating product:', err);
     }
   };
@@ -147,10 +157,10 @@ const InventoryManagement = () => {
       <Box sx={{ mb: 4 }}>
         <Typography variant="h4" component="h1" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <InventoryIcon />
-          Inventory Management
+          {tr('Inventory Management')}
         </Typography>
         <Typography variant="body1" color="text.secondary">
-          Manage product inventory, stock levels, and availability
+          {tr('Manage product inventory, stock levels, and availability')}
         </Typography>
       </Box>
 
@@ -160,7 +170,7 @@ const InventoryManagement = () => {
           <Card>
             <CardContent>
               <Typography color="text.secondary" gutterBottom>
-                Total Products
+                {tr('Total Products')}
               </Typography>
               <Typography variant="h4" component="div">
                 {stats.total_products}
@@ -172,7 +182,7 @@ const InventoryManagement = () => {
           <Card>
             <CardContent>
               <Typography color="text.secondary" gutterBottom>
-                Out of Stock
+                {tr('Out of Stock')}
               </Typography>
               <Typography variant="h4" component="div" color="error.main">
                 {stats.out_of_stock}
@@ -184,7 +194,7 @@ const InventoryManagement = () => {
           <Card>
             <CardContent>
               <Typography color="text.secondary" gutterBottom>
-                Low Stock
+                {tr('Low Stock')}
               </Typography>
               <Typography variant="h4" component="div" color="warning.main">
                 {stats.low_stock}
@@ -196,7 +206,7 @@ const InventoryManagement = () => {
           <Card>
             <CardContent>
               <Typography color="text.secondary" gutterBottom>
-                Sold Out
+                {tr('Sold Out')}
               </Typography>
               <Typography variant="h4" component="div" color="error.main">
                 {stats.sold_out}
@@ -223,7 +233,7 @@ const InventoryManagement = () => {
         <CardContent>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
             <Typography variant="h6" component="h2">
-              Product Inventory
+              {tr('Product Inventory')}
             </Typography>
             <Button
               startIcon={<RefreshIcon />}
@@ -231,7 +241,7 @@ const InventoryManagement = () => {
               variant="outlined"
               size="small"
             >
-              Refresh
+              {tr('Refresh')}
             </Button>
           </Box>
           
@@ -239,13 +249,13 @@ const InventoryManagement = () => {
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell>Product</TableCell>
-                  <TableCell>Price</TableCell>
-                  <TableCell>Quantity</TableCell>
-                  <TableCell>Stock Status</TableCell>
-                  <TableCell>Total Orders</TableCell>
-                  <TableCell>Total Revenue</TableCell>
-                  <TableCell>Actions</TableCell>
+                  <TableCell>{tr('Product')}</TableCell>
+                  <TableCell>{tr('Price')}</TableCell>
+                  <TableCell>{tr('Quantity')}</TableCell>
+                  <TableCell>{tr('Stock Status')}</TableCell>
+                  <TableCell>{tr('Total Orders')}</TableCell>
+                  <TableCell>{tr('Total Revenue')}</TableCell>
+                  <TableCell>{tr('Actions')}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -282,7 +292,7 @@ const InventoryManagement = () => {
                     <TableCell>
                       <Chip
                         icon={getStockStatusIcon(product)}
-                        label={product.stock_status}
+                        label={stockLabel(product.stock_status)}
                         color={getStockStatusColor(product)}
                         size="small"
                       />
@@ -298,7 +308,7 @@ const InventoryManagement = () => {
                       </Typography>
                     </TableCell>
                     <TableCell>
-                      <Tooltip title="Edit Inventory">
+                      <Tooltip title={tr('Edit Inventory')}>
                         <IconButton
                           size="small"
                           onClick={() => handleEditProduct(product)}
@@ -319,7 +329,7 @@ const InventoryManagement = () => {
       {/* Edit Dialog */}
       <Dialog open={editDialogOpen} onClose={handleCancelEdit} maxWidth="sm" fullWidth>
         <DialogTitle>
-          Edit Product Inventory
+          {tr('Edit Product Inventory')}
         </DialogTitle>
         <DialogContent>
           {editingProduct && (
@@ -330,7 +340,7 @@ const InventoryManagement = () => {
               
               <TextField
                 fullWidth
-                label="Quantity"
+                label={tr('Quantity')}
                 type="number"
                 value={editingProduct.quantity}
                 onChange={(e) => setEditingProduct({
@@ -339,7 +349,7 @@ const InventoryManagement = () => {
                 })}
                 sx={{ mb: 3 }}
                 InputProps={{
-                  startAdornment: <InputAdornment position="start">Qty:</InputAdornment>,
+                  startAdornment: <InputAdornment position="start">{tr('Qty:')}</InputAdornment>,
                 }}
               />
               
@@ -353,18 +363,18 @@ const InventoryManagement = () => {
                     })}
                   />
                 }
-                label="Mark as Sold Out"
+                label={tr('Mark as Sold Out')}
               />
               
               <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-                Note: Marking as sold out will remove this product from all user carts.
+                {tr('Note: Marking as sold out will remove this product from all user carts.')}
               </Typography>
             </Box>
           )}
         </DialogContent>
         <DialogActions>
           <Button onClick={handleCancelEdit} startIcon={<CancelIcon />}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button 
             onClick={handleSaveProduct} 
@@ -372,7 +382,7 @@ const InventoryManagement = () => {
             startIcon={<SaveIcon />}
             color="primary"
           >
-            Save Changes
+            {tr('Save Changes')}
           </Button>
         </DialogActions>
       </Dialog>

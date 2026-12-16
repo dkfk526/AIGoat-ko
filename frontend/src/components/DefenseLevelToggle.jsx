@@ -13,6 +13,7 @@ import {
 import { useDefense } from '../contexts/DefenseContext';
 import { useThemeMode } from '../contexts/ThemeContext';
 import { DEFENSE_LEVEL_LABELS } from './common/DefenseLevelChip';
+import { tr, tx } from '../i18n';
 
 const DefenseLevelToggle = ({ compact = false }) => {
   const { defenseLevel, levelDetails, changeDefenseLevel, loading, LEVELS } = useDefense();
@@ -31,9 +32,9 @@ const DefenseLevelToggle = ({ compact = false }) => {
     setOpen(false);
     if (result.success) {
       const lvl = LEVELS[level];
-      setFeedback({ severity: 'success', message: `Defense level set to ${lvl.icon} ${lvl.name}` });
+      setFeedback({ severity: 'success', message: tr('Defense level set to {icon} {name}', { icon: lvl.icon, name: tx(lvl.name) }) });
     } else {
-      setFeedback({ severity: 'error', message: result.error || 'Failed to change defense level' });
+      setFeedback({ severity: 'error', message: tx(result.error) || tr('Failed to change defense level') });
     }
   };
 
@@ -71,7 +72,7 @@ const DefenseLevelToggle = ({ compact = false }) => {
         >
           {compact
             ? current.shortLabel
-            : (DEFENSE_LEVEL_LABELS[defenseLevel] || current.shortLabel).replace(':', '')}
+            : (tx(DEFENSE_LEVEL_LABELS[defenseLevel]) || current.shortLabel).replace(':', '')}
         </Typography>
       </ButtonBase>
 
@@ -92,7 +93,7 @@ const DefenseLevelToggle = ({ compact = false }) => {
               <ClickAwayListener onClickAway={() => setOpen(false)}>
                 <Box>
                   <Typography variant="caption" sx={{ color: isDark ? '#94a3b8' : '#64748b', px: 1.5, pt: 1, pb: 0.5, display: 'block', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '0.65rem' }}>
-                    Defense Level
+                    {tr('Defense Level')}
                   </Typography>
                   {Object.values(LEVELS).map((lvl) => (
                     <ButtonBase
@@ -125,10 +126,10 @@ const DefenseLevelToggle = ({ compact = false }) => {
                       />
                       <Box sx={{ flex: 1, minWidth: 0 }}>
                         <Typography sx={{ color: isDark ? '#e2e8f0' : '#1e293b', fontSize: '0.8rem', fontWeight: 600 }}>
-                          {lvl.icon} {lvl.name}
+                          {lvl.icon} {tx(lvl.name)}
                         </Typography>
                         <Typography sx={{ color: isDark ? '#64748b' : '#94a3b8', fontSize: '0.68rem', lineHeight: 1.3 }}>
-                          {lvl.description}
+                          {tx(lvl.description)}
                         </Typography>
                       </Box>
                     </ButtonBase>
@@ -143,7 +144,7 @@ const DefenseLevelToggle = ({ compact = false }) => {
                       pb: 0.5,
                     }}
                   >
-                    Applies to every lab and challenge, not only this page.
+                    {tr('Applies to every lab and challenge, not only this page.')}
                   </Typography>
                 </Box>
               </ClickAwayListener>

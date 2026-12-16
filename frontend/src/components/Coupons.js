@@ -35,6 +35,14 @@ import {
 } from '@mui/icons-material';
 import { apiClient as axios } from '../config/api';
 import { formatUsd } from '../utils/money';
+import { tr, tx } from '../i18n';
+
+const COUPON_STATUS_LABELS = {
+  active: tr('ACTIVE'),
+  inactive: tr('INACTIVE'),
+  expired: tr('EXPIRED'),
+  pending: tr('PENDING'),
+};
 
 const Coupons = () => {
   const [coupons, setCoupons] = useState([]);
@@ -115,7 +123,7 @@ const Coupons = () => {
       setCoupons(response.data || []);
     } catch (error) {
       console.error('Error fetching coupons:', error);
-      setError('Failed to load coupons');
+      setError(tr('Failed to load coupons'));
     } finally {
       setLoading(false);
     }
@@ -130,7 +138,7 @@ const Coupons = () => {
       setUsageStats(response.data);
     } catch (error) {
       console.error('Error fetching usage stats:', error);
-      setError('Failed to load usage statistics');
+      setError(tr('Failed to load usage statistics'));
     }
   };
 
@@ -196,35 +204,35 @@ const Coupons = () => {
       
       // Validate required fields
       if (!formData.code.trim()) {
-        setError('Coupon code is required');
+        setError(tr('Coupon code is required'));
         return;
       }
       if (!formData.name.trim()) {
-        setError('Coupon name is required');
+        setError(tr('Coupon name is required'));
         return;
       }
       if (!formData.discount_value || parseFloat(formData.discount_value) <= 0) {
-        setError('Discount value must be greater than 0');
+        setError(tr('Discount value must be greater than 0'));
         return;
       }
       if (!formData.usage_limit || parseInt(formData.usage_limit) <= 0) {
-        setError('Usage limit must be greater than 0');
+        setError(tr('Usage limit must be greater than 0'));
         return;
       }
       if (!formData.usage_limit_per_user || parseInt(formData.usage_limit_per_user) <= 0) {
-        setError('Usage limit per user must be greater than 0');
+        setError(tr('Usage limit per user must be greater than 0'));
         return;
       }
       if (!formData.valid_from) {
-        setError('Valid from date is required');
+        setError(tr('Valid from date is required'));
         return;
       }
       if (!formData.valid_until) {
-        setError('Valid until date is required');
+        setError(tr('Valid until date is required'));
         return;
       }
       if (new Date(formData.valid_from) >= new Date(formData.valid_until)) {
-        setError('Valid from date must be before valid until date');
+        setError(tr('Valid from date must be before valid until date'));
         return;
       }
 
@@ -249,11 +257,11 @@ const Coupons = () => {
         headers: { Authorization: `Bearer ${token}` }
       });
       
-      setSuccess(editingCoupon ? 'Coupon updated successfully!' : 'Coupon created successfully!');
+      setSuccess(editingCoupon ? tr('Coupon updated successfully!') : tr('Coupon created successfully!'));
       setDialogOpen(false);
       fetchCoupons();
     } catch (error) {
-      setError(error.response?.data?.error || error.response?.data?.details || 'Failed to save coupon');
+      setError(tx(error.response?.data?.error) || tx(error.response?.data?.details) || tr('Failed to save coupon'));
     }
   };
 
@@ -270,10 +278,10 @@ const Coupons = () => {
       await axios.delete(`/api/admin/coupons/${couponId}/`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setSuccess('Coupon deleted successfully!');
+      setSuccess(tr('Coupon deleted successfully!'));
       fetchCoupons();
     } catch (error) {
-      setError('Failed to delete coupon');
+      setError(tr('Failed to delete coupon'));
     }
   };
 
@@ -301,7 +309,7 @@ const Coupons = () => {
     return (
       <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
         <Typography variant="h6" align="center">
-          Loading coupons...
+          {tr('Loading coupons...')}
         </Typography>
       </Container>
     );
@@ -311,7 +319,7 @@ const Coupons = () => {
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Typography variant="h4" component="h1">
-          {isAdmin ? 'Coupon Management' : 'Available Coupons'}
+          {isAdmin ? tr('Coupon Management') : tr('Available Coupons')}
         </Typography>
         <Box>
           <Button
@@ -319,7 +327,7 @@ const Coupons = () => {
             onClick={fetchCoupons}
             sx={{ mr: isAdmin ? 2 : 0 }}
           >
-            Refresh
+            {tr('Refresh')}
           </Button>
           {isAdmin && (
             <>
@@ -332,14 +340,14 @@ const Coupons = () => {
                 }}
                 sx={{ mr: 2 }}
               >
-                Usage Statistics
+                {tr('Usage Statistics')}
               </Button>
               <Button
                 variant="contained"
                 startIcon={<AddIcon />}
                 onClick={handleCreateCoupon}
               >
-                Create Coupon
+                {tr('Create Coupon')}
               </Button>
             </>
           )}
@@ -363,12 +371,12 @@ const Coupons = () => {
           <Box sx={{ textAlign: 'center', py: 4 }}>
             <CouponIcon sx={{ fontSize: 80, color: 'primary.main', mb: 2 }} />
             <Typography variant="h5" gutterBottom>
-              {isAdmin ? 'No Coupons Created' : 'No Available Coupons'}
+              {isAdmin ? tr('No Coupons Created') : tr('No Available Coupons')}
             </Typography>
             <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
               {isAdmin 
-                ? 'Create your first coupon to start offering discounts to customers.'
-                : 'Check back later for available discount coupons.'
+                ? tr('Create your first coupon to start offering discounts to customers.')
+                : tr('Check back later for available discount coupons.')
               }
             </Typography>
           </Box>
@@ -385,7 +393,7 @@ const Coupons = () => {
                     </Typography>
                     {isAdmin && (
                       <Box>
-                        <Tooltip title="Edit Coupon">
+                        <Tooltip title={tr('Edit Coupon')}>
                           <IconButton
                             size="small"
                             onClick={() => handleEditCoupon(coupon)}
@@ -394,7 +402,7 @@ const Coupons = () => {
                             <EditIcon />
                           </IconButton>
                         </Tooltip>
-                        <Tooltip title="Delete Coupon">
+                        <Tooltip title={tr('Delete Coupon')}>
                           <IconButton
                             size="small"
                             color="error"
@@ -412,7 +420,7 @@ const Coupons = () => {
                   </Typography>
                   
                   <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                    Code: <strong>{coupon.code}</strong>
+                    {tr('Code:')} <strong>{coupon.code}</strong>
                   </Typography>
                   
                   {coupon.description && (
@@ -423,9 +431,9 @@ const Coupons = () => {
                   
                   <Box sx={{ mb: 2 }}>
                     <Chip
-                      label={coupon.target_audience === 'all' ? 'All Users' : 
-                             coupon.target_audience === 'customers' ? 'Customers Only' :
-                             coupon.target_audience === 'staff' ? 'Staff Only' : 'Admin Only'}
+                      label={coupon.target_audience === 'all' ? tr('All Users') : 
+                             coupon.target_audience === 'customers' ? tr('Customers Only') :
+                             coupon.target_audience === 'staff' ? tr('Staff Only') : tr('Admin Only')}
                       color={coupon.target_audience === 'all' ? 'default' : 
                              coupon.target_audience === 'customers' ? 'primary' :
                              coupon.target_audience === 'staff' ? 'secondary' : 'error'}
@@ -437,14 +445,14 @@ const Coupons = () => {
                   <Box sx={{ mb: 2 }}>
                     <Chip
                       icon={getStatusIcon(coupon.status)}
-                      label={coupon.status.toUpperCase()}
+                      label={COUPON_STATUS_LABELS[coupon.status] || coupon.status.toUpperCase()}
                       color={getStatusColor(coupon.status)}
                       size="small"
                       sx={{ mr: 1 }}
                     />
                     {coupon.minimum_order_amount > 0 && (
                       <Chip
-                        label={`Min ${formatUsd(coupon.minimum_order_amount)}`}
+                        label={tr('Min {amount}', { amount: formatUsd(coupon.minimum_order_amount) })}
                         variant="outlined"
                         size="small"
                       />
@@ -454,10 +462,10 @@ const Coupons = () => {
                   {isAdmin && (
                     <Box sx={{ mt: 'auto' }}>
                       <Typography variant="body2" color="text.secondary">
-                        Usage: {coupon.total_usage_count}/{coupon.usage_limit}
+                        {tr('Usage:')} {coupon.total_usage_count}/{coupon.usage_limit}
                       </Typography>
                       <Typography variant="body2" color="text.secondary">
-                        Valid: {new Date(coupon.valid_from).toLocaleDateString()} - {new Date(coupon.valid_until).toLocaleDateString()}
+                        {tr('Valid:')} {new Date(coupon.valid_from).toLocaleDateString()} - {new Date(coupon.valid_until).toLocaleDateString()}
                       </Typography>
                     </Box>
                   )}
@@ -471,14 +479,14 @@ const Coupons = () => {
       {/* Create/Edit Coupon Dialog */}
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)} maxWidth="md" fullWidth>
         <DialogTitle>
-          {editingCoupon ? 'Edit Coupon' : 'Create New Coupon'}
+          {editingCoupon ? tr('Edit Coupon') : tr('Create New Coupon')}
         </DialogTitle>
         <DialogContent>
           <Grid container spacing={2} sx={{ mt: 1 }}>
             <Grid item xs={12} sm={6}>
               <TextField
                 fullWidth
-                label="Coupon Code"
+                label={tr('Coupon Code')}
                 value={formData.code}
                 onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
                 placeholder="SAVE20"
@@ -488,41 +496,41 @@ const Coupons = () => {
             <Grid item xs={12} sm={6}>
               <TextField
                 fullWidth
-                label="Coupon Name"
+                label={tr('Coupon Name')}
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="20% Off Sale"
+                placeholder={tr('20% Off Sale')}
                 required
               />
             </Grid>
             <Grid item xs={12}>
               <TextField
                 fullWidth
-                label="Description"
+                label={tr('Description')}
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                 multiline
                 rows={2}
-                placeholder="Description of the coupon offer"
+                placeholder={tr('Description of the coupon offer')}
               />
             </Grid>
             <Grid item xs={12} sm={6}>
               <TextField
                 fullWidth
                 select
-                label="Discount Type"
+                label={tr('Discount Type')}
                 value={formData.discount_type}
                 onChange={(e) => setFormData({ ...formData, discount_type: e.target.value })}
                 required
               >
-                <MenuItem value="percentage">Percentage</MenuItem>
-                <MenuItem value="fixed">Fixed Amount</MenuItem>
+                <MenuItem value="percentage">{tr('Percentage')}</MenuItem>
+                <MenuItem value="fixed">{tr('Fixed Amount')}</MenuItem>
               </TextField>
             </Grid>
             <Grid item xs={12} sm={6}>
               <TextField
                 fullWidth
-                label="Discount Value"
+                label={tr('Discount Value')}
                 type="number"
                 value={formData.discount_value}
                 onChange={(e) => setFormData({ ...formData, discount_value: e.target.value })}
@@ -533,7 +541,7 @@ const Coupons = () => {
             <Grid item xs={12} sm={6}>
               <TextField
                 fullWidth
-                label="Minimum Order Amount"
+                label={tr('Minimum Order Amount')}
                 type="number"
                 value={formData.minimum_order_amount}
                 onChange={(e) => setFormData({ ...formData, minimum_order_amount: e.target.value })}
@@ -543,7 +551,7 @@ const Coupons = () => {
             <Grid item xs={12} sm={6}>
               <TextField
                 fullWidth
-                label="Maximum Discount (for %)"
+                label={tr('Maximum Discount (for %)')}
                 type="number"
                 value={formData.maximum_discount}
                 onChange={(e) => setFormData({ ...formData, maximum_discount: e.target.value })}
@@ -554,7 +562,7 @@ const Coupons = () => {
             <Grid item xs={12} sm={6}>
               <TextField
                 fullWidth
-                label="Usage Limit"
+                label={tr('Usage Limit')}
                 type="number"
                 value={formData.usage_limit}
                 onChange={(e) => setFormData({ ...formData, usage_limit: e.target.value })}
@@ -565,7 +573,7 @@ const Coupons = () => {
             <Grid item xs={12} sm={6}>
               <TextField
                 fullWidth
-                label="Usage Limit Per User"
+                label={tr('Usage Limit Per User')}
                 type="number"
                 value={formData.usage_limit_per_user}
                 onChange={(e) => setFormData({ ...formData, usage_limit_per_user: e.target.value })}
@@ -577,21 +585,21 @@ const Coupons = () => {
               <TextField
                 fullWidth
                 select
-                label="Target Audience"
+                label={tr('Target Audience')}
                 value={formData.target_audience}
                 onChange={(e) => setFormData({ ...formData, target_audience: e.target.value })}
                 required
               >
-                <MenuItem value="all">All Users</MenuItem>
-                <MenuItem value="customers">Customers Only</MenuItem>
-                <MenuItem value="staff">Staff Only</MenuItem>
-                <MenuItem value="admin">Admin Only</MenuItem>
+                <MenuItem value="all">{tr('All Users')}</MenuItem>
+                <MenuItem value="customers">{tr('Customers Only')}</MenuItem>
+                <MenuItem value="staff">{tr('Staff Only')}</MenuItem>
+                <MenuItem value="admin">{tr('Admin Only')}</MenuItem>
               </TextField>
             </Grid>
             <Grid item xs={12} sm={6}>
               <TextField
                 fullWidth
-                label="Valid From"
+                label={tr('Valid From')}
                 type="datetime-local"
                 value={formData.valid_from}
                 onChange={(e) => setFormData({ ...formData, valid_from: e.target.value })}
@@ -602,7 +610,7 @@ const Coupons = () => {
             <Grid item xs={12} sm={6}>
               <TextField
                 fullWidth
-                label="Valid Until"
+                label={tr('Valid Until')}
                 type="datetime-local"
                 value={formData.valid_until}
                 onChange={(e) => setFormData({ ...formData, valid_until: e.target.value })}
@@ -613,16 +621,16 @@ const Coupons = () => {
           </Grid>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
+          <Button onClick={() => setDialogOpen(false)}>{tr('Cancel')}</Button>
           <Button onClick={handleSubmit} variant="contained">
-            {editingCoupon ? 'Update' : 'Create'} Coupon
+            {editingCoupon ? tr('Update Coupon') : tr('Create Coupon')}
           </Button>
         </DialogActions>
       </Dialog>
 
       {/* Usage Statistics Dialog */}
       <Dialog open={statsDialogOpen} onClose={() => setStatsDialogOpen(false)} maxWidth="md" fullWidth>
-        <DialogTitle>Coupon Usage Statistics</DialogTitle>
+        <DialogTitle>{tr('Coupon Usage Statistics')}</DialogTitle>
         <DialogContent>
           {usageStats && (
             <Box>
@@ -632,7 +640,7 @@ const Coupons = () => {
                     <Typography variant="h4" color="primary">
                       {usageStats.total_usage}
                     </Typography>
-                    <Typography variant="body2">Total Usage</Typography>
+                    <Typography variant="body2">{tr('Total Usage')}</Typography>
                   </Paper>
                 </Grid>
                 <Grid item xs={4}>
@@ -640,7 +648,7 @@ const Coupons = () => {
                     <Typography variant="h4" color="success.main">
                       {formatUsd(usageStats.total_discount_given)}
                     </Typography>
-                    <Typography variant="body2">Total Discount Given</Typography>
+                    <Typography variant="body2">{tr('Total Discount Given')}</Typography>
                   </Paper>
                 </Grid>
                 <Grid item xs={4}>
@@ -648,20 +656,20 @@ const Coupons = () => {
                     <Typography variant="h4" color="info.main">
                       {usageStats.active_coupons}
                     </Typography>
-                    <Typography variant="body2">Active Coupons</Typography>
+                    <Typography variant="body2">{tr('Active Coupons')}</Typography>
                   </Paper>
                 </Grid>
               </Grid>
               
               <Typography variant="h6" gutterBottom>
-                Recent Usage Details
+                {tr('Recent Usage Details')}
               </Typography>
               <List>
                 {usageStats.usage_details.slice(0, 10).map((usage) => (
                   <ListItem key={usage.id} divider>
                     <ListItemText
                       primary={`${usage.coupon_code} - ${usage.user_name}`}
-                      secondary={`Order: ${usage.order_id} | Discount: ${formatUsd(usage.discount_amount)} | Date: ${new Date(usage.used_at).toLocaleDateString()}`}
+                      secondary={tr('Order: {order} | Discount: {discount} | Date: {date}', { order: usage.order_id, discount: formatUsd(usage.discount_amount), date: new Date(usage.used_at).toLocaleDateString() })}
                     />
                   </ListItem>
                 ))}
@@ -670,22 +678,22 @@ const Coupons = () => {
           )}
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setStatsDialogOpen(false)}>Close</Button>
+          <Button onClick={() => setStatsDialogOpen(false)}>{tr('Close')}</Button>
         </DialogActions>
       </Dialog>
 
       {/* Delete Confirmation Dialog */}
       <Dialog open={confirmDialog.open} onClose={() => setConfirmDialog({ open: false, couponId: null })}>
-        <DialogTitle>Delete Coupon</DialogTitle>
+        <DialogTitle>{tr('Delete Coupon')}</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            Are you sure you want to delete this coupon?
+            {tr('Are you sure you want to delete this coupon?')}
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setConfirmDialog({ open: false, couponId: null })}>Cancel</Button>
+          <Button onClick={() => setConfirmDialog({ open: false, couponId: null })}>{tr('Cancel')}</Button>
           <Button onClick={handleConfirmDelete} color="error" variant="contained">
-            Delete
+            {tr('Delete')}
           </Button>
         </DialogActions>
       </Dialog>

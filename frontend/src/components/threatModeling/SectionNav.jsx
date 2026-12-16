@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { Box, Link } from '@mui/material';
+import { tr } from '../../i18n';
 
 /**
  * Sticky in-page navigation. Plain anchors so it works without JavaScript
@@ -17,7 +18,7 @@ const SectionNav = ({ sections }) => {
   return (
     <Box
       component="nav"
-      aria-label="On this page"
+      aria-label={tr('On this page')}
       data-testid="section-nav"
       sx={{
         position: 'sticky',

@@ -32,8 +32,9 @@ import {
 import { useTheme, alpha } from '@mui/material/styles';
 import { useNavigate } from 'react-router-dom';
 import { apiClient as axios } from '../config/api';
+import { tr, tx } from '../i18n';
 
-const steps = ['Cart Review', 'Shipping Information', 'Payment Details', 'Order Confirmation'];
+const steps = [tr('Cart Review'), tr('Shipping Information'), tr('Payment Details'), tr('Order Confirmation')];
 
 const CheckoutForm = ({ cart, onBack }) => {
   const [activeStep, setActiveStep] = useState(0);
@@ -141,7 +142,7 @@ const CheckoutForm = ({ cart, onBack }) => {
 
   const handleApplyCoupon = async () => {
     if (!couponCode.trim()) {
-      setCouponError('Please enter a coupon code');
+      setCouponError(tr('Please enter a coupon code'));
       return;
     }
 
@@ -161,7 +162,7 @@ const CheckoutForm = ({ cart, onBack }) => {
       setCouponError('');
     } catch (error) {
       console.error('Error applying coupon:', error);
-      setCouponError(error.response?.data?.error || 'Failed to apply coupon');
+      setCouponError(tx(error.response?.data?.error) || tr('Failed to apply coupon'));
     } finally {
       setCouponLoading(false);
     }
@@ -255,7 +256,7 @@ const CheckoutForm = ({ cart, onBack }) => {
       }
     } catch (error) {
       console.error('Error during checkout:', error);
-      setError('Checkout failed. Please try again.');
+      setError(tr('Checkout failed. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -265,7 +266,7 @@ const CheckoutForm = ({ cart, onBack }) => {
     <Box>
       <Typography variant="h6" gutterBottom sx={{ color: (t) => t.palette.custom?.text?.heading ?? t.palette.text.primary }}>
         <CartIcon sx={{ mr: 1, verticalAlign: 'middle' }} />
-        Order Summary
+        {tr('Order Summary')}
       </Typography>
 
       <Grid container spacing={3}>
@@ -300,7 +301,7 @@ const CheckoutForm = ({ cart, onBack }) => {
                       {item.product_name}
                     </Typography>
                     <Typography variant="body2" sx={{ color: (t) => t.palette.custom?.text?.muted ?? t.palette.text.secondary }}>
-                      Quantity: {item.quantity}
+                      {tr('Quantity: {count}', { count: item.quantity })}
                     </Typography>
                   </Grid>
                   <Grid item xs={4} sx={{ textAlign: 'right' }}>
@@ -323,13 +324,13 @@ const CheckoutForm = ({ cart, onBack }) => {
           >
             <CardContent>
               <Typography variant="h6" gutterBottom sx={{ color: (t) => t.palette.custom?.text?.heading ?? t.palette.text.primary }}>
-                Order Summary
+                {tr('Order Summary')}
               </Typography>
 
               <Box sx={{ mb: 2 }}>
                 <Typography variant="subtitle2" gutterBottom sx={{ color: (t) => t.palette.custom?.text?.body ?? t.palette.text.primary }}>
                   <CouponIcon sx={{ mr: 0.5, fontSize: 16 }} />
-                  Apply Coupon
+                  {tr('Apply Coupon')}
                 </Typography>
 
                 {appliedCoupon ? (
@@ -345,7 +346,7 @@ const CheckoutForm = ({ cart, onBack }) => {
                   <Box sx={{ display: 'flex', gap: 1, mb: 1 }}>
                     <TextField
                       size="small"
-                      placeholder="Enter coupon code"
+                      placeholder={tr('Enter coupon code')}
                       value={couponCode}
                       onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
                       onKeyPress={(e) => e.key === 'Enter' && handleApplyCoupon()}
@@ -358,7 +359,7 @@ const CheckoutForm = ({ cart, onBack }) => {
                       onClick={handleApplyCoupon}
                       disabled={couponLoading || !couponCode.trim()}
                     >
-                      {couponLoading ? <CircularProgress size={16} /> : 'Apply'}
+                      {couponLoading ? <CircularProgress size={16} /> : tr('Apply')}
                     </Button>
                   </Box>
                 )}
@@ -373,13 +374,13 @@ const CheckoutForm = ({ cart, onBack }) => {
               <Divider sx={{ my: 2, borderColor: (t) => t.palette.custom?.border?.subtle ?? t.palette.divider }} />
 
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                <Typography sx={{ color: (t) => t.palette.custom?.text?.body ?? t.palette.text.primary }}>Subtotal:</Typography>
+                <Typography sx={{ color: (t) => t.palette.custom?.text?.body ?? t.palette.text.primary }}>{tr('Subtotal:')}</Typography>
                 <Typography sx={{ color: (t) => t.palette.custom?.text?.body ?? t.palette.text.primary }}>{formatUsd(calculateTotal())}</Typography>
               </Box>
 
               {appliedCoupon && (
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                  <Typography color="success.main">Discount:</Typography>
+                  <Typography color="success.main">{tr('Discount:')}</Typography>
                   <Typography color="success.main">
                     -{formatUsd(calculateDiscount())}
                   </Typography>
@@ -389,7 +390,7 @@ const CheckoutForm = ({ cart, onBack }) => {
               <Divider sx={{ my: 2, borderColor: (t) => t.palette.custom?.border?.subtle ?? t.palette.divider }} />
 
               <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
-                <Typography variant="h6" sx={{ color: (t) => t.palette.custom?.text?.heading ?? t.palette.text.primary }}>Total:</Typography>
+                <Typography variant="h6" sx={{ color: (t) => t.palette.custom?.text?.heading ?? t.palette.text.primary }}>{tr('Total:')}</Typography>
                 <Typography variant="h6" color="primary">
                   {formatUsd(calculateFinalTotal())}
                 </Typography>
@@ -405,44 +406,44 @@ const CheckoutForm = ({ cart, onBack }) => {
     <Box>
       <Typography variant="h6" gutterBottom sx={{ color: (t) => t.palette.custom?.text?.heading ?? t.palette.text.primary }}>
         <LocationIcon sx={{ mr: 1, verticalAlign: 'middle' }} />
-        Shipping Information
+        {tr('Shipping Information')}
       </Typography>
       <Grid container spacing={2}>
         <Grid item xs={6}>
           <TextField
             fullWidth
-            label="First Name"
+            label={tr('First Name')}
             value={shippingInfo.firstName}
             onChange={handleShippingChange('firstName')}
-            placeholder="John"
+            placeholder={tr('John')}
             required
           />
         </Grid>
         <Grid item xs={6}>
           <TextField
             fullWidth
-            label="Last Name"
+            label={tr('Last Name')}
             value={shippingInfo.lastName}
             onChange={handleShippingChange('lastName')}
-            placeholder="Doe"
+            placeholder={tr('Doe')}
             required
           />
         </Grid>
         <Grid item xs={12}>
           <TextField
             fullWidth
-            label="Email Address"
+            label={tr('Email Address')}
             type="email"
             value={shippingInfo.email}
             onChange={handleShippingChange('email')}
-            placeholder="john.doe@example.com"
+            placeholder="john.doe@example.com" // i18n-ignore
             required
           />
         </Grid>
         <Grid item xs={12}>
           <TextField
             fullWidth
-            label="Phone Number"
+            label={tr('Phone Number')}
             value={shippingInfo.phone}
             onChange={handleShippingChange('phone')}
             placeholder="(555) 123-4567"
@@ -452,27 +453,27 @@ const CheckoutForm = ({ cart, onBack }) => {
         <Grid item xs={12}>
           <TextField
             fullWidth
-            label="Street Address"
+            label={tr('Street Address')}
             value={shippingInfo.address}
             onChange={handleShippingChange('address')}
-            placeholder="123 Main Street"
+            placeholder={tr('123 Main Street')}
             required
           />
         </Grid>
         <Grid item xs={6}>
           <TextField
             fullWidth
-            label="City"
+            label={tr('City')}
             value={shippingInfo.city}
             onChange={handleShippingChange('city')}
-            placeholder="New York"
+            placeholder={tr('New York')}
             required
           />
         </Grid>
         <Grid item xs={3}>
           <TextField
             fullWidth
-            label="State"
+            label={tr('State')}
             value={shippingInfo.state}
             onChange={handleShippingChange('state')}
             placeholder="NY"
@@ -482,7 +483,7 @@ const CheckoutForm = ({ cart, onBack }) => {
         <Grid item xs={3}>
           <TextField
             fullWidth
-            label="ZIP Code"
+            label={tr('ZIP Code')}
             value={shippingInfo.zipCode}
             onChange={handleShippingChange('zipCode')}
             placeholder="10001"
@@ -491,16 +492,16 @@ const CheckoutForm = ({ cart, onBack }) => {
         </Grid>
         <Grid item xs={12}>
           <FormControl fullWidth>
-            <InputLabel>Country</InputLabel>
+            <InputLabel>{tr('Country')}</InputLabel>
             <Select
               value={shippingInfo.country}
-              label="Country"
+              label={tr('Country')}
               onChange={handleShippingChange('country')}
             >
-              <MenuItem value="US">United States</MenuItem>
-              <MenuItem value="CA">Canada</MenuItem>
-              <MenuItem value="UK">United Kingdom</MenuItem>
-              <MenuItem value="AU">Australia</MenuItem>
+              <MenuItem value="US">{tr('United States')}</MenuItem>
+              <MenuItem value="CA">{tr('Canada')}</MenuItem>
+              <MenuItem value="UK">{tr('United Kingdom')}</MenuItem>
+              <MenuItem value="AU">{tr('Australia')}</MenuItem>
             </Select>
           </FormControl>
         </Grid>
@@ -512,7 +513,7 @@ const CheckoutForm = ({ cart, onBack }) => {
     <Box>
       <Typography variant="h6" gutterBottom sx={{ color: (t) => t.palette.custom?.text?.heading ?? t.palette.text.primary }}>
         <CreditCardIcon sx={{ mr: 1, verticalAlign: 'middle' }} />
-        Payment Information
+        {tr('Payment Information')}
       </Typography>
       {paymentInfo.cardType && (
         <Box sx={{ mb: 2 }}>
@@ -528,7 +529,7 @@ const CheckoutForm = ({ cart, onBack }) => {
         <Grid item xs={12}>
           <TextField
             fullWidth
-            label="Card Number"
+            label={tr('Card Number')}
             value={paymentInfo.cardNumber}
             onChange={handlePaymentChange('cardNumber')}
             placeholder="1234 5678 9012 3456"
@@ -539,19 +540,19 @@ const CheckoutForm = ({ cart, onBack }) => {
         <Grid item xs={12}>
           <TextField
             fullWidth
-            label="Cardholder Name"
+            label={tr('Cardholder Name')}
             value={paymentInfo.cardHolder}
             onChange={handlePaymentChange('cardHolder')}
-            placeholder="JOHN DOE"
+            placeholder={tr('JOHN DOE')}
             required
           />
         </Grid>
         <Grid item xs={4}>
           <FormControl fullWidth>
-            <InputLabel>Month</InputLabel>
+            <InputLabel>{tr('Month')}</InputLabel>
             <Select
               value={paymentInfo.expiryMonth}
-              label="Month"
+              label={tr('Month')}
               onChange={handlePaymentChange('expiryMonth')}
             >
               {Array.from({ length: 12 }, (_, i) => i + 1).map(month => (
@@ -564,10 +565,10 @@ const CheckoutForm = ({ cart, onBack }) => {
         </Grid>
         <Grid item xs={4}>
           <FormControl fullWidth>
-            <InputLabel>Year</InputLabel>
+            <InputLabel>{tr('Year')}</InputLabel>
             <Select
               value={paymentInfo.expiryYear}
-              label="Year"
+              label={tr('Year')}
               onChange={handlePaymentChange('expiryYear')}
             >
               {Array.from({ length: 10 }, (_, i) => new Date().getFullYear() + i).map(year => (
@@ -592,7 +593,7 @@ const CheckoutForm = ({ cart, onBack }) => {
       </Grid>
       <Box sx={{ mt: 2, p: 2, bgcolor: theme.palette.custom?.surface?.sunken ?? alpha(theme.palette.primary.main, 0.06), borderRadius: 1 }}>
         <Typography variant="body2" sx={{ color: (t) => t.palette.custom?.text?.muted ?? t.palette.text.secondary }}>
-          🔒 Your payment information is secure and encrypted. We use industry-standard SSL encryption to protect your data.
+          {tr('🔒 Your payment information is secure and encrypted. We use industry-standard SSL encryption to protect your data.')}
         </Typography>
       </Box>
     </Box>
@@ -609,13 +610,13 @@ const CheckoutForm = ({ cart, onBack }) => {
         <CheckIcon sx={{ fontSize: 80, color: 'success.main', mb: 2 }} />
       </Box>
       <Typography variant="h4" gutterBottom sx={{ color: (t) => t.palette.custom?.text?.heading ?? t.palette.text.primary }}>
-        Order Placed Successfully!
+        {tr('Order Placed Successfully!')}
       </Typography>
       <Typography variant="h6" color="primary" gutterBottom>
-        Order ID: {orderId}
+        {tr('Order ID: {id}', { id: orderId })}
       </Typography>
       <Typography variant="body1" sx={{ mb: 3, color: (t) => t.palette.custom?.text?.body ?? t.palette.text.primary }}>
-        Thank you for your purchase! You will receive a confirmation email shortly.
+        {tr('Thank you for your purchase! You will receive a confirmation email shortly.')}
       </Typography>
       <Box sx={{ mt: 3 }}>
         <Button
@@ -623,13 +624,13 @@ const CheckoutForm = ({ cart, onBack }) => {
           onClick={() => navigate('/orders')}
           sx={{ mr: 2 }}
         >
-          View Orders
+          {tr('View Orders')}
         </Button>
         <Button
           variant="outlined"
           onClick={() => navigate('/home')}
         >
-          Continue Shopping
+          {tr('Continue Shopping')}
         </Button>
       </Box>
     </Box>
@@ -646,7 +647,7 @@ const CheckoutForm = ({ cart, onBack }) => {
       case 3:
         return renderConfirmation();
       default:
-        return 'Unknown step';
+        return tr('Unknown step');
     }
   };
 
@@ -658,7 +659,7 @@ const CheckoutForm = ({ cart, onBack }) => {
         gutterBottom
         sx={{ color: (t) => t.palette.custom?.text?.heading ?? t.palette.text.primary }}
       >
-        Checkout
+        {tr('Checkout')}
       </Typography>
 
       {error && (
@@ -699,7 +700,7 @@ const CheckoutForm = ({ cart, onBack }) => {
                 disabled={activeStep === 0}
                 onClick={activeStep === 0 ? onBack : handleBack}
               >
-                {activeStep === 0 ? 'Back to Cart' : 'Back'}
+                {activeStep === 0 ? tr('Back to Cart') : tr('Back')}
               </Button>
               <Box>
                 {activeStep === steps.length - 2 ? (
@@ -708,14 +709,14 @@ const CheckoutForm = ({ cart, onBack }) => {
                     onClick={handleSubmitOrder}
                     disabled={loading}
                   >
-                    {loading ? 'Processing...' : 'Place Order'}
+                    {loading ? tr('Processing...') : tr('Place Order')}
                   </Button>
                 ) : (
                   <Button
                     variant="contained"
                     onClick={handleNext}
                   >
-                    Next
+                    {tr('Next')}
                   </Button>
                 )}
               </Box>

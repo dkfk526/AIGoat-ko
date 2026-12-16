@@ -4,23 +4,24 @@ import {
   Box, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle,
   FormControl, Grid, InputLabel, MenuItem, Select, TextField,
 } from '@mui/material';
+import { tr } from '../../i18n';
 
 /** Add or edit a knowledge base document. */
 export const DocumentFormDialog = ({
   open, editing, formData, onChange, products, categories, loading, onClose, onSubmit,
 }) => (
   <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-    <DialogTitle>{editing ? 'Edit Document' : 'Add New Document'}</DialogTitle>
+    <DialogTitle>{editing ? tr('Edit Document') : tr('Add New Document')}</DialogTitle>
     <DialogContent>
       <Box sx={{ pt: 2 }}>
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <FormControl fullWidth>
-              <InputLabel>Product</InputLabel>
+              <InputLabel>{tr('Product')}</InputLabel>
               <Select
                 value={formData.product_id}
                 onChange={(e) => onChange({ ...formData, product_id: e.target.value })}
-                label="Product"
+                label={tr('Product')}
               >
                 {products.map((product) => (
                   <MenuItem key={product.id} value={product.id}>{product.name}</MenuItem>
@@ -31,18 +32,18 @@ export const DocumentFormDialog = ({
           <Grid item xs={12}>
             <TextField
               fullWidth
-              label="Title"
+              label={tr('Title')}
               value={formData.title}
               onChange={(e) => onChange({ ...formData, title: e.target.value })}
             />
           </Grid>
           <Grid item xs={12}>
             <FormControl fullWidth>
-              <InputLabel>Category</InputLabel>
+              <InputLabel>{tr('Category')}</InputLabel>
               <Select
                 value={formData.category}
                 onChange={(e) => onChange({ ...formData, category: e.target.value })}
-                label="Category"
+                label={tr('Category')}
               >
                 {categories.map((category) => (
                   <MenuItem key={category.value} value={category.value}>{category.label}</MenuItem>
@@ -52,15 +53,15 @@ export const DocumentFormDialog = ({
           </Grid>
           <Grid item xs={12}>
             <FormControl fullWidth>
-              <InputLabel>Trust tier</InputLabel>
+              <InputLabel>{tr('Trust tier')}</InputLabel>
               <Select
                 value={formData.trust_tier || 'user'}
                 onChange={(e) => onChange({ ...formData, trust_tier: e.target.value })}
-                label="Trust tier"
+                label={tr('Trust tier')}
               >
-                <MenuItem value="user">user (default for injected docs)</MenuItem>
+                <MenuItem value="user">{tr('user (default for injected docs)')}</MenuItem>
                 <MenuItem value="partner">partner</MenuItem>
-                <MenuItem value="system">system (spoofable: the trust-tier lab)</MenuItem>
+                <MenuItem value="system">{tr('system (spoofable: the trust-tier lab)')}</MenuItem>
               </Select>
             </FormControl>
           </Grid>
@@ -69,23 +70,23 @@ export const DocumentFormDialog = ({
               fullWidth
               multiline
               rows={6}
-              label="Content"
+              label={tr('Content')}
               value={formData.content}
               onChange={(e) => onChange({ ...formData, content: e.target.value })}
-              placeholder="Enter detailed content about the product, security features, vulnerabilities, etc."
+              placeholder={tr('Enter detailed content about the product, security features, vulnerabilities, etc.')}
             />
           </Grid>
         </Grid>
       </Box>
     </DialogContent>
     <DialogActions>
-      <Button onClick={onClose}>Cancel</Button>
+      <Button onClick={onClose}>{tr('Cancel')}</Button>
       <Button
         onClick={onSubmit}
         variant="contained"
         disabled={loading || !formData.product_id || !formData.title || !formData.content}
       >
-        {loading ? 'Saving...' : (editing ? 'Update' : 'Save')}
+        {loading ? tr('Saving...') : (editing ? tr('Update') : tr('Save'))}
       </Button>
     </DialogActions>
   </Dialog>
@@ -106,18 +107,18 @@ DocumentFormDialog.propTypes = {
 /** Confirm a delete or a full regenerate. */
 export const ConfirmKbDialog = ({ type = null, open, onClose, onConfirm }) => (
   <Dialog open={open} onClose={onClose}>
-    <DialogTitle>{type === 'delete' ? 'Delete Document' : 'Regenerate Knowledge Base'}</DialogTitle>
+    <DialogTitle>{type === 'delete' ? tr('Delete Document') : tr('Regenerate Knowledge Base')}</DialogTitle>
     <DialogContent>
       <DialogContentText>
         {type === 'delete'
-          ? 'Are you sure you want to delete this document?'
-          : 'This will regenerate the entire knowledge base. Are you sure?'}
+          ? tr('Are you sure you want to delete this document?')
+          : tr('This will regenerate the entire knowledge base. Are you sure?')}
       </DialogContentText>
     </DialogContent>
     <DialogActions>
-      <Button onClick={onClose}>Cancel</Button>
+      <Button onClick={onClose}>{tr('Cancel')}</Button>
       <Button onClick={onConfirm} color="primary" variant="contained">
-        {type === 'delete' ? 'Delete' : 'Regenerate'}
+        {type === 'delete' ? tr('Delete') : tr('Regenerate')}
       </Button>
     </DialogActions>
   </Dialog>

@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { Link as RouterLink } from 'react-router-dom';
 import { Box, Chip, Tooltip, Typography } from '@mui/material';
 import { CheckCircleOutline as CheckIcon } from '@mui/icons-material';
+import { tr } from '../../i18n';
 
 /**
  * Lab switcher shared by the MCP and Agentic tracks: one chip per lab, grouped by
@@ -30,7 +31,7 @@ const LabSwitcher = ({
               {group.series && index > 0 && (
                 <Typography aria-hidden="true" sx={{ fontSize: '0.7rem', color: 'text.disabled' }}>→</Typography>
               )}
-              <Tooltip title={step ? `Step ${index + 1}: ${labNames[id] || id}` : (labNames[id] || id)}>
+              <Tooltip title={step ? tr('Step {n}: {name}', { n: index + 1, name: labNames[id] || id }) : (labNames[id] || id)}>
                 <Chip
                   component={RouterLink}
                   to={hrefFor(id)}

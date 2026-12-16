@@ -5,6 +5,7 @@ import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { attacksSurfacePath, labPath, riskPath } from '../../utils/taxonomyLinks';
 import { useLabs } from '../../hooks/useLabs';
 import RiskChip from './RiskChip';
+import { tr } from '../../i18n';
 
 /**
  * @typedef RelatedMapProps
@@ -58,7 +59,7 @@ const RelatedMap = ({ risks = [], surface, labs = [], relatedLabIds = [], dense 
       {hasRisks && (
         <Box sx={rowSx}>
           <Typography sx={headingSx}>
-            Risks
+            {tr('Risks')}
           </Typography>
           <Box sx={chipsSx}>
             {risks.map((qualified) => {
@@ -82,7 +83,7 @@ const RelatedMap = ({ risks = [], surface, labs = [], relatedLabIds = [], dense 
       {hasSurface && (
         <Box sx={rowSx}>
           <Typography sx={headingSx}>
-            Surface
+            {tr('Surface')}
           </Typography>
           <Box sx={chipsSx}>
             <Chip
@@ -99,7 +100,7 @@ const RelatedMap = ({ risks = [], surface, labs = [], relatedLabIds = [], dense 
       {hasLabs && (
         <Box sx={rowSx}>
           <Typography sx={headingSx}>
-            Related labs
+            {tr('Related labs')}
           </Typography>
           <Box sx={chipsSx}>
             {visibleLabs.map((item) => {
@@ -125,7 +126,7 @@ const RelatedMap = ({ risks = [], surface, labs = [], relatedLabIds = [], dense 
           </Box>
           {hiddenLabCount > 0 && (
             <Typography sx={{ mt: 0.75, fontSize: '0.8125rem', color: 'text.secondary' }}>
-              {`Showing ${visibleLabs.length} of ${labItems.length}`}
+              {tr('Showing {shown} of {total}', { shown: visibleLabs.length, total: labItems.length })}
             </Typography>
           )}
         </Box>

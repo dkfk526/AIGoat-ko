@@ -1,4 +1,5 @@
 import API_CONFIG, { apiClient } from '../../config/api';
+import { tr, tx } from '../../i18n';
 
 const base = () => API_CONFIG.ENDPOINTS?.KILLCHAIN || '/api/killchain';
 
@@ -39,12 +40,12 @@ export const downloadPdf = async (path, filename) => {
 };
 
 /** A message safe to show a person. */
-export const errorText = (error, fallback = 'The request failed.') => {
+export const errorText = (error, fallback = tr('The request failed.')) => {
   const status = error?.response?.status;
-  if (status === 401) return 'Please log in to use this lab.';
-  if (status === 403) return 'This lab needs an administrator. Sign in as admin / admin123.';
+  if (status === 401) return tr('Please log in to use this lab.');
+  if (status === 403) return tr('This lab needs an administrator. Sign in as admin / admin123.');
   const detail = error?.response?.data?.detail;
-  if (typeof detail === 'string' && detail) return detail;
+  if (typeof detail === 'string' && detail) return tx(detail);
   if (Array.isArray(detail) && detail[0]?.msg) return String(detail[0].msg);
   return fallback;
 };

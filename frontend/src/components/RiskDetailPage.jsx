@@ -10,6 +10,7 @@ import { chipSx, inset, meta, panel, sectionTitle } from './common/panelStyles';
 import { FRAMEWORK_SHORT_LABELS } from '../utils/frameworkOrder';
 import { attacksRiskPath, attacksSurfacePath, challengePath, labPath } from '../utils/taxonomyLinks';
 import { PRACTICE_LABS } from '../utils/labTeaching';
+import { tr } from '../i18n';
 
 
 const Stat = ({ value, label }) => (
@@ -81,15 +82,15 @@ const RiskDetailPage = () => {
         <Container maxWidth="xl">
           <Alert
             severity="error"
-            action={<Button color="inherit" size="small" onClick={refetch}>Retry</Button>}
+            action={<Button color="inherit" size="small" onClick={refetch}>{tr('Retry')}</Button>}
             sx={{ mb: 2 }}
           >
-            Could not load this risk.
+            {tr('Could not load this risk.')}
           </Alert>
           <EmptyState
-            title="Risk not found"
-            description="This identifier is not in the loaded taxonomies."
-            action={<Button onClick={() => navigate('/owasp-top-10')}>Back to frameworks</Button>}
+            title={tr('Risk not found')}
+            description={tr('This identifier is not in the loaded taxonomies.')}
+            action={<Button onClick={() => navigate('/owasp-top-10')}>{tr('Back to frameworks')}</Button>}
           />
         </Container>
       </Box>
@@ -109,7 +110,7 @@ const RiskDetailPage = () => {
         <Box sx={{ maxWidth: 1560, mx: 'auto' }}>
           <Breadcrumbs sx={{ mb: 1.5, fontSize: '0.9375rem' }}>
             <Link component={RouterLink} to="/owasp-top-10" underline="hover" color="inherit">
-              Frameworks
+              {tr('Frameworks')}
             </Link>
             <Link
               component={RouterLink}
@@ -123,7 +124,7 @@ const RiskDetailPage = () => {
           </Breadcrumbs>
 
           <HubHero
-            eyebrow={`${frameworkLabel} risk`}
+            eyebrow={tr('{framework} risk', { framework: frameworkLabel })}
             title={`${risk.code} ${risk.title}`}
             description={risk.summary}
             actions={(
@@ -136,7 +137,7 @@ const RiskDetailPage = () => {
                     onClick={() => navigate(attacksRiskPath(frameworkId, risk.code))}
                     sx={{ textTransform: 'none', fontWeight: 700 }}
                   >
-                    Try in Attack Lab
+                    {tr('Try in Attack Lab')}
                   </Button>
                 )}
                 <Button
@@ -146,15 +147,15 @@ const RiskDetailPage = () => {
                   size="small"
                   sx={{ textTransform: 'none', fontWeight: 600 }}
                 >
-                  Back to {frameworkLabel}
+                  {tr('Back to {framework}', { framework: frameworkLabel })}
                 </Button>
               </>
             )}
             aside={(
               <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', maxWidth: 420, mx: { md: 'auto' } }}>
-                <Stat value={labs.length} label={labs.length === 1 ? 'lab' : 'labs'} />
-                <Stat value={challenges.length} label={challenges.length === 1 ? 'challenge' : 'challenges'} />
-                <Stat value={surfaces.length} label={surfaces.length === 1 ? 'attack surface' : 'attack surfaces'} />
+                <Stat value={labs.length} label={labs.length === 1 ? tr('lab') : tr('labs')} />
+                <Stat value={challenges.length} label={challenges.length === 1 ? tr('challenge') : tr('challenges')} />
+                <Stat value={surfaces.length} label={surfaces.length === 1 ? tr('attack surface') : tr('attack surfaces')} />
               </Box>
             )}
           />
@@ -168,14 +169,14 @@ const RiskDetailPage = () => {
             }}
           >
             <Box sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-              <Block title="Description">
+              <Block title={tr('Description')}>
                 <Typography sx={{ fontSize: '0.95rem', lineHeight: 1.7 }}>
                   {risk.description}
                 </Typography>
               </Block>
 
               {risk.writeup && (
-                <Block title="How this works">
+                <Block title={tr('How this works')}>
                   <Typography sx={{ fontSize: '0.95rem', lineHeight: 1.7, whiteSpace: 'pre-line', mb: practice.length ? 1.5 : 0 }}>
                     {risk.writeup}
                   </Typography>
@@ -196,35 +197,35 @@ const RiskDetailPage = () => {
                 </Block>
               )}
 
-              <Block title="Labs that teach this">
+              <Block title={tr('Labs that teach this')}>
                 {labs.length === 0 ? (
-                  <Empty>No labs mapped to this risk yet.</Empty>
+                  <Empty>{tr('No labs mapped to this risk yet.')}</Empty>
                 ) : (
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                     {labs.map((lab) => (
-                      <Row key={lab.id} to={labPath(lab)} title={lab.name} detail={lab.surface} action="Open lab" />
+                      <Row key={lab.id} to={labPath(lab)} title={lab.name} detail={lab.surface} action={tr('Open lab')} />
                     ))}
                   </Box>
                 )}
               </Block>
 
-              <Block title="Challenges">
+              <Block title={tr('Challenges')}>
                 {challenges.length === 0 ? (
-                  <Empty>No challenges mapped to this risk yet.</Empty>
+                  <Empty>{tr('No challenges mapped to this risk yet.')}</Empty>
                 ) : (
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                     {challenges.map((challenge) => (
-                      <Row key={challenge.id} to={challengePath(challenge.id)} title={challenge.title} action="Open challenge" />
+                      <Row key={challenge.id} to={challengePath(challenge.id)} title={challenge.title} action={tr('Open challenge')} />
                     ))}
                   </Box>
                 )}
               </Block>
             </Box>
 
-            <HubRail label="Risk context">
-              <RailPanel title="Attack surfaces">
+            <HubRail label={tr('Risk context')}>
+              <RailPanel title={tr('Attack surfaces')}>
                 {surfaces.length === 0 ? (
-                  <Empty>No attack surfaces recorded.</Empty>
+                  <Empty>{tr('No attack surfaces recorded.')}</Empty>
                 ) : (
                   <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', mt: 0.75 }}>
                     {surfaces.map((surface) => (
@@ -242,9 +243,9 @@ const RiskDetailPage = () => {
                 )}
               </RailPanel>
 
-              <RailPanel title="Related risks">
+              <RailPanel title={tr('Related risks')}>
                 {related.length === 0 ? (
-                  <Empty>No cross-framework relatives recorded.</Empty>
+                  <Empty>{tr('No cross-framework relatives recorded.')}</Empty>
                 ) : (
                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mt: 0.75 }}>
                     {related.map((item) => {

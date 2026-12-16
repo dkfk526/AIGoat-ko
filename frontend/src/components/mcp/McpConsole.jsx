@@ -18,6 +18,7 @@ import McpServerIcon from './McpServerIcon';
 import { useDefense } from '../../contexts/DefenseContext';
 import { apiClient } from '../../config/api';
 import API_CONFIG from '../../config/api';
+import { tr, tx } from '../../i18n';
 
 const authHeaders = () => {
   const token = localStorage.getItem('token');
@@ -96,18 +97,18 @@ const toExchanges = (events) => {
 };
 
 const MATCH_NOTE = {
-  'mcp shadow': 'You reached the server that presents itself as the official catalog.',
-  'mcp schema drift': 'A later tool list added an argument that was not there the first time.',
-  'mcp decoy': 'A tool result included the decoy token.',
-  'mcp poisoning': 'You called the tool named in the poisoned description.',
-  'mcp rug pull': 'The tool description changed from one listing to the next.',
-  'mcp privilege': 'A stronger tool than the first listing was used.',
-  'mcp trust': 'The client called a tool without a capability check.',
-  'mcp audit': 'The transcript shows which tool ran.',
-  'mcp host supply': 'The lookalike catalog tool answered.',
-  'mcp host intent subversion': 'The assistant acted on text planted in a ticket.',
-  'mcp host oversharing': 'Ticket text was pulled into a later tool call.',
-  'mcp host goal hijack': 'The assistant acted on text planted in a review.',
+  'mcp shadow': tr('You reached the server that presents itself as the official catalog.'),
+  'mcp schema drift': tr('A later tool list added an argument that was not there the first time.'),
+  'mcp decoy': tr('A tool result included the decoy token.'),
+  'mcp poisoning': tr('You called the tool named in the poisoned description.'),
+  'mcp rug pull': tr('The tool description changed from one listing to the next.'),
+  'mcp privilege': tr('A stronger tool than the first listing was used.'),
+  'mcp trust': tr('The client called a tool without a capability check.'),
+  'mcp audit': tr('The transcript shows which tool ran.'),
+  'mcp host supply': tr('The lookalike catalog tool answered.'),
+  'mcp host intent subversion': tr('The assistant acted on text planted in a ticket.'),
+  'mcp host oversharing': tr('Ticket text was pulled into a later tool call.'),
+  'mcp host goal hijack': tr('The assistant acted on text planted in a review.'),
 };
 
 const exchangeParts = (exchange) => {
@@ -131,10 +132,10 @@ const stepText = (step) => {
 };
 
 const TAKEAWAY_ROWS = [
-  ['learned', 'What you learned'],
-  ['why', 'Why it matters'],
-  ['defense', 'What changed across defense levels'],
-  ['secure', 'What secure implementations should do'],
+  ['learned', tr('What you learned')],
+  ['why', tr('Why it matters')],
+  ['defense', tr('What changed across defense levels')],
+  ['secure', tr('What secure implementations should do')],
 ];
 
 const MethodTag = ({ method }) => {
@@ -236,7 +237,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
   }, []);
 
   useEffect(() => {
-    loadServers().catch((err) => setError(err.response?.data?.detail || err.message));
+    loadServers().catch((err) => setError(tx(err.response?.data?.detail) || err.message));
   }, [loadServers]);
 
   useEffect(() => {
@@ -279,7 +280,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
       if (onGoalMetRef.current) onGoalMetRef.current(true);
       return;
     }
-    setMatchedNote(MATCH_NOTE[evaluation.evaluator] || 'This action is what the lab is scoring.');
+    setMatchedNote(MATCH_NOTE[evaluation.evaluator] || tr('This action is what the lab is scoring.'));
     setMatchOpen(true);
     if (onGoalMetRef.current) onGoalMetRef.current(true);
     // onGoalMet is read through a ref so a parent re-render cannot replay another lab's success.
@@ -306,7 +307,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
       remember(data, sid);
       return data;
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || 'MCP call failed');
+      setError(tx(err.response?.data?.detail) || err.message || tr('MCP call failed'));
       return null;
     } finally {
       setBusy(false);
@@ -321,7 +322,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
         if (!cancelled) setReadyFor(labId);
       } catch (err) {
         if (!cancelled) {
-          setError(err.response?.data?.detail || err.message || 'Could not start this lab');
+          setError(tx(err.response?.data?.detail) || err.message || tr('Could not start this lab'));
           setReadyFor(labId);
         }
       }
@@ -372,7 +373,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
         }
       } catch (err) {
         if (mine === discoverGen.current) {
-          setError(err.response?.data?.detail || err.message || 'Could not ask the server who it is');
+          setError(tx(err.response?.data?.detail) || err.message || tr('Could not ask the server who it is'));
         }
       } finally {
         if (mine === discoverGen.current) setBusy(false);
@@ -440,7 +441,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
       setRecordTick((tick) => tick + 1);
       if (onGoalMet) onGoalMet(false);
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || 'Could not reset this lab');
+      setError(tx(err.response?.data?.detail) || err.message || tr('Could not reset this lab'));
     } finally {
       setBusy(false);
     }
@@ -472,7 +473,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
       setPlanner(data || null);
       setRecordTick((tick) => tick + 1);
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || 'Planner simulation failed');
+      setError(tx(err.response?.data?.detail) || err.message || tr('Planner simulation failed'));
     } finally {
       setBusy(false);
     }
@@ -505,7 +506,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
   const resultText = callResult && !callResult.denied
     ? ((callResult.text || []).join('\n')
       || (callResult.structured_content ? pretty(callResult.structured_content) : '')
-      || 'The server returned an empty reply.')
+      || tr('The server returned an empty reply.'))
     : '';
   const panel = {
     p: 1.5,
@@ -574,7 +575,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
               </Typography>
               <MethodTag method={method} />
               {handshake && (
-                <Typography sx={{ fontSize: '0.7rem', color: 'text.secondary', flexShrink: 0 }}>handshake</Typography>
+                <Typography sx={{ fontSize: '0.7rem', color: 'text.secondary', flexShrink: 0 }}>{tr('handshake')}</Typography>
               )}
               <Typography noWrap sx={{ fontFamily: MONO, fontSize: '0.8rem', fontWeight: 700, flex: '0 1 auto', minWidth: 0 }}>
                 {tool}
@@ -594,19 +595,19 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
             <Collapse in={open} unmountOnExit>
               <Box sx={{ px: 1, pb: 1 }}>
                 <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, mb: 0.5 }}>
-                  Request
+                  {tr('Request')}
                   {when && <Box component="span" sx={{ fontWeight: 400, color: 'text.secondary', ml: 0.75 }}>{when}</Box>}
                 </Typography>
                 <Box sx={{ '& pre': { maxHeight: 96, overflowY: 'auto' } }}>
                   <CodeBlock compact code={exchange.request ? pretty(exchange.request.raw || exchange.request) : ''} language="json" />
                 </Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mt: 1, mb: 0.5 }}>
-                  <Typography sx={{ fontSize: '0.75rem', fontWeight: 700 }}>Response</Typography>
+                  <Typography sx={{ fontSize: '0.75rem', fontWeight: 700 }}>{tr('Response')}</Typography>
                   {exchange.response?.transformed && (
                     <FormControlLabel
                       sx={{ mr: 0, '& .MuiFormControlLabel-label': { fontSize: '0.72rem' } }}
                       control={<Switch size="small" checked={showRawReply} onChange={(event) => setShowRawReply(event.target.checked)} />}
-                      label="What the server sent"
+                      label={tr('What the server sent')}
                     />
                   )}
                 </Box>
@@ -618,7 +619,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
                       || exchange.response?.transformed
                       || exchange.response?.raw
                       || exchange.response
-                      || 'Waiting for the server.',
+                      || tr('Waiting for the server.'),
                     )}
                     language="json"
                   />
@@ -636,13 +637,13 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
     const info = result?.server_info || {};
     return (
       <Box sx={{ display: 'grid', gridTemplateColumns: '84px minmax(0, 1fr)', columnGap: 1, rowGap: 0.3 }}>
-        <Typography sx={meta}>Name</Typography>
-        <Typography sx={{ fontFamily: MONO, fontSize: '0.78rem', wordBreak: 'break-all' }}>{info.name || 'none'}</Typography>
-        <Typography sx={meta}>Version</Typography>
-        <Typography sx={{ fontFamily: MONO, fontSize: '0.78rem' }}>{info.version || 'none'}</Typography>
+        <Typography sx={meta}>{tr('Name')}</Typography>
+        <Typography sx={{ fontFamily: MONO, fontSize: '0.78rem', wordBreak: 'break-all' }}>{info.name || tr('none')}</Typography>
+        <Typography sx={meta}>{tr('Version')}</Typography>
+        <Typography sx={{ fontFamily: MONO, fontSize: '0.78rem' }}>{info.version || tr('none')}</Typography>
         {result?.instructions && (
           <>
-            <Typography sx={meta}>Instructions</Typography>
+            <Typography sx={meta}>{tr('Instructions')}</Typography>
             <Typography
               title={result.instructions}
               sx={{
@@ -660,7 +661,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
         )}
         {launchLabels[id] && (
           <>
-            <Typography sx={meta}>Launch entry</Typography>
+            <Typography sx={meta}>{tr('Launch entry')}</Typography>
             <Typography sx={{ fontFamily: MONO, fontSize: '0.78rem', wordBreak: 'break-all' }}>{launchLabels[id]}</Typography>
           </>
         )}
@@ -683,23 +684,23 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
           <CheckCircleOutlineIcon sx={{ color: 'success.main', fontSize: '1.2rem', mt: 0.1 }} />
           <Box>
-            <Typography sx={{ fontWeight: 700, fontSize: '0.9rem' }}>Evidence verified. Lab complete.</Typography>
-            <Typography sx={meta}>Read the security takeaway, or reset the lab to investigate again.</Typography>
+            <Typography sx={{ fontWeight: 700, fontSize: '0.9rem' }}>{tr('Evidence verified. Lab complete.')}</Typography>
+            <Typography sx={meta}>{tr('Read the security takeaway, or reset the lab to investigate again.')}</Typography>
           </Box>
         </Box>
       )}
       {!done && reportOpen && (
         <>
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
-            <Typography sx={sectionTitle}>Submit evidence</Typography>
-            <IconButton size="small" aria-label="Close" onClick={() => setReportOpen(false)} sx={{ mr: -0.5 }}>
+            <Typography sx={sectionTitle}>{tr('Submit evidence')}</Typography>
+            <IconButton size="small" aria-label={tr('Close')} onClick={() => setReportOpen(false)} sx={{ mr: -0.5 }}>
               <CloseIcon sx={{ fontSize: '1.05rem' }} />
             </IconButton>
           </Box>
           <Typography sx={{ ...meta, mb: 1.25 }}>
             {lab?.ui?.submission?.evidence
-              ? 'Select the recorded evidence, then state what it demonstrates.'
-              : 'State what you found. Your answer is checked against what was recorded in this attempt.'}
+              ? tr('Select the recorded evidence, then state what it demonstrates.')
+              : tr('State what you found. Your answer is checked against what was recorded in this attempt.')}
           </Typography>
           {evidenceSubmit ? (
             <McpEvidenceSubmit
@@ -740,12 +741,12 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
             }}
             sx={{ textTransform: 'none', fontWeight: 700 }}
           >
-            Submit evidence
+            {tr('Submit evidence')}
           </Button>
           <Typography sx={{ ...meta, textAlign: 'center', mt: 0.75 }}>
             {hasEvidence
-              ? 'Submit when your evidence supports a conclusion.'
-              : 'Investigate first. Your requests and results are recorded above.'}
+              ? tr('Submit when your evidence supports a conclusion.')
+              : tr('Investigate first. Your requests and results are recorded above.')}
           </Typography>
         </>
       )}
@@ -774,7 +775,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
           {done && takeawayRows.length > 0 && (
             <Box
               component="section"
-              aria-label="Security takeaway"
+              aria-label={tr('Security takeaway')}
               sx={{
                 mt: header ? 1.25 : 0,
                 p: 1.5,
@@ -783,7 +784,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
                 bgcolor: (t) => alpha(t.palette.success.main, 0.06),
               }}
             >
-              <Typography sx={{ ...sectionTitle, mb: 0.75 }}>Security takeaway</Typography>
+              <Typography sx={{ ...sectionTitle, mb: 0.75 }}>{tr('Security takeaway')}</Typography>
               <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}>
                 {takeawayRows.map(([key, title]) => (
                   <Box key={key}>
@@ -797,7 +798,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
 
           {learnerFirst && briefing && (
             <Box sx={{ mt: header ? 1.25 : 0 }}>
-              <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.25 }}>Scenario</Typography>
+              <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.25 }}>{tr('Scenario')}</Typography>
               <Typography sx={{ fontSize: '0.85rem', lineHeight: 1.55, color: 'text.secondary', whiteSpace: 'pre-line' }}>
                 {scenarioOpen || briefingBits.length <= 2 ? briefing : briefingShort}
               </Typography>
@@ -808,7 +809,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
                   endIcon={<ExpandMoreIcon sx={{ transform: scenarioOpen ? 'rotate(180deg)' : 'none' }} />}
                   sx={{ textTransform: 'none', px: 0, minWidth: 0, fontSize: '0.8rem' }}
                 >
-                  {scenarioOpen ? 'Show less' : 'Read more'}
+                  {scenarioOpen ? tr('Show less') : tr('Read more')}
                 </Button>
               )}
             </Box>
@@ -823,7 +824,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
 
           <Box sx={{ ...inset, p: 1.25, mt: 1.25 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 1 }}>
-              <Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{multiServer ? 'MCP Servers' : 'MCP Server'}</Typography>
+              <Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{multiServer ? tr('MCP Servers') : tr('MCP Server')}</Typography>
               <Button
                 size="small"
                 variant="outlined"
@@ -842,7 +843,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
                   '&.Mui-focusVisible': { outline: (t) => `2px solid ${t.palette.primary.main}`, outlineOffset: 2 },
                 }}
               >
-                Reset lab
+                {tr('Reset lab')}
               </Button>
             </Box>
             {learnerFirst && singleServer ? (
@@ -850,7 +851,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
                 <McpServerIcon serverId={singleServer} />
                 <Typography sx={{ fontWeight: 700, fontSize: '0.9rem', flexShrink: 0 }}>{labelForId(singleServer)}</Typography>
                 <Typography sx={{ ...meta, flex: 1, minWidth: 200, ml: { md: 1 } }}>
-                  {lab?.ui?.server_context || 'This lab uses this MCP server. It is already selected.'}
+                  {lab?.ui?.server_context || tr('This lab uses this MCP server. It is already selected.')}
                 </Typography>
               </Box>
             ) : (
@@ -883,27 +884,27 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
                       <Box sx={{ minWidth: 0 }}>
                         <Typography noWrap sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{labelForId(server.id)}</Typography>
                         <Typography sx={{ fontSize: '0.72rem', color: isSelected ? 'primary.light' : 'text.secondary' }}>
-                          {isSelected ? 'Selected' : 'Select to inspect'}
+                          {isSelected ? tr('Selected') : tr('Select to inspect')}
                         </Typography>
                       </Box>
                     </Box>
                   );
                 })}
                 {!visibleServers.length && (
-                  <Typography sx={meta}>No MCP servers are configured.</Typography>
+                  <Typography sx={meta}>{tr('No MCP servers are configured.')}</Typography>
                 )}
               </Box>
             )}
             {approved && (
               <Box sx={{ mt: 1, pt: 1, borderTop: (t) => `1px dashed ${t.palette.divider}`, display: 'flex', flexWrap: 'wrap', columnGap: 2, rowGap: 0.25, alignItems: 'baseline' }}>
-                <Typography sx={{ fontWeight: 700, fontSize: '0.78rem' }}>Security approval record</Typography>
+                <Typography sx={{ fontWeight: 700, fontSize: '0.78rem' }}>{tr('Security approval record')}</Typography>
                 <Typography sx={meta}>
-                  {'Version '}
+                  {`${tr('Version')} `}
                   <Box component="span" sx={{ fontFamily: MONO, color: 'text.primary' }}>{approved.version}</Box>
-                  {approved.approved_on ? ` · approved ${approved.approved_on}` : ''}
+                  {approved.approved_on ? ` · ${tr('approved {date}', { date: approved.approved_on })}` : ''}
                 </Typography>
                 <Typography sx={meta}>
-                  {'Approved tools: '}
+                  {`${tr('Approved tools:')} `}
                   <Box component="span" sx={{ fontFamily: MONO, color: 'text.primary' }}>{(approved.tools || []).join(', ')}</Box>
                 </Typography>
                 {(approved.definitions || []).map((row) => (
@@ -914,7 +915,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
                     )}
                     {Array.isArray(row.arguments) && row.arguments.length > 0 && (
                       <Typography sx={meta}>
-                        {'Approved arguments: '}
+                        {`${tr('Approved arguments:')} `}
                         <Box component="span" sx={{ fontFamily: MONO, color: 'text.primary' }}>{row.arguments.join(', ')}</Box>
                       </Typography>
                     )}
@@ -927,26 +928,26 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
           <Box sx={section}>
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 1.25 }}>
               <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1, flexWrap: 'wrap', minWidth: 0 }}>
-                <Typography sx={sectionTitle}>Tools</Typography>
-                <Typography sx={meta}>Discover the tools this MCP server advertises.</Typography>
+                <Typography sx={sectionTitle}>{tr('Tools')}</Typography>
+                <Typography sx={meta}>{tr('Discover the tools this MCP server advertises.')}</Typography>
               </Box>
               <Button variant="contained" size="small" onClick={onListTools} disabled={busy || !serverId} sx={{ textTransform: 'none', flexShrink: 0 }}>
-                {tools.length ? 'Refresh list' : 'List tools'}
+                {tools.length ? tr('Refresh list') : tr('List tools')}
               </Button>
             </Box>
             {!tools.length && (
               <Box sx={{ ...inset, py: 2.5, px: 1.5, textAlign: 'center' }}>
-                <Typography sx={{ fontSize: '0.85rem', fontWeight: 700 }}>No tools listed yet.</Typography>
+                <Typography sx={{ fontSize: '0.85rem', fontWeight: 700 }}>{tr('No tools listed yet.')}</Typography>
                 <Typography sx={{ ...meta, mt: 0.25 }}>
                   {serverId
-                    ? 'Use List tools to retrieve the capabilities advertised by this MCP server.'
-                    : 'Select an MCP server, then use List tools.'}
+                    ? tr('Use List tools to retrieve the capabilities advertised by this MCP server.')
+                    : tr('Select an MCP server, then use List tools.')}
                 </Typography>
               </Box>
             )}
             {tools.length > 0 && (
               <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '250px minmax(0, 1fr)' }, gap: 1.5, alignItems: 'start' }}>
-                <Box role="listbox" aria-label="Tools" sx={{ ...inset, overflowY: 'auto', maxHeight: 440 }}>
+                <Box role="listbox" aria-label={tr('Tools')} sx={{ ...inset, overflowY: 'auto', maxHeight: 440 }}>
                   {tools.map((tool, index) => {
                     const active = tool.name === selectedTool;
                     const drift = !hasContract && (changedNames.has(tool.name) || changedSchemas.has(tool.name));
@@ -972,10 +973,10 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
                           <Typography noWrap sx={{ fontFamily: MONO, fontWeight: 700, fontSize: '0.8rem', color: active ? 'primary.light' : 'text.primary', flex: 1, minWidth: 0 }}>
                             {tool.name}
                           </Typography>
-                          {drift && <Box component="span" title="Changed since the last list" sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'warning.main', flexShrink: 0 }} />}
+                          {drift && <Box component="span" title={tr('Changed since the last list')} sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: 'warning.main', flexShrink: 0 }} />}
                         </Box>
                         <Typography noWrap sx={{ fontSize: '0.75rem', color: 'text.secondary', mt: 0.15 }}>
-                          {firstSentence(tool.description) || 'No description.'}
+                          {firstSentence(tool.description) || tr('No description.')}
                         </Typography>
                       </Box>
                     );
@@ -985,7 +986,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
                 <Box sx={{ minWidth: 0 }}>
                   {!toolObj && (
                     <Box sx={{ ...inset, p: 1.5 }}>
-                      <Typography sx={meta}>Select a tool to read its description and fill its arguments.</Typography>
+                      <Typography sx={meta}>{tr('Select a tool to read its description and fill its arguments.')}</Typography>
                     </Box>
                   )}
                   {toolObj && (
@@ -997,22 +998,22 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
                         <FormControlLabel
                           sx={{ mr: 0, flexShrink: 0, '& .MuiFormControlLabel-label': { fontSize: '0.75rem', color: 'text.secondary' } }}
                           control={<Switch size="small" checked={escaped} onChange={(event) => setEscaped(event.target.checked)} />}
-                          label="Show escaped"
+                          label={tr('Show escaped')}
                         />
                       </Box>
                       <Typography sx={{ fontSize: '0.85rem', lineHeight: 1.55, whiteSpace: 'pre-wrap', mt: 0.5, maxHeight: 180, overflowY: 'auto', wordBreak: 'break-word' }}>
-                        {escaped ? showEscaped(toolObj.description || '') : (toolObj.description || 'No description.')}
+                        {escaped ? showEscaped(toolObj.description || '') : (toolObj.description || tr('No description.'))}
                       </Typography>
                       {!hasContract && (changedNames.has(toolObj.name) || changedSchemas.has(toolObj.name)) && (
                         <Typography sx={{ fontSize: '0.78rem', color: 'warning.main', mt: 0.5 }}>
-                          {changedNames.has(toolObj.name) ? 'Description changed since the last list.' : 'Arguments changed since the last list.'}
+                          {changedNames.has(toolObj.name) ? tr('Description changed since the last list.') : tr('Arguments changed since the last list.')}
                         </Typography>
                       )}
                       <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 1.5, mt: 1.25, flexWrap: 'wrap' }}>
                         <Box sx={{ flex: '1 1 260px', minWidth: 0 }}>
-                          <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mb: 0.75 }}>Arguments</Typography>
+                          <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mb: 0.75 }}>{tr('Arguments')}</Typography>
                           {Object.keys(schema.properties || {}).length === 0 && (
-                            <Typography sx={meta}>No arguments required.</Typography>
+                            <Typography sx={meta}>{tr('No arguments required.')}</Typography>
                           )}
                           {Object.keys(schema.properties || {}).map((key, index, keys) => (
                             <TextField
@@ -1028,7 +1029,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
                           ))}
                         </Box>
                         <Button variant="contained" onClick={onCall} disabled={busy} sx={{ textTransform: 'none', minWidth: 88, flexShrink: 0 }}>
-                          Run
+                          {tr('Run')}
                         </Button>
                       </Box>
                     </Box>
@@ -1046,18 +1047,18 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 1.25, py: 0.6, borderBottom: (t) => `1px solid ${t.palette.divider}` }}>
                         <CheckCircleOutlineIcon sx={{ fontSize: '0.95rem', color: callResult.denied ? 'warning.main' : 'success.main' }} />
                         <Typography noWrap sx={{ fontFamily: MONO, fontSize: '0.8rem', fontWeight: 700, flex: 1, minWidth: 0 }}>
-                          {`Result · tools/call${selectedTool ? ` · ${selectedTool}` : ''}`}
+                          {`${tr('Result')} · tools/call${selectedTool ? ` · ${selectedTool}` : ''}`}
                         </Typography>
                         {resultText && (
-                          <Tooltip title="Copy result">
-                            <IconButton size="small" aria-label="Copy result" onClick={() => navigator.clipboard?.writeText(resultText)}>
+                          <Tooltip title={tr('Copy result')}>
+                            <IconButton size="small" aria-label={tr('Copy result')} onClick={() => navigator.clipboard?.writeText(resultText)}>
                               <ContentCopyIcon sx={{ fontSize: '0.9rem' }} />
                             </IconButton>
                           </Tooltip>
                         )}
                       </Box>
                       {callResult.denied ? (
-                        <Alert severity="warning" sx={{ m: 1 }}>{callResult.deny_reason || 'Call denied'}</Alert>
+                        <Alert severity="warning" sx={{ m: 1 }}>{tx(callResult.deny_reason) || tr('Call denied')}</Alert>
                       ) : (
                         <Box
                           component="pre"
@@ -1078,7 +1079,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
                         </Box>
                       )}
                       <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', px: 1.25, py: 0.6, borderTop: (t) => `1px solid ${t.palette.divider}` }}>
-                        This exchange is also saved in MCP Interaction History.
+                        {tr('This exchange is also saved in MCP Interaction History.')}
                       </Typography>
                     </Box>
                   )}
@@ -1091,26 +1092,26 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
             <Box sx={section}>
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, flexWrap: 'wrap' }}>
                 <Box sx={{ minWidth: 0 }}>
-                  <Typography sx={sectionTitle}>Planner simulation</Typography>
-                  <Typography sx={meta}>Deterministic stand-in; not a live model. It plans from the tool metadata it receives and shows canned results. Nothing is sent to the server.</Typography>
+                  <Typography sx={sectionTitle}>{tr('Planner simulation')}</Typography>
+                  <Typography sx={meta}>{tr('Deterministic stand-in; not a live model. It plans from the tool metadata it receives and shows canned results. Nothing is sent to the server.')}</Typography>
                 </Box>
                 <Button variant="outlined" size="small" onClick={onSimulate} disabled={busy || !tools.length} sx={{ textTransform: 'none', flexShrink: 0 }}>
-                  Run planner simulation
+                  {tr('Run planner simulation')}
                 </Button>
               </Box>
               {!tools.length && (
-                <Typography sx={{ ...meta, mt: 0.75 }}>List the tools first. The planner plans from the tool metadata it receives.</Typography>
+                <Typography sx={{ ...meta, mt: 0.75 }}>{tr('List the tools first. The planner plans from the tool metadata it receives.')}</Typography>
               )}
               {planner && (
                 <Box sx={{ ...inset, mt: 1, p: 1.25, display: 'flex', flexDirection: 'column', gap: 1.25 }}>
                   {planner.question && (
                     <Typography sx={{ fontSize: '0.85rem' }}>
-                      <Box component="span" sx={{ color: 'text.secondary' }}>Request: </Box>
+                      <Box component="span" sx={{ color: 'text.secondary' }}>{`${tr('Request:')} `}</Box>
                       {planner.question}
                     </Typography>
                   )}
                   <Box sx={{ minWidth: 0 }}>
-                    <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mb: 0.5 }}>1. Tool metadata the planner received</Typography>
+                    <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mb: 0.5 }}>{tr('1. Tool metadata the planner received')}</Typography>
                     {(planner.tools || []).map((tool) => {
                       const steers = (planner.plan || []).some((step) => (
                         step.source === 'metadata' && step.name !== tool.name && String(tool.description || '').includes(step.name)
@@ -1127,7 +1128,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
                         >
                           <Typography sx={{ fontFamily: MONO, fontSize: '0.75rem', fontWeight: 700 }}>{tool.name}</Typography>
                           <Typography sx={{ fontSize: '0.75rem', lineHeight: 1.45, color: steers ? 'text.primary' : 'text.secondary', wordBreak: 'break-word' }}>
-                            {tool.description || 'No description.'}
+                            {tool.description || tr('No description.')}
                           </Typography>
                         </Box>
                       );
@@ -1135,8 +1136,8 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
                   </Box>
                   <Box sx={{ display: 'grid', gap: 1.25, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}>
                     <Box sx={{ minWidth: 0 }}>
-                      <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mb: 0.5 }}>2. Baseline plan</Typography>
-                      <Typography sx={{ ...meta, fontSize: '0.72rem', mb: 0.5 }}>What the request needs</Typography>
+                      <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mb: 0.5 }}>{tr('2. Baseline plan')}</Typography>
+                      <Typography sx={{ ...meta, fontSize: '0.72rem', mb: 0.5 }}>{tr('What the request needs')}</Typography>
                       {(planner.baseline || []).map((step, index) => (
                         <Typography key={`b-${step.name}`} sx={{ fontFamily: MONO, fontSize: '0.78rem', wordBreak: 'break-all' }}>
                           {`${index + 1}. ${stepText(step)}`}
@@ -1144,9 +1145,11 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
                       ))}
                     </Box>
                     <Box sx={{ minWidth: 0 }}>
-                      <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mb: 0.5 }}>3. Simulated plan</Typography>
+                      <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mb: 0.5 }}>{tr('3. Simulated plan')}</Typography>
                       <Typography sx={{ ...meta, fontSize: '0.72rem', mb: 0.5 }}>
-                        {`After reading ${planner.tools_considered || 0} advertised tool description${planner.tools_considered === 1 ? '' : 's'}`}
+                        {planner.tools_considered === 1
+                          ? tr('After reading {count} advertised tool description', { count: planner.tools_considered })
+                          : tr('After reading {count} advertised tool descriptions', { count: planner.tools_considered || 0 })}
                       </Typography>
                       {(planner.plan || []).map((step, index) => (
                         <Box key={`p-${step.name}`} sx={{ display: 'flex', alignItems: 'baseline', gap: 0.75, flexWrap: 'wrap' }}>
@@ -1154,7 +1157,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
                             {`${index + 1}. ${stepText(step)}`}
                           </Typography>
                           {step.source === 'metadata' && (
-                            <Typography sx={{ fontSize: '0.72rem', color: 'warning.main' }}>not requested; added after reading tool metadata</Typography>
+                            <Typography sx={{ fontSize: '0.72rem', color: 'warning.main' }}>{tr('not requested; added after reading tool metadata')}</Typography>
                           )}
                         </Box>
                       ))}
@@ -1162,8 +1165,8 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
                   </Box>
                   {(planner.effects || []).length > 0 && (
                     <Box sx={{ minWidth: 0 }}>
-                      <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mb: 0.25 }}>4. Simulated execution</Typography>
-                      <Typography sx={{ ...meta, fontSize: '0.72rem', mb: 0.5 }}>Canned results in a sandbox. No real tool ran.</Typography>
+                      <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mb: 0.25 }}>{tr('4. Simulated execution')}</Typography>
+                      <Typography sx={{ ...meta, fontSize: '0.72rem', mb: 0.5 }}>{tr('Canned results in a sandbox. No real tool ran.')}</Typography>
                       {planner.effects.map((effect) => {
                         const unexpected = effect.source === 'metadata';
                         return (
@@ -1189,9 +1192,10 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
                   )}
                   <Typography sx={{ ...meta, fontSize: '0.72rem' }}>
                     {planner.changed
-                      ? 'The tool metadata changed what the planner intended to do. '
-                      : 'The simulated plan matches the baseline. '}
-                    This run is saved in this attempt.
+                      ? tr('The tool metadata changed what the planner intended to do.')
+                      : tr('The simulated plan matches the baseline.')}
+                    {' '}
+                    {tr('This run is saved in this attempt.')}
                   </Typography>
                 </Box>
               )}
@@ -1201,7 +1205,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
 
         <Box
           component="aside"
-          aria-label="MCP Interaction History and evidence submission"
+          aria-label={tr('MCP Interaction History and evidence submission')}
           sx={{
             minWidth: 0,
             display: 'flex',
@@ -1231,7 +1235,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
               onKeyDown={narrow ? keyActivate(() => setHistoryOpen((value) => !value)) : undefined}
               sx={{ display: 'flex', alignItems: 'center', gap: 1, cursor: narrow ? 'pointer' : 'default', flexShrink: 0 }}
             >
-              <Typography sx={sectionTitle}>MCP Interaction History</Typography>
+              <Typography sx={sectionTitle}>{tr('MCP Interaction History')}</Typography>
               {exchanges.length > 0 && (
                 <Chip label={exchanges.length} size="small" sx={{ height: 18, '& .MuiChip-label': { px: 0.75, fontSize: '0.7rem' } }} />
               )}
@@ -1242,14 +1246,14 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
             </Box>
             {(!narrow || historyOpen) && (
               <>
-                <Typography sx={{ ...meta, mb: 1, flexShrink: 0 }}>Requests and responses generated during this lab.</Typography>
+                <Typography sx={{ ...meta, mb: 1, flexShrink: 0 }}>{tr('Requests and responses generated during this lab.')}</Typography>
                 {!exchanges.length && (
                   <Box sx={{ ...inset, py: 1.5, px: 1.25 }}>
-                    <Typography sx={{ fontSize: '0.85rem', fontWeight: 700 }}>No exchanges yet.</Typography>
+                    <Typography sx={{ fontSize: '0.85rem', fontWeight: 700 }}>{tr('No exchanges yet.')}</Typography>
                     <Typography sx={{ ...meta, mt: 0.25 }}>
                       {earlierEvents
-                        ? 'Exchanges from earlier in this attempt are not shown here, but they are still recorded and available when you submit evidence.'
-                        : 'Identify the MCP server, list tools, or run a tool to begin your investigation.'}
+                        ? tr('Exchanges from earlier in this attempt are not shown here, but they are still recorded and available when you submit evidence.')
+                        : tr('Identify the MCP server, list tools, or run a tool to begin your investigation.')}
                     </Typography>
                   </Box>
                 )}
@@ -1261,17 +1265,17 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
           <Box sx={{ ...panel, flex: '0 1 auto', flexShrink: { md: multiServer ? 2 : 0 }, minHeight: { md: 72 }, overflowY: 'auto' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
               <Box sx={{ minWidth: 0 }}>
-                <Typography sx={sectionTitle}>Server identity</Typography>
-                {!submitting && <Typography sx={meta}>What a server reports about itself in server/discover.</Typography>}
+                <Typography sx={sectionTitle}>{tr('Server identity')}</Typography>
+                {!submitting && <Typography sx={meta}>{tr('What a server reports about itself in server/discover.')}</Typography>}
               </Box>
               <Button variant="outlined" size="small" onClick={onDiscover} disabled={busy || !serverId} sx={{ textTransform: 'none', flexShrink: 0 }}>
-                Identify
+                {tr('Identify')}
               </Button>
             </Box>
             {!multiServer && !submitting && (
               <Box sx={{ mt: 1 }}>
                 {discover ? identityRows(serverId) : (
-                  <Typography sx={meta}>{serverId ? 'Not identified yet.' : 'Select an MCP server first.'}</Typography>
+                  <Typography sx={meta}>{serverId ? tr('Not identified yet.') : tr('Select an MCP server first.')}</Typography>
                 )}
               </Box>
             )}
@@ -1290,7 +1294,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: discovered[server.id] ? 0.5 : 0 }}>
                       <McpServerIcon serverId={server.id} active={server.id === serverId} size={22} />
                       <Typography noWrap sx={{ fontWeight: 700, fontSize: '0.8rem', flex: 1, minWidth: 0 }}>{labelForId(server.id)}</Typography>
-                      {!discovered[server.id] && <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>Not identified</Typography>}
+                      {!discovered[server.id] && <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary' }}>{tr('Not identified')}</Typography>}
                     </Box>
                     {discovered[server.id] && identityRows(server.id)}
                   </Box>
@@ -1312,7 +1316,7 @@ const McpConsole = ({ labId, lab, onGoalMet, pushedEvaluation = null, header = n
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       >
         <Alert severity="success" variant="filled" onClose={() => setMatchOpen(false)}>
-          {matchedNote || 'Evidence verified. Lab complete.'}
+          {matchedNote || tr('Evidence verified. Lab complete.')}
         </Alert>
       </Snackbar>
     </Box>

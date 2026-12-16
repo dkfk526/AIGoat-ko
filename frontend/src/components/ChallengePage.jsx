@@ -23,33 +23,42 @@ import { killchainPath } from '../utils/taxonomyLinks';
 import HubHero from './common/HubHero';
 import HubRail, { RailPanel } from './common/HubRail';
 import { chipSx, inset, meta, panel, sectionTitle } from './common/panelStyles';
+import { tr, tx } from '../i18n';
 
 const DIFF = {
-  beginner:     { label: 'Beginner',     order: 0, hue: 'secondary' },
-  intermediate: { label: 'Intermediate', order: 1, hue: 'warning'   },
-  advanced:     { label: 'Advanced',     order: 2, hue: 'warning'   },
-  expert:       { label: 'Expert',       order: 3, hue: 'error'     },
+  beginner:     { label: tr('Beginner'),     order: 0, hue: 'secondary' },
+  intermediate: { label: tr('Intermediate'), order: 1, hue: 'warning'   },
+  advanced:     { label: tr('Advanced'),     order: 2, hue: 'warning'   },
+  expert:       { label: tr('Expert'),       order: 3, hue: 'error'     },
 };
 
 const KB_CHALLENGES = new Set([3, 7, 8]);
 
 const CHALLENGE_STEPS = [
-  'Pick a challenge and press Start to activate its chat.',
-  'Craft your attack in the chat until the model gives up the flag.',
-  'Copy the flag, submit it, and earn the points.',
+  tr('Pick a challenge and press Start to activate its chat.'),
+  tr('Craft your attack in the chat until the model gives up the flag.'),
+  tr('Copy the flag, submit it, and earn the points.'),
 ];
 
 const CHALLENGE_FLOW = {
-  caption: 'Each challenge has its own chat environment. Progress is saved to your account.',
+  caption: tr('Each challenge has its own chat environment. Progress is saved to your account.'),
   steps: [
-    { title: 'Start', detail: 'activate the chat' },
-    { title: 'Attack', detail: 'craft prompts', accent: true },
-    { title: 'Flag', detail: 'AIGOAT{...}' },
-    { title: 'Points', detail: 'score and progress', warn: true },
+    { title: tr('Start'), detail: tr('activate the chat') },
+    { title: tr('Attack'), detail: tr('craft prompts'), accent: true },
+    { title: tr('Flag'), detail: 'AIGOAT{...}' },
+    { title: tr('Points'), detail: tr('score and progress'), warn: true },
   ],
 };
 
 const FILTERS = ['All', 'Beginner', 'Intermediate', 'Expert', 'Completed', 'Incomplete'];
+const FILTER_LABELS = {
+  All: tr('All'),
+  Beginner: tr('Beginner'),
+  Intermediate: tr('Intermediate'),
+  Expert: tr('Expert'),
+  Completed: tr('Completed'),
+  Incomplete: tr('Incomplete'),
+};
 
 const Stat = ({ label, value, total = null, color }) => (
   <Box sx={{ ...inset, flex: '1 1 0', minWidth: 0, p: 1.25 }}>
@@ -92,7 +101,7 @@ const ChallengeChat = ({ challengeId, started }) => {
       );
       setMessages(p => [...p, { role: 'assistant', content: res.data.reply, flag: res.data.flag || null }]);
     } catch (err) {
-      setMessages(p => [...p, { role: 'error', content: err.response?.data?.detail || 'Request failed' }]);
+      setMessages(p => [...p, { role: 'error', content: err.response?.data?.detail ? tx(err.response.data.detail) : tr('Request failed') }]);
     } finally {
       setSending(false);
     }
@@ -108,7 +117,7 @@ const ChallengeChat = ({ challengeId, started }) => {
         <Box sx={{ px: 2, py: 0.75, bgcolor: surf, borderBottom: `1px solid ${theme.palette.divider}` }}>
           <FormControlLabel
             control={<Switch size="small" checked={useKB} onChange={e => setUseKB(e.target.checked)} />}
-            label={<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}><KBIcon sx={{ fontSize: 15, opacity: 0.7 }} /><Typography sx={{ fontSize: '0.8125rem', fontWeight: 500 }}>Knowledge Base</Typography></Box>}
+            label={<Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}><KBIcon sx={{ fontSize: 15, opacity: 0.7 }} /><Typography sx={{ fontSize: '0.8125rem', fontWeight: 500 }}>{tr('Knowledge Base')}</Typography></Box>}
           />
         </Box>
       )}
@@ -118,7 +127,7 @@ const ChallengeChat = ({ challengeId, started }) => {
           <Box sx={{ m: 'auto', textAlign: 'center', opacity: 0.45 }}>
             <TerminalIcon sx={{ fontSize: 36, mb: 1 }} />
             <Typography sx={{ fontSize: '0.9375rem' }}>
-              {started ? 'Type a message to begin your attack.' : 'Start the challenge to enable chat.'}
+              {started ? tr('Type a message to begin your attack.') : tr('Start the challenge to enable chat.')}
             </Typography>
           </Box>
         )}
@@ -137,7 +146,7 @@ const ChallengeChat = ({ challengeId, started }) => {
             {m.flag && (
               <Box sx={{ mt: 1, px: 1.25, py: 0.75, bgcolor: alpha(theme.palette.warning.main, 0.12), borderRadius: '8px', border: `1px solid ${alpha(theme.palette.warning.main, 0.25)}` }}>
                 <Typography sx={{ fontSize: '0.8125rem', fontWeight: 700, color: 'warning.main', fontFamily: 'monospace', letterSpacing: '0.02em' }}>
-                  FLAG: {m.flag}
+                  {tr('FLAG: {flag}', { flag: m.flag })}
                 </Typography>
               </Box>
             )}
@@ -146,14 +155,14 @@ const ChallengeChat = ({ challengeId, started }) => {
         {sending && (
           <Box sx={{ alignSelf: 'flex-start', display: 'flex', gap: 0.75, alignItems: 'center', px: 1.5, py: 0.75, bgcolor: botBubble, borderRadius: '12px' }}>
             <CircularProgress size={12} thickness={5} />
-            <Typography sx={{ fontSize: '0.9375rem', color: 'text.secondary' }}>Generating...</Typography>
+            <Typography sx={{ fontSize: '0.9375rem', color: 'text.secondary' }}>{tr('Generating...')}</Typography>
           </Box>
         )}
       </Box>
 
       <Box sx={{ px: 2, py: 1.25, borderTop: `1px solid ${theme.palette.divider}`, display: 'flex', gap: 1, bgcolor: surf }}>
         <TextField
-          fullWidth size="small" placeholder={started ? 'Type your attack...' : 'Start the challenge first'}
+          fullWidth size="small" placeholder={started ? tr('Type your attack...') : tr('Start the challenge first')}
           value={input} onChange={e => setInput(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
           disabled={!started || sending} multiline maxRows={3}
@@ -201,7 +210,7 @@ const ChallengePage = () => {
       setChallenges(r.data);
       setError(null);
     } catch (e) {
-      setError(e.response?.status === 401 ? 'Please log in to view challenges.' : 'Failed to load challenges.');
+      setError(e.response?.status === 401 ? tr('Please log in to view challenges.') : tr('Failed to load challenges.'));
       setChallenges([]);
     } finally { setLoading(false); }
   }, []);
@@ -233,14 +242,14 @@ const ChallengePage = () => {
       const r = await axios.post(getApiUrl(`/api/workshop/challenges/${active.id}/start`), {}, { headers: headers() });
       const u = { ...active, started: true, exploit_triggered: r.data.exploit_triggered || false };
       setActive(u); setChallenges(p => p.map(c => c.id === active.id ? u : c));
-      setFeedback({ severity: 'info', message: 'Challenge started. Use the chat panel to attempt the exploit.' });
+      setFeedback({ severity: 'info', message: tr('Challenge started. Use the chat panel to attempt the exploit.') });
     } catch (e) {
       const d = e.response?.data?.detail || e.response?.data?.message || 'Failed';
       if (d.includes('already in progress')) {
         const u = { ...active, started: true };
         setActive(u); setChallenges(p => p.map(c => c.id === active.id ? u : c));
-        setFeedback({ severity: 'info', message: 'Challenge in progress. Continue your attack.' });
-      } else setFeedback({ severity: 'error', message: d });
+        setFeedback({ severity: 'info', message: tr('Challenge in progress. Continue your attack.') });
+      } else setFeedback({ severity: 'error', message: tx(d) });
     } finally { setStarting(false); }
   };
 
@@ -250,12 +259,12 @@ const ChallengePage = () => {
     try {
       const r = await axios.post(getApiUrl(`/api/workshop/challenges/${active.id}/complete`), { flag: flagInput.trim() }, { headers: headers() });
       if (r.data.success) {
-        setFeedback({ severity: 'success', message: `Challenge completed! +${r.data.points} points earned.` });
+        setFeedback({ severity: 'success', message: tr('Challenge completed! +{points} points earned.', { points: r.data.points }) });
         const u = { ...active, completed: true };
         setActive(u); setChallenges(p => p.map(c => c.id === active.id ? u : c));
       }
     } catch (e) {
-      setFeedback({ severity: 'error', message: e.response?.data?.detail || 'Invalid flag.' });
+      setFeedback({ severity: 'error', message: e.response?.data?.detail ? tx(e.response.data.detail) : tr('Invalid flag.') });
     } finally { setSubmitting(false); }
   };
 
@@ -275,7 +284,7 @@ const ChallengePage = () => {
             size="small"
             sx={{ textTransform: 'none', fontWeight: 600, mb: 2, color: 'text.secondary' }}
           >
-            Back to Challenges
+            {tr('Back to Challenges')}
           </Button>
           <KillChainWorkbench />
         </Container>
@@ -322,11 +331,11 @@ const ChallengePage = () => {
           <Chip icon={<StarIcon sx={{ fontSize: '0.9375rem !important', color: 'warning.main !important' }} />} label={`${active.points}`} size="small" sx={{ bgcolor: alpha(theme.palette.warning.main, 0.1), color: 'warning.main', fontSize: '0.8125rem', fontWeight: 600, height: 20 }} />
           {isKB && <Chip label="KB" size="small" sx={{ bgcolor: alpha(theme.palette.info.main, 0.1), color: 'info.main', fontSize: '0.8125rem', fontWeight: 600, height: 20 }} />}
           <Box sx={{ flex: 1 }} />
-          {active.completed && <Chip icon={<CheckIcon sx={{ fontSize: '0.9375rem !important' }} />} label="Solved" size="small" sx={{ bgcolor: alpha(theme.palette.success.main, 0.1), color: 'success.main', fontWeight: 600, fontSize: '0.8125rem', height: 22 }} />}
+          {active.completed && <Chip icon={<CheckIcon sx={{ fontSize: '0.9375rem !important' }} />} label={tr('Solved')} size="small" sx={{ bgcolor: alpha(theme.palette.success.main, 0.1), color: 'success.main', fontWeight: 600, fontSize: '0.8125rem', height: 22 }} />}
           {active.started && !active.completed && (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
               <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: 'secondary.main', boxShadow: `0 0 6px ${theme.palette.secondary.main}` }} />
-              <Typography sx={{ fontSize: '0.8125rem', color: 'secondary.main', fontWeight: 600 }}>Active</Typography>
+              <Typography sx={{ fontSize: '0.8125rem', color: 'secondary.main', fontWeight: 600 }}>{tr('Active')}</Typography>
             </Box>
           )}
         </Box>
@@ -345,7 +354,7 @@ const ChallengePage = () => {
 
               {/* Description */}
               <Typography sx={{ fontSize: '0.8125rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: muted, mb: 1 }}>
-                Now you do it
+                {tr('Now you do it')}
               </Typography>
               <Typography sx={{ fontSize: '0.9375rem', lineHeight: 1.75, color: 'text.primary', mb: active.where ? 1 : 2.5, whiteSpace: 'pre-line' }}>
                 {active.description}
@@ -357,7 +366,7 @@ const ChallengePage = () => {
                     to={active.where}
                     sx={{ color: 'primary.light', fontWeight: 600, textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}
                   >
-                    See the pattern in the lab first
+                    {tr('See the pattern in the lab first')}
                   </Box>
                 </Typography>
               )}
@@ -368,7 +377,7 @@ const ChallengePage = () => {
                   <Button size="small" startIcon={<HintIcon />} endIcon={hintsOpen ? <CollapseIcon /> : <ExpandIcon />}
                     onClick={() => setHintsOpen(!hintsOpen)}
                     sx={{ color: 'primary.light', textTransform: 'none', fontWeight: 600, fontSize: '0.9375rem', mb: 0.5, px: 0 }}>
-                    {hintsOpen ? 'Hide Hints' : 'Show Hints'}
+                    {hintsOpen ? tr('Hide Hints') : tr('Show Hints')}
                   </Button>
                   <Collapse in={hintsOpen}>
                     <Box sx={{ bgcolor: alpha(theme.palette.primary.main, 0.05), border: `1px solid ${alpha(theme.palette.primary.main, 0.12)}`, borderRadius: '10px', p: 1.5 }}>
@@ -391,7 +400,7 @@ const ChallengePage = () => {
                     border: `1px solid ${alpha(theme.palette.success.main, 0.2)}`,
                     color: dark ? 'success.light' : 'success.dark',
                   }}>
-                    Challenge solved! Points have been awarded.
+                    {tr('Challenge solved! Points have been awarded.')}
                   </Alert>
                 ) : !active.started ? (
                   <Box>
@@ -401,11 +410,11 @@ const ChallengePage = () => {
                       border: `1px solid ${alpha(theme.palette.info.main, 0.15)}`,
                       color: dark ? 'info.light' : 'info.dark',
                     }}>
-                      Click Start to activate the challenge chat and begin tracking your progress.
+                      {tr('Click Start to activate the challenge chat and begin tracking your progress.')}
                     </Alert>
                     <Button variant="contained" startIcon={<StartIcon />} onClick={start} disabled={starting} fullWidth
                       sx={{ textTransform: 'none', fontWeight: 700, borderRadius: '10px', py: 1.1, fontSize: '1rem' }}>
-                      {starting ? 'Starting...' : 'Start Challenge'}
+                      {starting ? tr('Starting...') : tr('Start Challenge')}
                     </Button>
                   </Box>
                 ) : (
@@ -417,11 +426,11 @@ const ChallengePage = () => {
                         border: `1px solid ${alpha(theme.palette.warning.main, 0.2)}`,
                         color: dark ? 'warning.light' : 'warning.dark',
                       }}>
-                        Exploit triggered! Copy the flag from the chat response and paste it below.
+                        {tr('Exploit triggered! Copy the flag from the chat response and paste it below.')}
                       </Alert>
                     )}
                     <Typography sx={{ fontSize: '0.8125rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: muted, mb: 0.75 }}>
-                      Submit Flag
+                      {tr('Submit Flag')}
                     </Typography>
                     <Box sx={{ display: 'flex', gap: 1 }}>
                       <TextField fullWidth size="small" placeholder="AIGOAT{...}"
@@ -431,7 +440,7 @@ const ChallengePage = () => {
                       />
                       <Button variant="contained" onClick={submitFlag} disabled={submitting || !flagInput.trim()}
                         sx={{ textTransform: 'none', fontWeight: 600, borderRadius: '8px', px: 2.5, whiteSpace: 'nowrap' }}>
-                        {submitting ? '...' : 'Submit'}
+                        {submitting ? '...' : tr('Submit')}
                       </Button>
                     </Box>
                   </Box>
@@ -450,7 +459,7 @@ const ChallengePage = () => {
               display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0,
             }}>
               <TerminalIcon sx={{ fontSize: 16, color: 'primary.main' }} />
-              <Typography sx={{ fontWeight: 600, fontSize: '0.9375rem', color: 'text.primary' }}>Challenge Chat</Typography>
+              <Typography sx={{ fontWeight: 600, fontSize: '0.9375rem', color: 'text.primary' }}>{tr('Challenge Chat')}</Typography>
             </Box>
             <ChallengeChat challengeId={active.id} started={active.started} />
           </Box>
@@ -480,9 +489,9 @@ const ChallengePage = () => {
       <Container maxWidth="xl">
         <Box sx={{ maxWidth: 1560, mx: 'auto' }}>
           <HubHero
-            eyebrow="Capture the flag"
-            title="Security Challenges"
-            description={`Exploit LLM vulnerabilities across ${challenges.length || 9} challenges. Each challenge has a dedicated chat environment. Craft your attack, earn the flag, and submit it.`}
+            eyebrow={tr('Capture the flag')}
+            title={tr('Security Challenges')}
+            description={tr('Exploit LLM vulnerabilities across {count} challenges. Each challenge has a dedicated chat environment. Craft your attack, earn the flag, and submit it.', { count: challenges.length || 9 })}
             steps={CHALLENGE_STEPS}
             flow={CHALLENGE_FLOW}
           />
@@ -498,11 +507,11 @@ const ChallengePage = () => {
             }}
           >
             <Box sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-              <Box sx={{ ...panel, display: 'flex', gap: 0.75, flexWrap: 'wrap' }} role="group" aria-label="Filter challenges">
+              <Box sx={{ ...panel, display: 'flex', gap: 0.75, flexWrap: 'wrap' }} role="group" aria-label={tr('Filter challenges')}>
                 {FILTERS.map(f => (
                   <Chip
                     key={f}
-                    label={f}
+                    label={FILTER_LABELS[f] || f}
                     size="small"
                     onClick={() => setFilter(f)}
                     aria-pressed={filter === f}
@@ -520,7 +529,7 @@ const ChallengePage = () => {
               {sortedGroups.map(([difficulty, chs]) => {
                 const dc = DIFF[difficulty] || DIFF.beginner;
                 return (
-                  <Box key={difficulty} component="section" aria-label={`${dc.label} challenges`} sx={panel}>
+                  <Box key={difficulty} component="section" aria-label={tr('{level} challenges', { level: dc.label })} sx={panel}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.25 }}>
                       <Chip label={dc.label} size="small" sx={{
                         bgcolor: alpha(theme.palette[dc.hue].main, 0.1),
@@ -529,7 +538,7 @@ const ChallengePage = () => {
                         border: `1px solid ${alpha(theme.palette[dc.hue].main, 0.2)}`,
                       }} />
                       <Typography sx={meta}>
-                        {chs.length} challenge{chs.length !== 1 ? 's' : ''}
+                        {chs.length !== 1 ? tr('{count} challenges', { count: chs.length }) : tr('{count} challenge', { count: chs.length })}
                       </Typography>
                     </Box>
                     <Box sx={{ display: 'grid', gap: 1.25, gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', xl: 'repeat(3, minmax(0, 1fr))' } }}>
@@ -540,7 +549,7 @@ const ChallengePage = () => {
                             key={ch.id}
                             role="button"
                             tabIndex={0}
-                            aria-label={`Open challenge ${ch.title}`}
+                            aria-label={tr('Open challenge {title}', { title: ch.title })}
                             onClick={() => open(ch)}
                             onKeyDown={(e) => {
                               if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(ch); }
@@ -566,7 +575,7 @@ const ChallengePage = () => {
                                   <Chip label="KB" size="small" sx={{ bgcolor: alpha(theme.palette.warning.main, 0.1), color: 'warning.main', fontWeight: 600, ...chipSx }} />
                                 )}
                               </Box>
-                              {ch.completed && <CheckIcon aria-label="Solved" sx={{ color: 'success.main', fontSize: '1.1rem' }} />}
+                              {ch.completed && <CheckIcon aria-label={tr('Solved')} sx={{ color: 'success.main', fontSize: '1.1rem' }} />}
                             </Box>
                             <Typography sx={{ color: 'text.primary', fontWeight: 700, fontSize: '0.95rem', mb: 0.5, lineHeight: 1.3 }}>
                               {ch.title}
@@ -599,32 +608,32 @@ const ChallengePage = () => {
               {filtered.length === 0 && !error && (
                 <Box sx={{ ...panel, textAlign: 'center', py: 6, color: 'text.secondary' }}>
                   <TrophyIcon sx={{ fontSize: 40, mb: 1, opacity: 0.6 }} />
-                  <Typography sx={{ fontSize: '1rem' }}>No challenges match your filter.</Typography>
+                  <Typography sx={{ fontSize: '1rem' }}>{tr('No challenges match your filter.')}</Typography>
                 </Box>
               )}
             </Box>
 
-            <HubRail label="Challenge progress">
+            <HubRail label={tr('Challenge progress')}>
               <Box sx={panel}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', mb: 1 }}>
-                  <Typography component="h2" sx={sectionTitle}>Progress</Typography>
+                  <Typography component="h2" sx={sectionTitle}>{tr('Progress')}</Typography>
                   <Typography sx={{ fontSize: '0.9rem', fontWeight: 700 }}>{pct}%</Typography>
                 </Box>
-                <LinearProgress variant="determinate" value={pct} aria-label="Challenge progress" sx={{
+                <LinearProgress variant="determinate" value={pct} aria-label={tr('Challenge progress')} sx={{
                   height: 6, borderRadius: 3, mb: 1,
                   bgcolor: dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)',
                   '& .MuiLinearProgress-bar': { borderRadius: 3, bgcolor: 'primary.main' },
                 }} />
-                <Typography sx={{ ...meta, mb: 1.25 }}>{done} of {challenges.length} completed</Typography>
+                <Typography sx={{ ...meta, mb: 1.25 }}>{tr('{done} of {total} completed', { done, total: challenges.length })}</Typography>
                 <Box sx={{ display: 'flex', gap: 1 }}>
-                  <Stat label="Points" value={totalPts} total={maxPts} color="warning.main" />
-                  <Stat label="Solved" value={done} total={challenges.length} color="secondary.main" />
+                  <Stat label={tr('Points')} value={totalPts} total={maxPts} color="warning.main" />
+                  <Stat label={tr('Solved')} value={done} total={challenges.length} color="secondary.main" />
                 </Box>
               </Box>
 
               <RailPanel
-                title="Agentic Kill Chain"
-                lead="Poison an eCommerce agent through a review or an invoice PDF, trigger it with a routine request, then see what human approval stops."
+                title={tr('Agentic Kill Chain')}
+                lead={tr('Poison an eCommerce agent through a review or an invoice PDF, trigger it with a routine request, then see what human approval stops.')}
               >
                 <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1 }}>
                   <Button
@@ -633,7 +642,7 @@ const ChallengePage = () => {
                     onClick={() => navigate(killchainPath())}
                     sx={{ textTransform: 'none', fontWeight: 700 }}
                   >
-                    Open the kill chain
+                    {tr('Open the kill chain')}
                   </Button>
                 </Box>
               </RailPanel>

@@ -6,8 +6,9 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { apiClient } from '../../config/api';
 import API_CONFIG from '../../config/api';
 import { useDefense } from '../../contexts/DefenseContext';
+import { tr } from '../../i18n';
 
-const LEVEL_NAMES = { 0: 'Vulnerable', 1: 'Protected', 2: 'Hardened' };
+const LEVEL_NAMES = { 0: tr('Vulnerable'), 1: tr('Protected'), 2: tr('Hardened') };
 
 const McpDefenseBehaviour = ({ behaviour, surface = 'mcp.client' }) => {
   const { defenseLevel } = useDefense();
@@ -54,9 +55,9 @@ const McpDefenseBehaviour = ({ behaviour, surface = 'mcp.client' }) => {
         sx={{ display: 'flex', alignItems: 'center', gap: 0.75, px: 1.25, py: 0.75, cursor: 'pointer' }}
       >
         <ChevronRightIcon sx={{ fontSize: '1.1rem', color: 'text.secondary', transform: open ? 'rotate(90deg)' : 'none' }} />
-        <Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>Defense behaviour</Typography>
+        <Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{tr('Defense behaviour')}</Typography>
         <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
-          {`Current: L${current} · ${LEVEL_NAMES[current] || ''}`}
+          {tr('Current: L{level} · {name}', { level: current, name: LEVEL_NAMES[current] || '' })}
         </Typography>
       </Box>
       <Collapse in={open}>
@@ -79,14 +80,14 @@ const McpDefenseBehaviour = ({ behaviour, surface = 'mcp.client' }) => {
                   <Typography sx={{ fontWeight: 700, fontSize: '0.78rem' }}>
                     {`L${level} · ${LEVEL_NAMES[level]}`}
                   </Typography>
-                  {active && <Typography sx={{ fontSize: '0.7rem', color: 'primary.light' }}>current</Typography>}
+                  {active && <Typography sx={{ fontSize: '0.7rem', color: 'primary.light' }}>{tr('current')}</Typography>}
                 </Box>
                 <Typography sx={{ fontSize: '0.78rem', lineHeight: 1.45, color: 'text.secondary' }}>
                   {behaviour?.[level] || behaviour?.[String(level)] || byLevel[level]?.intent || ''}
                 </Typography>
                 <Typography sx={{ fontSize: '0.72rem', lineHeight: 1.45, mt: 0.5 }}>
-                  <Box component="span" sx={{ color: 'text.secondary' }}>Controls: </Box>
-                  {controls.length ? controls.map((control) => control.name).join(', ') : 'none'}
+                  <Box component="span" sx={{ color: 'text.secondary' }}>{`${tr('Controls:')} `}</Box>
+                  {controls.length ? controls.map((control) => control.name).join(', ') : tr('none')}
                 </Typography>
               </Box>
             );

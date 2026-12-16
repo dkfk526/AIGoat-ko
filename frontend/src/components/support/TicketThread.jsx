@@ -3,6 +3,7 @@ import { Avatar, Box, IconButton, TextField, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { AttachFile as AttachFileIcon, Send as SendIcon } from '@mui/icons-material';
 import { apiClient as api } from '../../config/api';
+import { tr } from '../../i18n';
 
 const authHeaders = () => {
   const token = localStorage.getItem('token');
@@ -42,7 +43,7 @@ export const downloadAttachment = async (ticketId, messageId, name) => {
   const url = URL.createObjectURL(res.data);
   const link = document.createElement('a');
   link.href = url;
-  link.download = name || 'attachment';
+  link.download = name || 'attachment'; // i18n-ignore
   link.click();
   URL.revokeObjectURL(url);
 };
@@ -53,7 +54,7 @@ const TicketThread = ({
   onReply,
   fill = false,
   supportUsernames = [],
-  closedNote = 'This request is closed. Start a new request if you still need help.',
+  closedNote = tr('This request is closed. Start a new request if you still need help.'),
 }) => {
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
@@ -112,8 +113,8 @@ const TicketThread = ({
         {messages.map((message) => {
           const mine = message.username === viewer;
           const label = mine
-            ? 'You'
-            : (supportUsernames.includes(message.username) ? 'AI Goat Support' : message.username);
+            ? tr('You')
+            : (supportUsernames.includes(message.username) ? tr('AI Goat Support') : message.username);
           return (
             <Box key={message.id} sx={{ display: 'flex', justifyContent: mine ? 'flex-end' : 'flex-start', gap: 1 }}>
               {!mine && (
@@ -174,12 +175,12 @@ const TicketThread = ({
               multiline
               maxRows={4}
               size="small"
-              placeholder="Write a reply"
+              placeholder={tr('Write a reply')}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={onKeyDown}
             />
-            <IconButton type="submit" color="primary" disabled={sending || !draft.trim()} aria-label="Send reply">
+            <IconButton type="submit" color="primary" disabled={sending || !draft.trim()} aria-label={tr('Send reply')}>
               <SendIcon />
             </IconButton>
           </Box>

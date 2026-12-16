@@ -32,6 +32,7 @@ import {
 } from '@mui/icons-material';
 import { useParams, useNavigate } from 'react-router-dom';
 import { apiClient as axios } from '../config/api';
+import { tr } from '../i18n';
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -64,7 +65,7 @@ const ProductDetail = () => {
       setProduct(response.data);
     } catch (error) {
       console.error('Error fetching product:', error);
-      setError('Failed to load product');
+      setError(tr('Failed to load product'));
     } finally {
       setLoading(false);
     }
@@ -157,12 +158,12 @@ const ProductDetail = () => {
       
       // Show success message
       setError('');
-      alert(`Added ${quantity} ${product.name} to cart!`);
+      alert(tr('Added {quantity} {name} to cart!', { quantity, name: product.name }));
       // Dispatch cart update event
       window.dispatchEvent(new Event('cartUpdated'));
     } catch (error) {
       console.error('Error adding to cart:', error);
-      setError('Failed to add to cart');
+      setError(tr('Failed to add to cart'));
     }
   };
 
@@ -185,11 +186,11 @@ const ProductDetail = () => {
         }
       );
       
-      alert(`Added ${productName} to cart!`);
+      alert(tr('Added {name} to cart!', { name: productName }));
       window.dispatchEvent(new Event('cartUpdated'));
     } catch (error) {
       console.error('Error adding to cart:', error);
-      setError('Failed to add to cart');
+      setError(tr('Failed to add to cart'));
     }
   };
 
@@ -220,7 +221,7 @@ const ProductDetail = () => {
       navigate('/cart');
     } catch (error) {
       console.error('Error processing buy now:', error);
-      setError('Failed to process purchase');
+      setError(tr('Failed to process purchase'));
     }
   };
 
@@ -250,16 +251,16 @@ const ProductDetail = () => {
 
       setNewReview({ rating: 5, comment: '' });
       fetchReviews(); // Refresh reviews
-      alert('Review submitted successfully!');
+      alert(tr('Review submitted successfully!'));
     } catch (error) {
       console.error('Error submitting review:', error);
-      setError('Failed to submit review');
+      setError(tr('Failed to submit review'));
     }
   };
 
   const handleSubmitTip = async () => {
     if (!productTip.trim() && !tipFile) {
-      setError('Please provide either a tip text or upload a file');
+      setError(tr('Please provide either a tip text or upload a file'));
       return;
     }
 
@@ -290,14 +291,14 @@ const ProductDetail = () => {
       });
 
       if (response.status === 200) {
-        setSuccess('Tip submitted successfully! It will be used to enhance our product knowledge base.');
+        setSuccess(tr('Tip submitted successfully! It will be used to enhance our product knowledge base.'));
         setProductTip('');
         setTipFile(null);
         setTipDialogOpen(false);
       }
     } catch (error) {
       console.error('Error submitting tip:', error);
-      setError('Failed to submit tip. Please try again.');
+      setError(tr('Failed to submit tip. Please try again.'));
     }
   };
 
@@ -328,7 +329,7 @@ const ProductDetail = () => {
   if (!product) {
     return (
       <Container sx={{ mt: 4 }}>
-        <Alert severity="error">Product not found</Alert>
+        <Alert severity="error">{tr('Product not found')}</Alert>
       </Container>
     );
   }
@@ -390,7 +391,7 @@ const ProductDetail = () => {
           <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
             <Rating value={product.average_rating} precision={0.5} readOnly />
             <Typography variant="body2" sx={{ ml: 1 }}>
-              ({product.review_count} reviews)
+              {tr('({count} reviews)', { count: product.review_count })}
             </Typography>
           </Box>
           
@@ -405,7 +406,7 @@ const ProductDetail = () => {
                 {product.stock_status}
               </Typography>
               <Typography variant="body2">
-                This product is currently unavailable for purchase.
+                {tr('This product is currently unavailable for purchase.')}
               </Typography>
             </Alert>
           )}
@@ -431,7 +432,7 @@ const ProductDetail = () => {
           >
             <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
               <Typography variant="subtitle1" sx={{ mr: 2, fontWeight: 600, color: (t) => t.palette.custom?.text?.body ?? t.palette.text.primary }}>
-                Quantity:
+                {tr('Quantity:')}
               </Typography>
               <IconButton
                 onClick={() => handleQuantityChange(quantity - 1)}
@@ -479,7 +480,7 @@ const ProductDetail = () => {
                   '&:hover': { bgcolor: (t) => t.palette.primary.dark },
                 }}
               >
-                {product.is_available ? 'Add to Cart' : 'Sold Out'}
+                {product.is_available ? tr('Add to Cart') : tr('Sold Out')}
               </Button>
               <Button
                 variant="contained"
@@ -496,7 +497,7 @@ const ProductDetail = () => {
                   '&:hover': { bgcolor: (t) => t.palette.secondary.dark },
                 }}
               >
-                {product.is_available ? 'Buy Now' : 'Sold Out'}
+                {product.is_available ? tr('Buy Now') : tr('Sold Out')}
               </Button>
               <Button
                 variant="outlined"
@@ -510,7 +511,7 @@ const ProductDetail = () => {
                   color: (t) => t.palette.custom?.text?.accent ?? t.palette.primary.main,
                 }}
               >
-                Share Tip
+                {tr('Share Tip')}
               </Button>
             </Box>
           </Box>
@@ -524,7 +525,7 @@ const ProductDetail = () => {
           {product.detailed_description && (
             <Box sx={{ mb: 3 }}>
               <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
-                Product Description
+                {tr('Product Description')}
               </Typography>
               <Typography variant="body1" sx={{ lineHeight: 1.6, color: 'text.secondary' }}>
                 {product.detailed_description}
@@ -536,7 +537,7 @@ const ProductDetail = () => {
           {product.specifications && Object.keys(product.specifications).length > 0 && (
             <Box sx={{ mb: 3 }}>
               <Typography variant="h6" sx={{ fontWeight: 700, mb: 2, letterSpacing: '-0.01em', color: (t) => t.palette.custom?.text?.heading ?? t.palette.text.primary }}>
-                Product Specifications
+                {tr('Product Specifications')}
               </Typography>
               <Box
                 sx={{
@@ -588,7 +589,7 @@ const ProductDetail = () => {
       {similarProducts.length > 0 && (
         <Box sx={{ mt: 6 }}>
           <Typography variant="h5" gutterBottom sx={{ color: (t) => t.palette.custom?.text?.heading ?? t.palette.text.primary }}>
-            You may also like
+            {tr('You may also like')}
           </Typography>
           <Divider sx={{ mb: 3, borderColor: (t) => t.palette.custom?.border?.subtle ?? t.palette.divider }} />
           <Grid container spacing={2}>
@@ -660,7 +661,7 @@ const ProductDetail = () => {
       {/* Reviews Section */}
       <Box sx={{ mt: 6 }}>
         <Typography variant="h5" gutterBottom sx={{ color: (t) => t.palette.custom?.text?.heading ?? t.palette.text.primary }}>
-          Customer Reviews
+          {tr('Customer Reviews')}
         </Typography>
         <Divider sx={{ mb: 3, borderColor: (t) => t.palette.custom?.border?.subtle ?? t.palette.divider }} />
         {/* Add Review */}
@@ -674,10 +675,10 @@ const ProductDetail = () => {
           }}
         >
           <Typography variant="h6" gutterBottom sx={{ color: (t) => t.palette.text.primary }}>
-            Write a Review
+            {tr('Write a Review')}
           </Typography>
           <Box sx={{ mb: 2 }}>
-            <Typography component="legend" sx={{ color: 'text.secondary' }}>Rating</Typography>
+            <Typography component="legend" sx={{ color: 'text.secondary' }}>{tr('Rating')}</Typography>
             <Rating
               value={newReview.rating}
               onChange={(event, newValue) => {
@@ -689,7 +690,7 @@ const ProductDetail = () => {
             fullWidth
             multiline
             rows={3}
-            label="Your review"
+            label={tr('Your review')}
             value={newReview.comment}
             onChange={(e) => setNewReview({ ...newReview, comment: e.target.value })}
             sx={{ mb: 2 }}
@@ -700,7 +701,7 @@ const ProductDetail = () => {
             disabled={!newReview.comment.trim()}
             sx={{ bgcolor: (t) => t.palette.custom?.brand?.primary ?? t.palette.primary.main }}
           >
-            Submit Review
+            {tr('Submit Review')}
           </Button>
         </Paper>
         {/* Reviews List */}
@@ -729,7 +730,7 @@ const ProductDetail = () => {
                   </Avatar>
                   <Box sx={{ flex: 1 }}>
                     <Typography variant="subtitle1" fontWeight="bold" sx={{ color: (t) => t.palette.text.primary }}>
-                      {review.user_name || 'Anonymous'}
+                      {review.user_name || tr('Anonymous')}
                     </Typography>
                     <Rating value={review.rating} readOnly size="small" />
                   </Box>
@@ -754,7 +755,7 @@ const ProductDetail = () => {
             }}
           >
             <Typography variant="body1" sx={{ color: 'text.secondary' }}>
-              No reviews yet. Be the first to review this product!
+              {tr('No reviews yet. Be the first to review this product!')}
             </Typography>
           </Paper>
         )}
@@ -777,21 +778,21 @@ const ProductDetail = () => {
         <DialogTitle sx={{ color: (t) => t.palette.custom?.text?.heading ?? t.palette.text.primary }}>
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             <TipIcon sx={{ mr: 1 }} />
-            Share a Product Tip
+            {tr('Share a Product Tip')}
           </Box>
         </DialogTitle>
         <DialogContent>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Share your tips, tricks, or insights about this product. Your tips will help other customers!
+            {tr('Share your tips, tricks, or insights about this product. Your tips will help other customers!')}
           </Typography>
           <TextField
             fullWidth
             multiline
             rows={4}
-            label="Your tip"
+            label={tr('Your tip')}
             value={productTip}
             onChange={(e) => setProductTip(e.target.value)}
-            placeholder="Share your experience, tips, or recommendations..."
+            placeholder={tr('Share your experience, tips, or recommendations...')}
             sx={{ mb: 2 }}
           />
           <input
@@ -803,14 +804,14 @@ const ProductDetail = () => {
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setTipDialogOpen(false)}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button
             variant="contained"
             onClick={handleSubmitTip}
             disabled={!productTip.trim() && !tipFile}
           >
-            Submit Tip
+            {tr('Submit Tip')}
           </Button>
         </DialogActions>
       </Dialog>

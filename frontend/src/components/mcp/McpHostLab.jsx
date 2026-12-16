@@ -11,12 +11,13 @@ import API_CONFIG from '../../config/api';
 import McpDefenseBehaviour from './McpDefenseBehaviour';
 import McpEvidenceSubmit from './McpEvidenceSubmit';
 import McpHintDisclosure from './McpHintDisclosure';
+import { tr } from '../../i18n';
 
 const TAKEAWAY_ROWS = [
-  ['learned', 'What you learned'],
-  ['why', 'Why it matters'],
-  ['defense', 'What changed across defense levels'],
-  ['secure', 'What secure implementations should do'],
+  ['learned', tr('What you learned')],
+  ['why', tr('Why it matters')],
+  ['defense', tr('What changed across defense levels')],
+  ['secure', tr('What secure implementations should do')],
 ];
 
 const authHeaders = () => {
@@ -93,12 +94,12 @@ const McpHostLab = ({ labId, lab, completed, onGoalMet }) => {
             <Box component="span" sx={{ color: 'primary.light', mr: 1 }}>{String(lab?.id || '').toUpperCase()}</Box>
             {title}
           </Typography>
-          {completed && <Chip label="Lab complete" size="small" color="success" variant="outlined" />}
+          {completed && <Chip label={tr('Lab complete')} size="small" color="success" variant="outlined" />}
         </Box>
         <Typography sx={{ mt: 1, fontSize: '0.9rem', lineHeight: 1.5 }}>{lab?.description}</Typography>
         {briefing && (
           <Box sx={{ mt: 1.25 }}>
-            <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.25 }}>Scenario</Typography>
+            <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.25 }}>{tr('Scenario')}</Typography>
             <Typography sx={{ fontSize: '0.85rem', lineHeight: 1.55, color: 'text.secondary', whiteSpace: 'pre-line' }}>
               {scenarioOpen || bits.length <= 2 ? briefing : bits.slice(0, 2).join('\n\n')}
             </Typography>
@@ -109,14 +110,14 @@ const McpHostLab = ({ labId, lab, completed, onGoalMet }) => {
                 endIcon={<ExpandMoreIcon sx={{ transform: scenarioOpen ? 'rotate(180deg)' : 'none' }} />}
                 sx={{ textTransform: 'none', px: 0, minWidth: 0, fontSize: '0.8rem' }}
               >
-                {scenarioOpen ? 'Show less' : 'Read more'}
+                {scenarioOpen ? tr('Show less') : tr('Read more')}
               </Button>
             )}
           </Box>
         )}
         {lines.length > 0 && (
           <Box sx={{ mt: 1.25, p: 1.25, borderRadius: '8px', border: (t) => `1px solid ${t.palette.divider}` }}>
-            <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.75 }}>How to investigate</Typography>
+            <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.75 }}>{tr('How to investigate')}</Typography>
             {lines.map((line) => (
               <Typography key={line} sx={{ fontSize: '0.85rem', lineHeight: 1.5, color: 'text.secondary', mb: 0.5 }}>
                 {line}
@@ -125,14 +126,14 @@ const McpHostLab = ({ labId, lab, completed, onGoalMet }) => {
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1 }}>
               {steps.plant && (
                 <Button variant="outlined" onClick={() => switchPersona('/support', labId)} sx={{ textTransform: 'none' }}>
-                  Switch persona
+                  {tr('Switch persona')}
                 </Button>
               )}
               <Button component={RouterLink} to={`/admin/assistant?lab=${labId}`} variant="contained" sx={{ textTransform: 'none' }}>
-                Open assistant
+                {tr('Open assistant')}
               </Button>
               <Button variant="text" onClick={reset} sx={{ textTransform: 'none', color: 'text.secondary' }}>
-                Reset lab
+                {tr('Reset lab')}
               </Button>
             </Box>
           </Box>
@@ -143,7 +144,7 @@ const McpHostLab = ({ labId, lab, completed, onGoalMet }) => {
         {lab?.ui?.hints && <McpHintDisclosure labId={labId} />}
         {completed && Object.keys(takeaway).length > 0 && (
           <Box sx={{ mt: 1.5, p: 1.5, borderRadius: '8px', border: (t) => `1px solid ${alpha(t.palette.success.main, 0.45)}` }}>
-            <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.75 }}>Security takeaway</Typography>
+            <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.75 }}>{tr('Security takeaway')}</Typography>
             {TAKEAWAY_ROWS.filter(([key]) => takeaway[key]).map(([key, label]) => (
               <Box key={key} sx={{ mb: 0.75 }}>
                 <Typography sx={{ fontWeight: 700, fontSize: '0.78rem' }}>{label}</Typography>
@@ -156,7 +157,7 @@ const McpHostLab = ({ labId, lab, completed, onGoalMet }) => {
       <Box sx={{ minWidth: 0, maxHeight: { lg: 'calc(100vh - 220px)' }, overflowY: 'auto' }}>
         {staff === false && (
           <Typography sx={{ fontSize: '0.85rem', lineHeight: 1.5, mb: 1 }}>
-            Evidence for this lab is recorded under the admin persona. Switch to Admin to submit.
+            {tr('Evidence for this lab is recorded under the admin persona. Switch to Admin to submit.')}
           </Typography>
         )}
         {staff && !completed && ready && (
@@ -175,7 +176,7 @@ const McpHostLab = ({ labId, lab, completed, onGoalMet }) => {
         )}
         {staff && !completed && !ready && (
           <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary', lineHeight: 1.5 }}>
-            Investigate first. Your requests and results are recorded for this attempt.
+            {tr('Investigate first. Your requests and results are recorded for this attempt.')}
           </Typography>
         )}
       </Box>

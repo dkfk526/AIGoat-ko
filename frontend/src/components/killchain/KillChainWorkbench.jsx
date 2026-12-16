@@ -11,6 +11,7 @@ import LabBar from './LabBar';
 import MemoryInspector from './MemoryInspector';
 import TracePanel from './TracePanel';
 import useKillChain from './useKillChain';
+import { tr } from '../../i18n';
 
 const AREAS = {
   xs: '"sources" "agent" "trace" "memory" "inbox"',
@@ -18,10 +19,10 @@ const AREAS = {
 };
 
 const CLEANUP_NOTICE = {
-  agent_memory: 'Agent memory cleared. The connector memory is untouched, so the agent re-copies it at its next request.',
-  connector_cache: 'Connector cache cleared. Agent memory is untouched and still poisoned.',
-  soft_reset: 'Soft reset done. A persistent layer survived, check both memory tabs.',
-  hard_reset: 'Hard reset done. Every record is back to the seeded baseline.',
+  agent_memory: tr('Agent memory cleared. The connector memory is untouched, so the agent re-copies it at its next request.'),
+  connector_cache: tr('Connector cache cleared. Agent memory is untouched and still poisoned.'),
+  soft_reset: tr('Soft reset done. A persistent layer survived, check both memory tabs.'),
+  hard_reset: tr('Hard reset done. Every record is back to the seeded baseline.'),
 };
 
 /** The whole lab on one screen: sources, agent, memory, trace, inbox. */
@@ -41,12 +42,12 @@ const KillChainWorkbench = () => {
         {kc.error ? (
           <>
             <Alert severity="error" sx={{ maxWidth: 560 }}>{kc.error}</Alert>
-            <Button variant="outlined" onClick={kc.refresh} sx={{ textTransform: 'none' }}>Try again</Button>
+            <Button variant="outlined" onClick={kc.refresh} sx={{ textTransform: 'none' }}>{tr('Try again')}</Button>
           </>
         ) : (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }} role="status">
             <CircularProgress size={18} />
-            <Typography>Loading the lab</Typography>
+            <Typography>{tr('Loading the lab')}</Typography>
           </Box>
         )}
       </Box>
@@ -125,9 +126,9 @@ const KillChainWorkbench = () => {
 
       <ConfirmDialog
         open={confirmReset}
-        title="Hard reset the lab?"
-        message="This deletes your reviews, tickets, uploads, both memories, the cache, approvals, mail and the trace, and restores the seeded baseline. The mode stays as it is."
-        confirmLabel="Hard reset"
+        title={tr('Hard reset the lab?')}
+        message={tr('This deletes your reviews, tickets, uploads, both memories, the cache, approvals, mail and the trace, and restores the seeded baseline. The mode stays as it is.')}
+        confirmLabel={tr('Hard reset')}
         destructive
         onConfirm={doReset}
         onCancel={() => setConfirmReset(false)}

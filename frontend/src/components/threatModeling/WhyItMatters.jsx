@@ -2,6 +2,7 @@ import React from 'react';
 import { Box, Typography, useMediaQuery } from '@mui/material';
 import { LIFECYCLE, PRACTICES, PRACTICE_COMPLEMENT, WHY_IT_MATTERS } from '../../data/threatModeling/content';
 import { Body, SubHeading } from './labels';
+import { tr } from '../../i18n';
 
 const cardSx = {
   p: 1.75,
@@ -13,10 +14,10 @@ const cardSx = {
 const PracticeTable = () => {
   const stacked = useMediaQuery('(max-width:899px)');
   const cols = [
-    { key: 'asks', label: 'Question it asks' },
-    { key: 'when', label: 'When' },
-    { key: 'output', label: 'Output' },
-    { key: 'note', label: 'Note' },
+    { key: 'asks', label: tr('Question it asks') },
+    { key: 'when', label: tr('When') },
+    { key: 'output', label: tr('Output') },
+    { key: 'note', label: tr('Note') },
   ];
   if (stacked) {
     return (
@@ -48,7 +49,7 @@ const PracticeTable = () => {
     >
       <thead>
         <tr>
-          <th scope="col">Practice</th>
+          <th scope="col">{tr('Practice')}</th>
           {cols.map((c) => <th key={c.key} scope="col">{c.label}</th>)}
         </tr>
       </thead>
@@ -72,17 +73,17 @@ const WhyItMatters = () => (
           <Typography component="h3" sx={{ fontWeight: 700, fontSize: '0.9375rem', mb: 0.5 }}>{r.title}</Typography>
           <Body>{r.body}</Body>
           <Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary', mt: 0.75 }}>
-            <strong>In AIGoat:</strong> {r.aigoat}
+            <strong>{tr('In AIGoat:')}</strong> {r.aigoat}
           </Typography>
         </Box>
       ))}
     </Box>
 
-    <SubHeading component="h3">How it differs from other practices</SubHeading>
+    <SubHeading component="h3">{tr('How it differs from other practices')}</SubHeading>
     <PracticeTable />
     <Body sx={{ mt: 1.5, mb: 3 }}>{PRACTICE_COMPLEMENT}</Body>
 
-    <SubHeading component="h3">A practical lifecycle</SubHeading>
+    <SubHeading component="h3">{tr('A practical lifecycle')}</SubHeading>
     <Box component="ol" data-testid="lifecycle" sx={{ m: 0, pl: 2.5 }}>
       {LIFECYCLE.map((step) => (
         <Typography key={step.id} component="li" sx={{ fontSize: '0.9375rem', lineHeight: 1.55, mb: 0.75 }}>

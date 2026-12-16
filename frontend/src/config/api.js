@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { localizeAxiosResponse } from '../i18n';
 
 const envUrl = process.env.REACT_APP_API_URL;
 
@@ -139,5 +140,8 @@ export const getBaseUrl = () => API_CONFIG.BASE_URL;
 export const apiClient = axios.create({
   baseURL: API_CONFIG.BASE_URL,
 });
+
+// 한국어 모드에서 실습·OWASP·CTF 설명(백엔드 응답)을 번역한다. LLM 출력·페이로드는 건드리지 않는다.
+apiClient.interceptors.response.use(localizeAxiosResponse);
 
 export default API_CONFIG;

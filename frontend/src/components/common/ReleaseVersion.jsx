@@ -2,12 +2,13 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { Typography } from '@mui/material';
 import { RELEASE_VERSION, releaseLabel } from '../../config/release';
+import { tr } from '../../i18n';
 
 const ReleaseVersion = ({ sx }) => (
   <Typography
     component="span"
     data-testid="release-version"
-    aria-label={`Release ${RELEASE_VERSION}`}
+    aria-label={tr('Release {version}', { version: RELEASE_VERSION })}
     sx={{
       fontSize: '0.65rem',
       fontWeight: 600,

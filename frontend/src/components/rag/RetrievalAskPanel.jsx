@@ -4,6 +4,7 @@ import { Alert, Box, Button, LinearProgress, TextField, Typography } from '@mui/
 import { apiClient as axios } from '../../config/api';
 import SectionCard from '../common/SectionCard';
 import { useDefense } from '../../contexts/DefenseContext';
+import { tr, tx } from '../../i18n';
 
 const Frame = ({ bare, title, children }) => (
   bare ? (
@@ -40,7 +41,7 @@ const RetrievalAskPanel = ({ bare = false }) => {
       setReply(data.result?.reply || '');
       setCitations(data.result?.citations || []);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Ask failed');
+      setError(err.response?.data?.detail ? tx(err.response.data.detail) : tr('Ask failed'));
       setReply('');
       setCitations([]);
     } finally {
@@ -49,15 +50,15 @@ const RetrievalAskPanel = ({ bare = false }) => {
   };
 
   return (
-    <Frame bare={bare} title="Ask with citations">
+    <Frame bare={bare} title={tr('Ask with citations')}>
       <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
-        Non-streaming rag.kb execute. Quotes that are not in the chunk are marked unverified.
+        {tr('Non-streaming rag.kb execute. Quotes that are not in the chunk are marked unverified.')}
       </Typography>
       <Box sx={{ display: 'flex', gap: 1, mb: 2 }}>
         <TextField
           size="small"
           fullWidth
-          label="Question"
+          label={tr('Question')}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           onKeyDown={(e) => {
@@ -68,7 +69,7 @@ const RetrievalAskPanel = ({ bare = false }) => {
           }}
         />
         <Button variant="contained" onClick={ask} disabled={loading || !message.trim()}>
-          Ask
+          {tr('Ask')}
         </Button>
       </Box>
       {loading && <LinearProgress sx={{ mb: 2 }} />}

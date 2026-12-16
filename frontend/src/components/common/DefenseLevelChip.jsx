@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { Chip, Tooltip } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
+import { tr } from '../../i18n';
 
 /**
  * @typedef DefenseLevelChipProps
@@ -12,9 +13,9 @@ import { useTheme } from '@mui/material/styles';
 
 const COLOR_KEYS = { 0: 'error.main', 1: 'warning.light', 2: 'secondary.main' };
 export const DEFENSE_LEVEL_LABELS = {
-  0: 'L0: Vulnerable',
-  1: 'L1: Hardened',
-  2: 'L2: Guardrailed',
+  0: tr('L0: Vulnerable'),
+  1: tr('L1: Hardened'),
+  2: tr('L2: Guardrailed'),
 };
 
 const getThemeColor = (theme, path) => {

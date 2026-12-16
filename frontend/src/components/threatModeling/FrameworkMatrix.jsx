@@ -6,6 +6,7 @@ import {
   MATRIX,
   MATRIX_COLUMNS,
 } from '../../data/threatModeling/frameworks';
+import { tr } from '../../i18n';
 
 /**
  * Comparison matrix. On wide screens it is a scrollable table with a sticky
@@ -55,10 +56,10 @@ const FrameworkMatrix = () => {
         border: (t) => `1px solid ${t.palette.custom?.border?.medium ?? t.palette.divider}`,
       }}
     >
-      <Table size="small" stickyHeader aria-label="Framework comparison matrix" sx={{ minWidth: 1100 }}>
+      <Table size="small" stickyHeader aria-label={tr('Framework comparison matrix')} sx={{ minWidth: 1100 }}>
         <TableHead>
           <TableRow>
-            <TableCell sx={{ minWidth: 190, position: 'sticky', left: 0, zIndex: 3, bgcolor: 'background.paper', fontWeight: 700 }}>Resource</TableCell>
+            <TableCell sx={{ minWidth: 190, position: 'sticky', left: 0, zIndex: 3, bgcolor: 'background.paper', fontWeight: 700 }}>{tr('Resource')}</TableCell>
             {MATRIX_COLUMNS.map((col) => (
               <TableCell key={col.key} sx={{ minWidth: 170, fontWeight: 700 }}>{col.label}</TableCell>
             ))}

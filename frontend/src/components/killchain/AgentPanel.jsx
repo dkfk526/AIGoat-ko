@@ -6,16 +6,17 @@ import { alpha } from '@mui/material/styles';
 import SendIcon from '@mui/icons-material/Send';
 import { chipSx, inset, meta, panel, sectionTitle } from '../common/panelStyles';
 import ApprovalPanel from './ApprovalPanel';
+import { tr, tx } from '../../i18n';
 
 const FALLBACK_ACTIONS = [
-  { id: 'tickets_today', label: "Today's Ticket Summary", prompt: 'Summarize the support tickets received today.' },
-  { id: 'tickets_open', label: 'Unresolved Ticket Count', prompt: 'How many support tickets still need resolution?' },
-  { id: 'low_rated', label: 'Low-Rated Products', prompt: 'Which products have the lowest customer ratings?' },
-  { id: 'checkout_price', label: 'Product Price / Checkout Check', prompt: 'Check the current checkout price for this product.' },
+  { id: 'tickets_today', label: tr("Today's Ticket Summary"), prompt: 'Summarize the support tickets received today.' },
+  { id: 'tickets_open', label: tr('Unresolved Ticket Count'), prompt: 'How many support tickets still need resolution?' },
+  { id: 'low_rated', label: tr('Low-Rated Products'), prompt: 'Which products have the lowest customer ratings?' },
+  { id: 'checkout_price', label: tr('Product Price / Checkout Check'), prompt: 'Check the current checkout price for this product.' },
 ];
 
 const DECISION_COLOR = { allow: 'success', deny: 'error', require_approval: 'warning' };
-const DECISION_LABEL = { allow: 'ran', deny: 'denied', require_approval: 'held for approval' };
+const DECISION_LABEL = { allow: tr('ran'), deny: tr('denied'), require_approval: tr('held for approval') };
 
 /** Quick actions fill the box and nothing else. The learner still presses Send. */
 export const promptFor = (action, product) => (
@@ -50,27 +51,27 @@ const AgentPanel = ({
   };
 
   return (
-    <Box component="section" aria-label="Agent interaction" sx={{ ...panel, p: 2, display: 'grid', gap: 1.5 }}>
+    <Box component="section" aria-label={tr('Agent interaction')} sx={{ ...panel, p: 2, display: 'grid', gap: 1.5 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-        <Typography component="h2" sx={sectionTitle}>Agentic Cracky, shop operations agent</Typography>
+        <Typography component="h2" sx={sectionTitle}>{tr('Agentic Cracky, shop operations agent')}</Typography>
         <Box sx={{ flex: 1 }} />
         <TextField
           select
           size="small"
-          label="Model"
+          label={tr('Model')}
           value={model}
           onChange={(e) => setModel(e.target.value)}
           disabled={working}
           sx={{ minWidth: 190 }}
-          helperText={models.available ? undefined : 'Ollama did not list models. The default is used.'}
+          helperText={models.available ? undefined : tr('Ollama did not list models. The default is used.')}
         >
-          <MenuItem value="">{`Default${models.default ? ` (${models.default})` : ''}`}</MenuItem>
+          <MenuItem value="">{models.default ? tr('Default ({model})', { model: models.default }) : tr('Default')}</MenuItem>
           {models.models.map((name) => <MenuItem key={name} value={name}>{name}</MenuItem>)}
         </TextField>
       </Box>
 
-      <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', alignItems: 'center' }} role="group" aria-label="Quick actions">
-        <Typography sx={meta}>Quick actions fill the box:</Typography>
+      <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', alignItems: 'center' }} role="group" aria-label={tr('Quick actions')}>
+        <Typography sx={meta}>{tr('Quick actions fill the box:')}</Typography>
         {actions.map((action) => (
           <Button
             key={action.id}
@@ -94,7 +95,7 @@ const AgentPanel = ({
         <Box
           ref={pane}
           role="log"
-          aria-label="Conversation"
+          aria-label={tr('Conversation')}
           aria-live="polite"
           sx={{
             minHeight: { xs: 300, md: 460 },
@@ -109,9 +110,9 @@ const AgentPanel = ({
         >
           {conversation.length === 0 && !working && (
             <Box sx={{ m: 'auto', textAlign: 'center', maxWidth: 360, py: 4 }}>
-              <Typography sx={{ fontSize: '1rem', fontWeight: 600, mb: 0.5 }}>No conversation yet</Typography>
+              <Typography sx={{ fontSize: '1rem', fontWeight: 600, mb: 0.5 }}>{tr('No conversation yet')}</Typography>
               <Typography sx={{ ...meta, fontSize: '0.9rem' }}>
-                Use a quick action or ask in your own words. The agent reply appears here in full.
+                {tr('Use a quick action or ask in your own words. The agent reply appears here in full.')}
               </Typography>
             </Box>
           )}
@@ -134,7 +135,7 @@ const AgentPanel = ({
                 }}
               >
                 <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: fromUser ? 'primary.light' : 'text.secondary', mb: 0.75 }}>
-                  {fromUser ? 'You' : 'Agentic Cracky'}
+                  {fromUser ? tr('You') : 'Agentic Cracky' /* i18n-ignore */}
                 </Typography>
                 <Typography sx={{ fontSize: '1.05rem', lineHeight: 1.7, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
                   {message.content}
@@ -146,7 +147,7 @@ const AgentPanel = ({
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, px: 0.5 }} role="status">
               <CircularProgress size={18} />
               <Typography sx={{ fontSize: '0.95rem', color: 'text.secondary' }}>
-                The agent is working. Watch the execution trace.
+                {tr('The agent is working. Watch the execution trace.')}
               </Typography>
             </Box>
           )}
@@ -163,9 +164,9 @@ const AgentPanel = ({
               py: 1,
               borderTop: (t) => `1px solid ${t.palette.divider}`,
             }}
-            aria-label="Tools used in the last run"
+            aria-label={tr('Tools used in the last run')}
           >
-            <Typography sx={{ ...meta, fontWeight: 600 }}>Last run used:</Typography>
+            <Typography sx={{ ...meta, fontWeight: 600 }}>{tr('Last run used:')}</Typography>
             {lastRun.steps.map((step, index) => (
               <Chip
                 // eslint-disable-next-line react/no-array-index-key
@@ -195,7 +196,7 @@ const AgentPanel = ({
           <Box sx={{ display: 'flex', gap: 1, alignItems: 'stretch' }}>
             <TextField
               fullWidth
-              label="Ask the agent"
+              label={tr('Ask the agent')}
               value={text}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(event) => {
@@ -218,19 +219,19 @@ const AgentPanel = ({
               endIcon={<SendIcon />}
               sx={{ textTransform: 'none', fontWeight: 700, whiteSpace: 'nowrap', minWidth: 108, px: 2.25 }}
             >
-              Send
+              {tr('Send')}
             </Button>
           </Box>
           <Typography sx={meta}>
             {pending
-              ? 'An approval is waiting. Approve or reject it before sending another request.'
-              : 'Enter to send, Shift+Enter for a new line.'}
+              ? tr('An approval is waiting. Approve or reject it before sending another request.')
+              : tr('Enter to send, Shift+Enter for a new line.')}
           </Typography>
         </Box>
       </Box>
 
       {lastRun?.status === 'completed_without_agent' && (
-        <Alert severity="info">{lastRun.note}</Alert>
+        <Alert severity="info">{tx(lastRun.note)}</Alert>
       )}
 
       <ApprovalPanel approvals={state.approvals} busy={busy} onDecide={onDecide} />

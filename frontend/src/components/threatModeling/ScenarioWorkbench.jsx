@@ -8,6 +8,7 @@ import { LENS_ROLES } from '../../data/threatModeling/frameworks';
 import { NODE_BY_ID, TRUST_BOUNDARIES } from '../../data/threatModeling/architecture';
 import { labPath } from '../../utils/taxonomyLinks';
 import { Body, ClaimList, ClaimRow, EvidenceChip, FlagChip, SubHeading } from './labels';
+import { tr } from '../../i18n';
 
 const Group = ({ id, title, children, defaultExpanded = false, count }) => (
   <Accordion
@@ -63,7 +64,7 @@ Block.propTypes = { title: PropTypes.string.isRequired, children: PropTypes.node
 
 const Unique = ({ text }) => (
   <Box sx={{ p: 1.25, borderRadius: '8px', bgcolor: (t) => t.palette.custom?.overlay?.active ?? 'action.hover' }}>
-    <Typography sx={{ fontSize: '0.875rem', lineHeight: 1.5 }}><strong>What this lens adds:</strong> {text}</Typography>
+    <Typography sx={{ fontSize: '0.875rem', lineHeight: 1.5 }}><strong>{tr('What this lens adds:')}</strong> {text}</Typography>
   </Box>
 );
 Unique.propTypes = { text: PropTypes.string.isRequired };
@@ -81,12 +82,12 @@ const LensView = ({ lensId, lens }) => {
 
       {lensId === 'context' && (
         <>
-          <Block title="MITRE ATLAS techniques (IDs checked in the ATLAS data)">
+          <Block title={tr('MITRE ATLAS techniques (IDs checked in the ATLAS data)')}>
             <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
               {lens.atlas.map((a) => <Chip key={a.id} size="small" variant="outlined" label={`${a.id} ${a.name}`} />)}
             </Box>
           </Block>
-          <Block title="OWASP weakness classes">
+          <Block title={tr('OWASP weakness classes')}>
             <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
               {lens.owasp.map((o) => (
                 <Typography key={`${o.list}-${o.code}`} component="li" sx={{ fontSize: '0.9375rem', lineHeight: 1.55 }}>
@@ -101,34 +102,34 @@ const LensView = ({ lensId, lens }) => {
 
       {lensId === 'saif' && (
         <>
-          <Block title="SAIF component areas and components">
+          <Block title={tr('SAIF component areas and components')}>
             <Chips items={lens.areas} color="primary" />
             <Typography sx={{ fontSize: '0.875rem', color: 'text.secondary', mt: 0.5 }}>{lens.components.join(', ')}</Typography>
           </Block>
-          <Block title="Official SAIF risk to control mapping (from the SAIF risks page)">
+          <Block title={tr('Official SAIF risk to control mapping (from the SAIF risks page)')}>
             {lens.risks.map((r) => (
               <Box key={r.risk} data-testid="saif-risk" sx={{ mb: 1 }}>
                 <Typography sx={{ fontSize: '0.9375rem', fontWeight: 700 }}>{r.risk}</Typography>
-                <Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary', mb: 0.5 }}>Who can mitigate: {r.who}</Typography>
+                <Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary', mb: 0.5 }}>{tr('Who can mitigate: {who}', { who: r.who })}</Typography>
                 <Chips items={r.controls} />
               </Box>
             ))}
           </Block>
-          <Block title="Agent and component notes (from SAIF)"><Body>{lens.agentNote}</Body></Block>
-          <Block title="Analytical recommendations (not official mappings)">
+          <Block title={tr('Agent and component notes (from SAIF)')}><Body>{lens.agentNote}</Body></Block>
+          <Block title={tr('Analytical recommendations (not official mappings)')}>
             <Box component="ul" sx={{ m: 0, p: 0 }}>
               {lens.analytical.map((t) => <ClaimRow key={t} claim={{ text: t, evidence: 'hypothesis', analytical: true }} />)}
             </Box>
           </Block>
-          <Block title="What stays uncertain"><Body>{lens.uncertain}</Body></Block>
+          <Block title={tr('What stays uncertain')}><Body>{lens.uncertain}</Body></Block>
         </>
       )}
 
       {lensId === 'aix' && (
         <>
-          <Block title="Threat areas in the AI Exchange"><Chips items={lens.threats} color="primary" /></Block>
-          <Block title="Named controls (as written on owaspai.org)"><Chips items={lens.controls} /></Block>
-          <Block title="Where to read more">
+          <Block title={tr('Threat areas in the AI Exchange')}><Chips items={lens.threats} color="primary" /></Block>
+          <Block title={tr('Named controls (as written on owaspai.org)')}><Chips items={lens.controls} /></Block>
+          <Block title={tr('Where to read more')}>
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
               {lens.sections.map((s) => (
                 <Button key={s.url} size="small" variant="outlined" href={s.url} target="_blank" rel="noopener noreferrer" sx={{ textTransform: 'none', borderRadius: '8px' }}>
@@ -137,12 +138,12 @@ const LensView = ({ lensId, lens }) => {
               ))}
             </Box>
           </Block>
-          <Block title="Guidance applied to AIGoat (analytical reading of the source)">
+          <Block title={tr('Guidance applied to AIGoat (analytical reading of the source)')}>
             <Box component="ul" sx={{ m: 0, p: 0 }}>
               {lens.analytical.map((t) => <ClaimRow key={t} claim={{ text: t, evidence: 'hypothesis', analytical: true }} />)}
             </Box>
           </Block>
-          <Block title="Limit of these controls"><Body>{lens.limitation}</Body></Block>
+          <Block title={tr('Limit of these controls')}><Body>{lens.limitation}</Body></Block>
         </>
       )}
 
@@ -158,7 +159,7 @@ const ScenarioView = ({ scenario, onOpenComponent }) => {
   return (
     <Box data-testid={`scenario-${scenario.id}`}>
       <Typography component="h3" sx={{ fontWeight: 800, fontSize: '1.25rem', letterSpacing: '-0.01em' }}>
-        Scenario {scenario.number}: {scenario.title}
+        {tr('Scenario {number}: {title}', { number: scenario.number, title: scenario.title })}
       </Typography>
       <Typography sx={{ fontSize: '0.875rem', fontWeight: 600, color: 'primary.main', mb: 1 }}>{scenario.family}</Typography>
       <Body sx={{ mb: 1.5 }}>{scenario.context}</Body>
@@ -173,11 +174,11 @@ const ScenarioView = ({ scenario, onOpenComponent }) => {
           bgcolor: (t) => t.palette.custom?.overlay?.hover ?? 'action.hover',
         }}
       >
-        <SubHeading>Key distinction</SubHeading>
+        <SubHeading>{tr('Key distinction')}</SubHeading>
         <Body>{scenario.conditions}</Body>
       </Box>
 
-      <Group id={gid('path')} title="Attack path" defaultExpanded count={scenario.attackPath.length}>
+      <Group id={gid('path')} title={tr('Attack path')} defaultExpanded count={scenario.attackPath.length}>
         <Box component="ol" sx={{ m: 0, pl: 2.5 }} data-testid="attack-path">
           {scenario.attackPath.map((step) => (
             <Box component="li" key={step.text} sx={{ mb: 1.5 }} data-evidence={step.evidence}>
@@ -196,8 +197,8 @@ const ScenarioView = ({ scenario, onOpenComponent }) => {
         </Box>
       </Group>
 
-      <Group id={gid('scope')} title="Components, assets, attacker and boundaries">
-        <Block title="Architecture components (select to open in the diagram)">
+      <Group id={gid('scope')} title={tr('Components, assets, attacker and boundaries')}>
+        <Block title={tr('Architecture components (select to open in the diagram)')}>
           <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
             {scenario.components.map((id) => (
               <Chip
@@ -213,10 +214,10 @@ const ScenarioView = ({ scenario, onOpenComponent }) => {
             ))}
           </Box>
         </Block>
-        <Block title="Assets to protect"><Bullets items={scenario.assets} /></Block>
-        <Block title="Attacker assumptions"><Bullets items={scenario.attacker.assumptions} /></Block>
-        <Block title="Prerequisites"><Bullets items={scenario.attacker.prerequisites} /></Block>
-        <Block title="Trust boundaries crossed">
+        <Block title={tr('Assets to protect')}><Bullets items={scenario.assets} /></Block>
+        <Block title={tr('Attacker assumptions')}><Bullets items={scenario.attacker.assumptions} /></Block>
+        <Block title={tr('Prerequisites')}><Bullets items={scenario.attacker.prerequisites} /></Block>
+        <Block title={tr('Trust boundaries crossed')}>
           <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
             {boundaries.map((b) => (
               <Typography key={b.id} component="li" sx={{ fontSize: '0.9375rem', lineHeight: 1.55 }}>
@@ -227,11 +228,11 @@ const ScenarioView = ({ scenario, onOpenComponent }) => {
         </Block>
       </Group>
 
-      <Group id={gid('lenses')} title="Framework-by-framework analysis" count={SCENARIO_LENS_ORDER.length}>
+      <Group id={gid('lenses')} title={tr('Framework-by-framework analysis')} count={SCENARIO_LENS_ORDER.length}>
         {SCENARIO_LENS_ORDER.map((lensId) => <LensView key={lensId} lensId={lensId} lens={scenario.lenses[lensId]} />)}
       </Group>
 
-      <Group id={gid('distinct')} title="Distinct findings and overlap">
+      <Group id={gid('distinct')} title={tr('Distinct findings and overlap')}>
         <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
           {SCENARIO_LENS_ORDER.map((lensId) => (
             <Typography key={lensId} component="li" sx={{ fontSize: '0.9375rem', lineHeight: 1.55, mb: 0.75 }}>
@@ -239,17 +240,17 @@ const ScenarioView = ({ scenario, onOpenComponent }) => {
             </Typography>
           ))}
         </Box>
-        <Block title="Where they overlap" sx={{ mt: 1.5 }}><Body>{scenario.overlap}</Body></Block>
+        <Block title={tr('Where they overlap')} sx={{ mt: 1.5 }}><Body>{scenario.overlap}</Body></Block>
       </Group>
 
-      <Group id={gid('risk')} title="Likelihood, impact and risk rationale">
-        <Block title="Likelihood"><Body>{scenario.risk.likelihood}</Body></Block>
-        <Block title="Impact"><Body>{scenario.risk.impact}</Body></Block>
-        <Block title="Rationale"><Body>{scenario.risk.rationale}</Body></Block>
-        <Block title="Assumptions"><Bullets items={scenario.risk.assumptions} /></Block>
+      <Group id={gid('risk')} title={tr('Likelihood, impact and risk rationale')}>
+        <Block title={tr('Likelihood')}><Body>{scenario.risk.likelihood}</Body></Block>
+        <Block title={tr('Impact')}><Body>{scenario.risk.impact}</Body></Block>
+        <Block title={tr('Rationale')}><Body>{scenario.risk.rationale}</Body></Block>
+        <Block title={tr('Assumptions')}><Bullets items={scenario.risk.assumptions} /></Block>
       </Group>
 
-      <Group id={gid('mitigations')} title="Mitigations and residual risks" count={scenario.mitigations.length}>
+      <Group id={gid('mitigations')} title={tr('Mitigations and residual risks')} count={scenario.mitigations.length}>
         <Box component="ul" sx={{ m: 0, p: 0 }} data-testid="mitigations">
           {scenario.mitigations.map((m) => (
             <Box component="li" key={m.text} sx={{ listStyle: 'none', mb: 1.25 }} data-state={m.state}>
@@ -257,11 +258,11 @@ const ScenarioView = ({ scenario, onOpenComponent }) => {
                 size="small"
                 variant={m.state === 'implemented' ? 'filled' : 'outlined'}
                 color={m.state === 'implemented' ? 'success' : 'default'}
-                label={m.state === 'implemented' ? 'Implemented in AIGoat (teaching profile)' : 'Candidate (not implemented)'}
+                label={m.state === 'implemented' ? tr('Implemented in AIGoat (teaching profile)') : tr('Candidate (not implemented)')}
                 sx={{ mb: 0.5 }}
               />
               <Typography sx={{ fontSize: '0.9375rem', lineHeight: 1.55 }}>{m.text}</Typography>
-              <Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>Limit: {m.limit}</Typography>
+              <Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>{tr('Limit: {limit}', { limit: m.limit })}</Typography>
               {m.refs && (
                 <Typography sx={{ fontSize: '0.8125rem', color: (t) => t.palette.custom?.text?.muted ?? 'text.secondary', fontFamily: '"JetBrains Mono", monospace' }}>
                   {m.refs.join('  ')}
@@ -270,12 +271,12 @@ const ScenarioView = ({ scenario, onOpenComponent }) => {
             </Box>
           ))}
         </Box>
-        <Block title="Residual risks"><Bullets items={scenario.residual} /></Block>
-        <Block title="What remains uncertain or uncovered"><Bullets items={scenario.uncertain} /></Block>
+        <Block title={tr('Residual risks')}><Bullets items={scenario.residual} /></Block>
+        <Block title={tr('What remains uncertain or uncovered')}><Bullets items={scenario.uncertain} /></Block>
       </Group>
 
       <Box sx={{ mt: 1.5 }}>
-        <SubHeading>Try it in the labs</SubHeading>
+        <SubHeading>{tr('Try it in the labs')}</SubHeading>
         <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
           {scenario.labs.map((id) => <Chip key={id} size="small" label={id} component={RouterLink} to={labPath(id)} clickable />)}
         </Box>
@@ -291,7 +292,7 @@ const ScenarioWorkbench = ({ onOpenComponent }) => {
   return (
     <Box>
       <Body sx={{ mb: 1.5 }}>
-        Six scenarios apply the same lenses to the same system. Each claim is labelled verified, hypothesis or needs validation, and educational weaknesses are marked by design. None of these are reported as detected vulnerabilities.
+        {tr('Six scenarios apply the same lenses to the same system. Each claim is labelled verified, hypothesis or needs validation, and educational weaknesses are marked by design. None of these are reported as detected vulnerabilities.')}
       </Body>
       <Tabs
         value={selectedId}
@@ -299,7 +300,7 @@ const ScenarioWorkbench = ({ onOpenComponent }) => {
         variant="scrollable"
         scrollButtons="auto"
         allowScrollButtonsMobile
-        aria-label="Scenarios"
+        aria-label={tr('Scenarios')}
         sx={{ mb: 2, borderBottom: (t) => `1px solid ${t.palette.divider}` }}
       >
         {SCENARIOS.map((s) => (

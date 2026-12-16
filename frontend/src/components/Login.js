@@ -11,6 +11,7 @@ import {
 import { useTheme, alpha } from '@mui/material/styles';
 import { useNavigate } from 'react-router-dom';
 import { apiClient as axios } from '../config/api';
+import { tr } from '../i18n';
 
 const Login = () => {
   const [formData, setFormData] = useState({
@@ -50,7 +51,7 @@ const Login = () => {
         }
       }
     } catch (error) {
-      setError('Invalid credentials. Try: alice/password123, bob/password123, charlie/password123, frank/password123, or admin/admin123');
+      setError(tr('Invalid credentials. Try: alice/password123, bob/password123, charlie/password123, frank/password123, or admin/admin123'));
     } finally {
       setLoading(false);
     }
@@ -86,7 +87,7 @@ const Login = () => {
   const demoUsersDisplay = demoUsers.map((u) => ({
     ...u,
     name: u.first_name || u.username,
-    role: u.is_admin ? 'Admin' : (u.is_demo ? 'Demo User' : 'User'),
+    role: u.is_admin ? tr('Admin') : (u.is_demo ? tr('Demo User') : tr('User')),
   }));
 
   return (
@@ -96,7 +97,7 @@ const Login = () => {
           <Box
             component="img"
             src="/media/images/logo.jpg"
-            alt="AI Goat Shop Logo"
+            alt={tr('AI Goat Shop Logo')}
             sx={{
               height: 60,
               width: 'auto',
@@ -104,10 +105,11 @@ const Login = () => {
             }}
           />
           <Typography variant="h4" component="h1" gutterBottom sx={{ color: (t) => t.palette.custom?.text?.heading ?? t.palette.text.primary }}>
+            {/* i18n-ignore */}
             AI Goat Shop
           </Typography>
           <Typography variant="body2" sx={{ color: (t) => t.palette.custom?.text?.muted ?? t.palette.text.secondary }}>
-            AI Security Learning Platform
+            {tr('AI Security Learning Platform')}
           </Typography>
         </Box>
 
@@ -122,7 +124,7 @@ const Login = () => {
           }}
         >
           <Typography variant="h5" gutterBottom sx={{ textAlign: 'center', mb: 3, color: (t) => t.palette.custom?.text?.heading ?? t.palette.text.primary }}>
-            Login
+            {tr('Login')}
           </Typography>
 
           {error && (
@@ -134,7 +136,7 @@ const Login = () => {
           <Box component="form" onSubmit={handleSubmit} sx={{ mt: 2 }}>
             <TextField
               fullWidth
-              label="Username"
+              label={tr('Username')}
               name="username"
               value={formData.username}
               onChange={handleChange}
@@ -143,7 +145,7 @@ const Login = () => {
             />
             <TextField
               fullWidth
-              label="Password"
+              label={tr('Password')}
               name="password"
               type="password"
               value={formData.password}
@@ -158,17 +160,17 @@ const Login = () => {
               sx={{ mt: 3, mb: 2 }}
               disabled={loading}
             >
-              {loading ? 'Logging in...' : 'Login'}
+              {loading ? tr('Logging in...') : tr('Login')}
             </Button>
           </Box>
 
           <Typography variant="body2" sx={{ mt: 2, textAlign: 'center', color: (t) => t.palette.custom?.text?.body ?? t.palette.text.primary }}>
-            Available Accounts:
+            {tr('Available Accounts:')}
           </Typography>
           {loadingUsers ? (
             <Box sx={{ textAlign: 'center', mt: 1 }}>
               <Typography variant="body2" sx={{ color: (t) => t.palette.custom?.text?.muted ?? t.palette.text.secondary }}>
-                Loading users...
+                {tr('Loading users...')}
               </Typography>
             </Box>
           ) : (

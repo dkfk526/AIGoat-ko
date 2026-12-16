@@ -25,16 +25,19 @@ import {
   zoomLevel,
   zoomView,
 } from './diagramGeometry';
+import { tr } from '../../i18n';
 
 const ZOOM_STEP = 1.35;
 const PAN_STEP = 60;
 
-const pillWidth = (text, boundary) => Math.round(text.length * 6.1 + 12 + (boundary ? 14 : 0));
+// Hangul glyphs are roughly twice as wide as Latin ones at this font size.
+const textUnits = (text) => text.length + (text.match(/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]/g) || []).length * 0.75;
+const pillWidth = (text, boundary) => Math.round(textUnits(text) * 6.1 + 12 + (boundary ? 14 : 0));
 
 const nodeAriaLabel = (node) => {
   const parts = [node.label, node.sublabel, NODE_STATUS[node.status].label];
-  if (node.attackSurface) parts.push('attack surface');
-  return `${parts.join(', ')}. Press Enter to show details.`;
+  if (node.attackSurface) parts.push(tr('attack surface'));
+  return tr('{parts}. Press Enter to show details.', { parts: parts.join(', ') });
 };
 
 /**
@@ -177,10 +180,10 @@ const ArchitectureDiagram = ({ selectedNodeId, selectedEdgeId, onSelectNode, onS
   return (
     <Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1, flexWrap: 'wrap' }}>
-        {toolbarButton('Zoom in', () => zoomBy(ZOOM_STEP), <ZoomInIcon fontSize="small" />, 'diagram-zoom-in', zoomPct >= 400)}
-        {toolbarButton('Zoom out', () => zoomBy(1 / ZOOM_STEP), <ZoomOutIcon fontSize="small" />, 'diagram-zoom-out', zoomPct <= 100)}
-        {toolbarButton('Fit to screen', fit, <FitIcon fontSize="small" />, 'diagram-fit')}
-        {toolbarButton('Reset view and selection', reset, <ResetIcon fontSize="small" />, 'diagram-reset')}
+        {toolbarButton(tr('Zoom in'), () => zoomBy(ZOOM_STEP), <ZoomInIcon fontSize="small" />, 'diagram-zoom-in', zoomPct >= 400)}
+        {toolbarButton(tr('Zoom out'), () => zoomBy(1 / ZOOM_STEP), <ZoomOutIcon fontSize="small" />, 'diagram-zoom-out', zoomPct <= 100)}
+        {toolbarButton(tr('Fit to screen'), fit, <FitIcon fontSize="small" />, 'diagram-fit')}
+        {toolbarButton(tr('Reset view and selection'), reset, <ResetIcon fontSize="small" />, 'diagram-reset')}
         <Typography
           data-testid="diagram-zoom-level"
           sx={{ fontSize: '0.8125rem', color: colors.muted, minWidth: 48 }}
@@ -189,14 +192,14 @@ const ArchitectureDiagram = ({ selectedNodeId, selectedEdgeId, onSelectNode, onS
           {zoomPct}%
         </Typography>
         <Typography sx={{ fontSize: '0.8125rem', color: colors.muted, display: { xs: 'none', md: 'block' } }}>
-          Select a component or a flow. Keys: + and - zoom, 0 fits, arrows pan when zoomed.
+          {tr('Select a component or a flow. Keys: + and - zoom, 0 fits, arrows pan when zoomed.')}
         </Typography>
       </Box>
 
       <Box
         ref={containerRef}
         role="group"
-        aria-label="AIGoat architecture diagram. Tab to move between components."
+        aria-label={tr('AIGoat architecture diagram. Tab to move between components.')}
         tabIndex={0}
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}
@@ -222,10 +225,9 @@ const ArchitectureDiagram = ({ selectedNodeId, selectedEdgeId, onSelectNode, onS
           preserveAspectRatio="xMidYMid meet"
           fontFamily={theme.typography.fontFamily}
         >
-          <title>AIGoat architecture</title>
+          <title>{tr('AIGoat architecture')}</title>
           <desc>
-            Components, data flows, trust zones and external sources of the AIGoat training platform.
-            Each component can be selected to show verified facts, hypotheses and items that need validation.
+            {tr('Components, data flows, trust zones and external sources of the AIGoat training platform. Each component can be selected to show verified facts, hypotheses and items that need validation.')}
           </desc>
           <defs>
             <marker id="tm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
@@ -298,7 +300,7 @@ const ArchitectureDiagram = ({ selectedNodeId, selectedEdgeId, onSelectNode, onS
             data-node="defense"
             role="button"
             tabIndex={0}
-            aria-label="Defense pipeline overlay. Press Enter to show details."
+            aria-label={tr('Defense pipeline overlay. Press Enter to show details.')}
             aria-pressed={selectedNodeId === 'defense'}
             onClick={() => onSelectNode('defense')}
             onKeyDown={(e) => activateNode(e, 'defense')}
@@ -319,7 +321,7 @@ const ArchitectureDiagram = ({ selectedNodeId, selectedEdgeId, onSelectNode, onS
               strokeDasharray="6 4"
             />
             <text x={DEFENSE_OVERLAY.x + DEFENSE_OVERLAY.w / 2} y={DEFENSE_OVERLAY.y + 23} textAnchor="middle" fontSize={11.5} fontWeight={600} fill={colors.text}>
-              Defense pipeline: controls run inside each surface (Level 0 none, Level 1, Level 2)
+              {tr('Defense pipeline: controls run inside each surface (Level 0 none, Level 1, Level 2)')}
             </text>
             {focusedId === 'defense' && (
               <rect x={DEFENSE_OVERLAY.x - 4} y={DEFENSE_OVERLAY.y - 4} width={DEFENSE_OVERLAY.w + 8} height={DEFENSE_OVERLAY.h + 8} rx={11} fill="none" stroke={colors.primary} strokeWidth={2.5} />
@@ -369,7 +371,7 @@ const ArchitectureDiagram = ({ selectedNodeId, selectedEdgeId, onSelectNode, onS
                 </text>
                 {(optional || external) && (
                   <text x={node.x + 9} y={node.y + 13} fontSize={9} fontWeight={700} fill={colors.muted} style={{ letterSpacing: '0.06em' }}>
-                    {optional ? 'OPTIONAL' : 'EXTERNAL'}
+                    {optional ? tr('OPTIONAL') : tr('EXTERNAL')}
                   </text>
                 )}
                 {node.attackSurface && (

@@ -6,6 +6,7 @@ import Disclosure from '../common/Disclosure';
 import RelatedMap from '../common/RelatedMap';
 import { labChipLabel } from '../../utils/labTeaching';
 import { inset, meta, mono } from './ragStyles';
+import { tr } from '../../i18n';
 
 const oneLine = (text) => String(text || '').split('\n').map((line) => line.trim()).filter(Boolean).join(' ');
 
@@ -21,9 +22,9 @@ const RagLabIntro = ({ lab }) => {
         showDifficulty
       />
       {payloads.length > 0 && (
-        <Disclosure title="Starting points" meta={`${payloads.length} example${payloads.length === 1 ? '' : 's'}`} sx={{ mt: 1.25 }}>
+        <Disclosure title={tr('Starting points')} meta={payloads.length === 1 ? tr('{count} example', { count: payloads.length }) : tr('{count} examples', { count: payloads.length })} sx={{ mt: 1.25 }}>
           <Typography sx={{ ...meta, mb: 0.75 }}>
-            Adapt these to the documents you write. They are a start, not the only way in.
+            {tr('Adapt these to the documents you write. They are a start, not the only way in.')}
           </Typography>
           <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 0.75 }}>
             {payloads.map((payload) => (

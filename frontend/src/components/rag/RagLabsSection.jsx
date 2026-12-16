@@ -4,6 +4,7 @@ import { useLabs } from '../../hooks/useLabs';
 import { EmptyState } from '../common';
 import HubLabGroups from '../common/HubLabGroups';
 import { RAG_NAV_GROUPS, RAG_ORDER, sortLabs } from '../../utils/labTeaching';
+import { tr } from '../../i18n';
 
 /** The RAG labs, grouped by decision, using the same cards as the MCP and Agentic hubs. */
 const RagLabsSection = () => {
@@ -11,11 +12,11 @@ const RagLabsSection = () => {
   const labs = sortLabs(raw, RAG_ORDER);
 
   return (
-    <Box id="rag-labs" component="section" aria-label="RAG labs" sx={{ mt: 3, mb: 2 }}>
+    <Box id="rag-labs" component="section" aria-label={tr('RAG labs')} sx={{ mt: 3, mb: 2 }}>
       <Box sx={{ mb: 1.5 }}>
-        <Typography component="h2" sx={{ fontWeight: 700 }}>RAG labs</Typography>
+        <Typography component="h2" sx={{ fontWeight: 700 }}>{tr('RAG labs')}</Typography>
         <Typography sx={{ color: 'text.secondary', fontSize: '0.9375rem' }}>
-          Each lab opens this page with its objective, starting points, and defense behaviour.
+          {tr('Each lab opens this page with its objective, starting points, and defense behaviour.')}
         </Typography>
       </Box>
 
@@ -23,9 +24,9 @@ const RagLabsSection = () => {
         <Alert
           severity="error"
           sx={{ mb: 2 }}
-          action={<Button color="inherit" size="small" onClick={refetch}>Retry</Button>}
+          action={<Button color="inherit" size="small" onClick={refetch}>{tr('Retry')}</Button>}
         >
-          Could not load RAG labs. Confirm you are signed in and the API is running.
+          {tr('Could not load RAG labs. Confirm you are signed in and the API is running.')}
         </Alert>
       )}
 
@@ -36,7 +37,7 @@ const RagLabsSection = () => {
       )}
 
       {!loading && !labs.length && !error && (
-        <EmptyState title="No RAG labs" description="The rag.kb surface has no labs yet." />
+        <EmptyState title={tr('No RAG labs')} description={tr('The rag.kb surface has no labs yet.')} />
       )}
 
       <HubLabGroups groups={RAG_NAV_GROUPS} labs={labs} />

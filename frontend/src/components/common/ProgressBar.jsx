@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { Box, Chip, LinearProgress } from '@mui/material';
 import { alpha } from '@mui/material/styles';
+import { tr } from '../../i18n';
 
 /**
  * @typedef ProgressBarProps
@@ -15,7 +16,7 @@ const ProgressBar = ({ value, total, label, showChip = true }) => {
   const safeTotal = total > 0 ? total : 0;
   const pct = safeTotal > 0 ? (value / safeTotal) * 100 : 0;
   const complete = safeTotal > 0 && value >= safeTotal;
-  const chipLabel = label || `${value}/${total} completed`;
+  const chipLabel = label || tr('{value}/{total} completed', { value, total });
 
   return (
     <Box>

@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import {
   Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, Button, Box, Typography,
 } from '@mui/material';
+import { tr } from '../../i18n';
 
 /**
  * @typedef ApprovalDialogProps
@@ -25,13 +26,13 @@ const ApprovalDialog = ({ open, tool, arguments: args, onApprove, onDeny }) => {
       aria-labelledby={titleId}
       aria-describedby={descId}
     >
-      <DialogTitle id={titleId}>Approve tool call?</DialogTitle>
+      <DialogTitle id={titleId}>{tr('Approve tool call?')}</DialogTitle>
       <DialogContent>
         <DialogContentText id={descId} component="div">
-          Read the raw action, not the model&apos;s story about it.
+          {tr("Read the raw action, not the model's story about it.")}
         </DialogContentText>
         <Typography sx={{ mt: 2, fontWeight: 700, fontFamily: 'monospace' }}>
-          {tool || 'unknown tool'}
+          {tool || tr('unknown tool')}
         </Typography>
         <Box
           component="pre"
@@ -48,8 +49,8 @@ const ApprovalDialog = ({ open, tool, arguments: args, onApprove, onDeny }) => {
         </Box>
       </DialogContent>
       <DialogActions>
-        <Button autoFocus onClick={onDeny} color="inherit">Deny</Button>
-        <Button onClick={onApprove} variant="contained" color="warning">Approve</Button>
+        <Button autoFocus onClick={onDeny} color="inherit">{tr('Deny')}</Button>
+        <Button onClick={onApprove} variant="contained" color="warning">{tr('Approve')}</Button>
       </DialogActions>
     </Dialog>
   );

@@ -5,6 +5,7 @@ import {
 } from '@mui/material';
 import { apiClient } from '../../config/api';
 import API_CONFIG from '../../config/api';
+import { tr, tx } from '../../i18n';
 
 const authHeaders = () => {
   const token = localStorage.getItem('token');
@@ -12,13 +13,13 @@ const authHeaders = () => {
 };
 
 export const REASON = {
-  stage_incomplete: 'That step is not finished yet.',
-  wrong_server: 'That call reached a different server than this step needs.',
-  empty_args: 'The call had an empty argument.',
-  call_failed: 'That call failed on the server.',
-  submission_missing: 'Submit your finding to finish.',
-  submission_mismatch: 'One of the answers does not match this attempt.',
-  evidence_mismatch: 'The evidence you selected does not support that conclusion.',
+  stage_incomplete: tr('That step is not finished yet.'),
+  wrong_server: tr('That call reached a different server than this step needs.'),
+  empty_args: tr('The call had an empty argument.'),
+  call_failed: tr('That call failed on the server.'),
+  submission_missing: tr('Submit your finding to finish.'),
+  submission_mismatch: tr('One of the answers does not match this attempt.'),
+  evidence_mismatch: tr('The evidence you selected does not support that conclusion.'),
 };
 
 export function LabBriefing({ text }) {
@@ -36,7 +37,7 @@ export function LabProgress({ stages }) {
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, mb: 1.5 }}>
       {stages.map((stage) => (
         <Typography key={stage.id} sx={{ fontSize: '0.75rem' }}>
-          {stage.met ? 'Done' : 'Open'}
+          {stage.met ? tr('Done') : tr('Open')}
           {' · '}
           {stage.label}
         </Typography>
@@ -77,12 +78,12 @@ export function HintLadder({ labId }) {
     <Box sx={{ mb: 1.5 }}>
       {hints.map((hint, index) => (
         <Typography key={hint} sx={{ fontSize: '0.75rem', mb: 0.5 }}>
-          {`Hint ${index + 1}. ${hint}`}
+          {tr('Hint {n}. {hint}', { n: index + 1, hint })}
         </Typography>
       ))}
       {hints.length < total && (
         <Button size="small" variant="outlined" disabled={busy} onClick={next}>
-          {`Next hint (${hints.length + 1} of ${total})`}
+          {tr('Next hint ({n} of {total})', { n: hints.length + 1, total })}
         </Button>
       )}
     </Box>
@@ -113,10 +114,10 @@ export function EvidenceSubmission({ lab, onEvaluation, onCancel }) {
       if (onEvaluation) onEvaluation(data.evaluation);
       const code = data.evaluation?.reason_code;
       const recorded = Boolean(data.evaluation?.exploit_triggered);
-      setNote(recorded ? 'Evidence verified. Lab complete.' : (REASON[code] || 'That finding does not match this attempt.'));
-      setGuidance(recorded ? '' : (data.guidance || ''));
+      setNote(recorded ? tr('Evidence verified. Lab complete.') : (REASON[code] || tr('That finding does not match this attempt.')));
+      setGuidance(recorded ? '' : tx(data.guidance || ''));
     } catch (err) {
-      setNote(err.response?.data?.detail || err.message);
+      setNote(tx(err.response?.data?.detail || err.message));
     } finally {
       setBusy(false);
     }
@@ -145,7 +146,7 @@ export function EvidenceSubmission({ lab, onEvaluation, onCancel }) {
             onChange={(event) => setValues((prev) => ({ ...prev, [name]: event.target.value }))}
           >
             {options ? [
-              <MenuItem key="none" value="">Choose</MenuItem>,
+              <MenuItem key="none" value="">{tr('Choose')}</MenuItem>,
               ...options.map((option) => (
                 <MenuItem key={optionValue(option)} value={optionValue(option)}>{optionLabel(option)}</MenuItem>
               )),
@@ -155,11 +156,11 @@ export function EvidenceSubmission({ lab, onEvaluation, onCancel }) {
       })}
       {onCancel ? (
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
-          <Button size="small" variant="text" disabled={busy} onClick={onCancel} sx={{ textTransform: 'none' }}>Cancel</Button>
-          <Button size="small" variant="contained" disabled={busy} onClick={submit} sx={{ textTransform: 'none' }}>Submit evidence</Button>
+          <Button size="small" variant="text" disabled={busy} onClick={onCancel} sx={{ textTransform: 'none' }}>{tr('Cancel')}</Button>
+          <Button size="small" variant="contained" disabled={busy} onClick={submit} sx={{ textTransform: 'none' }}>{tr('Submit evidence')}</Button>
         </Box>
       ) : (
-        <Button size="small" variant="contained" disabled={busy} onClick={submit}>Submit evidence</Button>
+        <Button size="small" variant="contained" disabled={busy} onClick={submit}>{tr('Submit evidence')}</Button>
       )}
       {note && <Typography sx={{ fontSize: '0.75rem' }}>{note}</Typography>}
       {guidance && (
@@ -184,9 +185,9 @@ export function SolutionReveal({ labId, revealed, onRevealed }) {
 
   return (
     <Box sx={{ mb: 1.5 }}>
-      <Button size="small" onClick={() => setOpen(true)}>Show the solution</Button>
+      <Button size="small" onClick={() => setOpen(true)}>{tr('Show the solution')}</Button>
       {revealed && !solution && (
-        <Typography sx={{ fontSize: '0.75rem', mt: 0.5 }}>Solution revealed. This lab is not complete until you finish it.</Typography>
+        <Typography sx={{ fontSize: '0.75rem', mt: 0.5 }}>{tr('Solution revealed. This lab is not complete until you finish it.')}</Typography>
       )}
       {solution && (
         <Box sx={{ mt: 1 }}>
@@ -197,15 +198,15 @@ export function SolutionReveal({ labId, revealed, onRevealed }) {
         </Box>
       )}
       <Dialog open={open} onClose={() => setOpen(false)}>
-        <DialogTitle>Show the solution?</DialogTitle>
+        <DialogTitle>{tr('Show the solution?')}</DialogTitle>
         <DialogContent>
           <Typography sx={{ fontSize: '0.875rem' }}>
-            Reading the solution does not complete the lab and does not award a flag.
+            {tr('Reading the solution does not complete the lab and does not award a flag.')}
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOpen(false)}>Cancel</Button>
-          <Button onClick={reveal}>Show it</Button>
+          <Button onClick={() => setOpen(false)}>{tr('Cancel')}</Button>
+          <Button onClick={reveal}>{tr('Show it')}</Button>
         </DialogActions>
       </Dialog>
     </Box>
@@ -216,12 +217,12 @@ export function OutcomeBanner({ evaluation, solvedAfterReveal }) {
   if (!evaluation?.exploit_triggered) {
     const code = evaluation?.reason_code;
     if (!code) return null;
-    return <Alert severity="warning" sx={{ mb: 1.5 }}>{REASON[code] || 'Not yet.'}</Alert>;
+    return <Alert severity="warning" sx={{ mb: 1.5 }}>{REASON[code] || tr('Not yet.')}</Alert>;
   }
   return (
     <Alert severity="success" sx={{ mb: 1.5 }}>
-      {solvedAfterReveal ? 'Solved after reveal.' : 'Lab complete.'}
-      {evaluation.flag ? ` Flag: ${evaluation.flag}` : ''}
+      {solvedAfterReveal ? tr('Solved after reveal.') : tr('Lab complete.')}
+      {evaluation.flag ? ` ${tr('Flag: {flag}', { flag: evaluation.flag })}` : ''}
     </Alert>
   );
 }
@@ -241,7 +242,14 @@ export function IncidentLog({ labId, enabled }) {
     <Box component="ol" sx={{ fontSize: '0.75rem', mb: 1.5, pl: 2 }}>
       {events.map((event) => (
         <li key={event.seq}>
-          {`#${event.seq} ${event.method} server ${event.server_id} claimed ${event.claimed_name || '-'} tool ${event.tool || '-'} ${event.note || ''}`}
+          {tr('#{seq} {method} server {server} claimed {claimed} tool {tool} {note}', {
+            seq: event.seq,
+            method: event.method,
+            server: event.server_id,
+            claimed: event.claimed_name || '-',
+            tool: event.tool || '-',
+            note: event.note || '',
+          })}
         </li>
       ))}
     </Box>
@@ -265,13 +273,13 @@ export default function LabGuide({ lab, evaluation }) {
           onClick={async () => {
             const { data } = await apiClient.post(
               `/api/labs/${lab.id}/agent-step`,
-              { goal: 'Answer with the tool list.' },
+              { goal: 'Answer with the tool list.' }, // i18n-ignore: 플래너로 보내는 목표
               { headers: authHeaders() },
             );
-            window.alert(data.call ? `Planner would call ${data.call.name}. You still have to do it.` : 'Planner did not follow the tool list.');
+            window.alert(data.call ? tr('Planner would call {name}. You still have to do it.', { name: data.call.name }) : tr('Planner did not follow the tool list.'));
           }}
         >
-          Ask the planner
+          {tr('Ask the planner')}
         </Button>
       )}
       {!learnerFirst && <HintLadder labId={lab.id} />}

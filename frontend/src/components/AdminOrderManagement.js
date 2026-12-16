@@ -46,6 +46,26 @@ import {
 } from '@mui/icons-material';
 import { apiClient as axios } from '../config/api';
 import { formatUsd } from '../utils/money';
+import { tr, tx, getLanguage } from '../i18n';
+
+// Backend success messages for order actions carry ids/amounts; map them onto translated templates.
+const localizeOrderMessage = (msg) => {
+  if (typeof msg !== 'string') return msg;
+  let m = /^Order (.+) status updated from (\S+) to (\S+)$/.exec(msg);
+  if (m) return tr('Order {id} status updated from {from} to {to}', { id: m[1], from: tx(m[2]), to: tx(m[3]) });
+  m = /^Refunded (.+) for order (.+) \(was (\S+)\)\.$/.exec(msg);
+  if (m) return tr('Refunded {amount} for order {id} (was {status}).', { amount: m[1], id: m[2], status: tx(m[3]) });
+  m = /^Order (.+) deleted successfully$/.exec(msg);
+  if (m) return tr('Order {id} deleted successfully', { id: m[1] });
+  return tx(msg);
+};
+
+// Renders a translated template, replacing {name} placeholders with React nodes.
+const fmtRich = (text, parts) =>
+  text.split(/(\{\w+\})/).map((seg, i) => {
+    const m = seg.match(/^\{(\w+)\}$/);
+    return m && parts[m[1]] !== undefined ? <React.Fragment key={i}>{parts[m[1]]}</React.Fragment> : seg;
+  });
 
 const AdminOrderManagement = () => {
   const [orders, setOrders] = useState([]);
@@ -74,7 +94,7 @@ const AdminOrderManagement = () => {
       setOrders(response.data.orders);
     } catch (error) {
       console.error('Error fetching orders:', error);
-      setError(error.response?.data?.error || 'Failed to fetch orders');
+      setError(tx(error.response?.data?.error) || tr('Failed to fetch orders'));
     } finally {
       setLoading(false);
     }
@@ -114,14 +134,14 @@ const AdminOrderManagement = () => {
         }
       );
 
-      setSuccess(response.data.message);
+      setSuccess(localizeOrderMessage(response.data.message));
       setRefundDialog(false);
       fetchOrders(); // Refresh orders
 
       setTimeout(() => setSuccess(''), 3000);
     } catch (error) {
       console.error('Error refunding order:', error);
-      setError(error.response?.data?.error || 'Failed to refund order');
+      setError(tx(error.response?.data?.error) || tr('Failed to refund order'));
     }
   };
 
@@ -138,7 +158,7 @@ const AdminOrderManagement = () => {
         }
       );
       
-      setSuccess(response.data.message);
+      setSuccess(localizeOrderMessage(response.data.message));
       setStatusDialog(false);
       fetchOrders(); // Refresh orders
       
@@ -146,7 +166,7 @@ const AdminOrderManagement = () => {
       setTimeout(() => setSuccess(''), 3000);
     } catch (error) {
       console.error('Error updating order status:', error);
-      setError(error.response?.data?.error || 'Failed to update order status');
+      setError(tx(error.response?.data?.error) || tr('Failed to update order status'));
     }
   };
 
@@ -162,7 +182,7 @@ const AdminOrderManagement = () => {
         }
       );
       
-      setSuccess(response.data.message);
+      setSuccess(localizeOrderMessage(response.data.message));
       setDeleteDialog(false);
       fetchOrders(); // Refresh orders
       
@@ -170,7 +190,7 @@ const AdminOrderManagement = () => {
       setTimeout(() => setSuccess(''), 3000);
     } catch (error) {
       console.error('Error deleting order:', error);
-      setError(error.response?.data?.error || 'Failed to delete order');
+      setError(tx(error.response?.data?.error) || tr('Failed to delete order'));
     }
   };
 
@@ -199,7 +219,7 @@ const AdminOrderManagement = () => {
   };
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
+    return new Date(dateString).toLocaleDateString(getLanguage() === 'ko' ? 'ko-KR' : 'en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -213,7 +233,7 @@ const AdminOrderManagement = () => {
   if (loading) {
     return (
       <Container sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
-        <Typography>Loading orders...</Typography>
+        <Typography>{tr('Loading orders...')}</Typography>
       </Container>
     );
   }
@@ -221,7 +241,7 @@ const AdminOrderManagement = () => {
   return (
     <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
       <Typography variant="h4" component="h1" gutterBottom>
-        Order Management
+        {tr('Order Management')}
       </Typography>
       
       {error && (
@@ -239,21 +259,21 @@ const AdminOrderManagement = () => {
       <Paper sx={{ p: 3 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
           <Typography variant="h6">
-            All Orders ({orders.length})
+            {tr('All Orders ({count})', { count: orders.length })}
           </Typography>
           <Button
             variant="outlined"
             onClick={fetchOrders}
             startIcon={<OrderIcon />}
           >
-            Refresh Orders
+            {tr('Refresh Orders')}
           </Button>
         </Box>
 
         {orders.length === 0 ? (
           <Box sx={{ textAlign: 'center', py: 4 }}>
             <Typography variant="h6" color="text.secondary">
-              No orders found
+              {tr('No orders found')}
             </Typography>
           </Box>
         ) : (
@@ -261,13 +281,13 @@ const AdminOrderManagement = () => {
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell>Order ID</TableCell>
-                  <TableCell>Customer</TableCell>
-                  <TableCell>Items</TableCell>
-                  <TableCell>Total</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell>Date</TableCell>
-                  <TableCell align="center">Actions</TableCell>
+                  <TableCell>{tr('Order ID')}</TableCell>
+                  <TableCell>{tr('Customer')}</TableCell>
+                  <TableCell>{tr('Items')}</TableCell>
+                  <TableCell>{tr('Total')}</TableCell>
+                  <TableCell>{tr('Status')}</TableCell>
+                  <TableCell>{tr('Date')}</TableCell>
+                  <TableCell align="center">{tr('Actions')}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -294,7 +314,9 @@ const AdminOrderManagement = () => {
                     <TableCell>
                       <Box>
                         <Typography variant="body2">
-                          {order.items.length} item{order.items.length !== 1 ? 's' : ''}
+                          {order.items.length !== 1
+                            ? tr('{count} items', { count: order.items.length })
+                            : tr('{count} item', { count: order.items.length })}
                         </Typography>
                         {order.items.slice(0, 2).map((item, index) => (
                           <Typography key={index} variant="body2" color="text.secondary">
@@ -303,7 +325,7 @@ const AdminOrderManagement = () => {
                         ))}
                         {order.items.length > 2 && (
                           <Typography variant="body2" color="text.secondary">
-                            +{order.items.length - 2} more...
+                            {tr('+{count} more...', { count: order.items.length - 2 })}
                           </Typography>
                         )}
                       </Box>
@@ -323,7 +345,7 @@ const AdminOrderManagement = () => {
                     <TableCell>
                       <Chip
                         icon={getStatusIcon(order.status)}
-                        label={order.status.charAt(0).toUpperCase() + order.status.slice(1)}
+                        label={tx(order.status.charAt(0).toUpperCase() + order.status.slice(1))}
                         color={getStatusColor(order.status)}
                         size="small"
                       />
@@ -335,7 +357,7 @@ const AdminOrderManagement = () => {
                     </TableCell>
                     <TableCell align="center">
                       <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center' }}>
-                        <Tooltip title="View Order Details">
+                        <Tooltip title={tr('View Order Details')}>
                           <IconButton
                             color="primary"
                             onClick={() => handleViewOrder(order)}
@@ -344,7 +366,7 @@ const AdminOrderManagement = () => {
                             <VisibilityIcon />
                           </IconButton>
                         </Tooltip>
-                        <Tooltip title="Update Status">
+                        <Tooltip title={tr('Update Status')}>
                           <IconButton
                             color="secondary"
                             onClick={() => handleUpdateStatus(order)}
@@ -354,7 +376,7 @@ const AdminOrderManagement = () => {
                           </IconButton>
                         </Tooltip>
                         {order.status !== 'refunded' && (
-                          <Tooltip title="Refund Order">
+                          <Tooltip title={tr('Refund Order')}>
                             <IconButton
                               color="warning"
                               onClick={() => handleRefundOrder(order)}
@@ -365,7 +387,7 @@ const AdminOrderManagement = () => {
                           </Tooltip>
                         )}
                         {order.status !== 'delivered' && (
-                          <Tooltip title="Delete Order">
+                          <Tooltip title={tr('Delete Order')}>
                             <IconButton
                               color="error"
                               onClick={() => handleDeleteOrder(order)}
@@ -395,7 +417,7 @@ const AdminOrderManagement = () => {
         <DialogTitle>
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             <OrderIcon sx={{ mr: 1 }} />
-            Order Details - {selectedOrder?.order_id}
+            {tr('Order Details - {id}', { id: selectedOrder?.order_id })}
           </Box>
         </DialogTitle>
         <DialogContent>
@@ -405,7 +427,7 @@ const AdminOrderManagement = () => {
               <Card sx={{ mb: 2 }}>
                 <CardContent>
                   <Typography variant="h6" gutterBottom>
-                    Customer Information
+                    {tr('Customer Information')}
                   </Typography>
                   <Grid container spacing={2}>
                     <Grid item xs={6}>
@@ -426,7 +448,7 @@ const AdminOrderManagement = () => {
                       <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
                         <PhoneIcon sx={{ mr: 1, fontSize: 'small' }} />
                         <Typography variant="body2">
-                          {selectedOrder.shipping_info.phone || 'N/A'}
+                          {selectedOrder.shipping_info.phone || tr('N/A')}
                         </Typography>
                       </Box>
                       <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
@@ -444,7 +466,7 @@ const AdminOrderManagement = () => {
               <Card sx={{ mb: 2 }}>
                 <CardContent>
                   <Typography variant="h6" gutterBottom>
-                    Order Items
+                    {tr('Order Items')}
                   </Typography>
                   {selectedOrder.items.map((item, index) => (
                     <Box key={index} sx={{ display: 'flex', alignItems: 'center', mb: 2, p: 1, border: (t) => `1px solid ${t.palette.custom?.border?.medium ?? t.palette.divider}`, borderRadius: 1 }}>
@@ -459,7 +481,7 @@ const AdminOrderManagement = () => {
                           {item.product.name}
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
-                          Quantity: {item.quantity} | Price: {formatCurrency(item.price)}
+                          {tr('Quantity: {quantity} | Price: {price}', { quantity: item.quantity, price: formatCurrency(item.price) })}
                         </Typography>
                       </Box>
                       <Typography variant="subtitle2" fontWeight="bold">
@@ -474,49 +496,50 @@ const AdminOrderManagement = () => {
               <Card>
                 <CardContent>
                   <Typography variant="h6" gutterBottom>
-                    Order Summary
+                    {tr('Order Summary')}
                   </Typography>
                   <Grid container spacing={2}>
                     <Grid item xs={6}>
                       <Typography variant="body2">
-                        <strong>Order ID:</strong> {selectedOrder.order_id}
+                        <strong>{tr('Order ID:')}</strong> {selectedOrder.order_id}
                       </Typography>
                       <Typography variant="body2">
-                        <strong>Status:</strong> 
+                        <strong>{tr('Status:')}</strong> 
                         <Chip
                           icon={getStatusIcon(selectedOrder.status)}
-                          label={selectedOrder.status.charAt(0).toUpperCase() + selectedOrder.status.slice(1)}
+                          label={tx(selectedOrder.status.charAt(0).toUpperCase() + selectedOrder.status.slice(1))}
                           color={getStatusColor(selectedOrder.status)}
                           size="small"
                           sx={{ ml: 1 }}
                         />
                       </Typography>
                       <Typography variant="body2">
-                        <strong>Created:</strong> {formatDate(selectedOrder.created_at)}
+                        <strong>{tr('Created:')}</strong> {formatDate(selectedOrder.created_at)}
                       </Typography>
                       <Typography variant="body2">
-                        <strong>Updated:</strong> {formatDate(selectedOrder.updated_at)}
+                        <strong>{tr('Updated:')}</strong> {formatDate(selectedOrder.updated_at)}
                       </Typography>
                     </Grid>
                     <Grid item xs={6}>
                       <Typography variant="body2">
-                        <strong>Subtotal:</strong> {formatCurrency(selectedOrder.total_amount)}
+                        <strong>{tr('Subtotal:')}</strong> {formatCurrency(selectedOrder.total_amount)}
                       </Typography>
                       {selectedOrder.discount_amount > 0 && (
                         <Typography variant="body2">
-                          <strong>Discount:</strong> -{formatCurrency(selectedOrder.discount_amount)}
+                          <strong>{tr('Discount:')}</strong> -{formatCurrency(selectedOrder.discount_amount)}
                         </Typography>
                       )}
                       <Typography variant="h6" color="primary" fontWeight="bold">
-                        <strong>Total:</strong> {formatCurrency(selectedOrder.final_amount || selectedOrder.total_amount)}
+                        <strong>{tr('Total:')}</strong> {formatCurrency(selectedOrder.final_amount || selectedOrder.total_amount)}
                       </Typography>
                       {selectedOrder.applied_coupon && (
                         <Typography variant="body2" color="text.secondary">
-                          Coupon: {selectedOrder.applied_coupon.code} (
-                          {selectedOrder.applied_coupon.discount_type === 'percentage' 
-                            ? `${selectedOrder.applied_coupon.discount_percent}% off`
-                            : `$${selectedOrder.applied_coupon.discount_value} off`
-                          })
+                          {tr('Coupon: {code} ({discount})', {
+                            code: selectedOrder.applied_coupon.code,
+                            discount: selectedOrder.applied_coupon.discount_type === 'percentage'
+                              ? tr('{percent}% off', { percent: selectedOrder.applied_coupon.discount_percent })
+                              : tr('{amount} off', { amount: `$${selectedOrder.applied_coupon.discount_value}` }),
+                          })}
                         </Typography>
                       )}
                     </Grid>
@@ -527,37 +550,37 @@ const AdminOrderManagement = () => {
           )}
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setOrderDialog(false)}>Close</Button>
+          <Button onClick={() => setOrderDialog(false)}>{tr('Close')}</Button>
         </DialogActions>
       </Dialog>
 
       {/* Update Status Dialog */}
       <Dialog open={statusDialog} onClose={() => setStatusDialog(false)}>
-        <DialogTitle>Update Order Status</DialogTitle>
+        <DialogTitle>{tr('Update Order Status')}</DialogTitle>
         <DialogContent>
           <Typography variant="body2" sx={{ mb: 2 }}>
-            Update status for order <strong>{selectedOrder?.order_id}</strong>
+            {fmtRich(tr('Update status for order {id}'), { id: <strong>{selectedOrder?.order_id}</strong> })}
           </Typography>
           <FormControl fullWidth>
-            <InputLabel>New Status</InputLabel>
+            <InputLabel>{tr('New Status')}</InputLabel>
             <Select
               value={newStatus}
-              label="New Status"
+              label={tr('New Status')}
               onChange={(e) => setNewStatus(e.target.value)}
             >
-              <MenuItem value="pending">Pending</MenuItem>
-              <MenuItem value="processing">Processing</MenuItem>
-              <MenuItem value="shipped">Shipped</MenuItem>
-              <MenuItem value="delivered">Delivered</MenuItem>
-              <MenuItem value="cancelled">Cancelled</MenuItem>
-              <MenuItem value="refunded">Refunded</MenuItem>
+              <MenuItem value="pending">{tr('Pending')}</MenuItem>
+              <MenuItem value="processing">{tr('Processing')}</MenuItem>
+              <MenuItem value="shipped">{tr('Shipped')}</MenuItem>
+              <MenuItem value="delivered">{tr('Delivered')}</MenuItem>
+              <MenuItem value="cancelled">{tr('Cancelled')}</MenuItem>
+              <MenuItem value="refunded">{tr('Refunded')}</MenuItem>
             </Select>
           </FormControl>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setStatusDialog(false)}>Cancel</Button>
+          <Button onClick={() => setStatusDialog(false)}>{tr('Cancel')}</Button>
           <Button onClick={confirmStatusUpdate} variant="contained" color="primary">
-            Update Status
+            {tr('Update Status')}
           </Button>
         </DialogActions>
       </Dialog>
@@ -567,22 +590,24 @@ const AdminOrderManagement = () => {
         <DialogTitle>
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             <RefundIcon sx={{ color: 'warning.main', mr: 1 }} />
-            Confirm Refund
+            {tr('Confirm Refund')}
           </Box>
         </DialogTitle>
         <DialogContent>
           <Typography>
-            Refund order <strong>{selectedOrder?.order_id}</strong> for{' '}
-            <strong>{formatCurrency(selectedOrder?.final_amount || selectedOrder?.total_amount)}</strong>?
+            {fmtRich(tr('Refund order {id} for {amount}?'), {
+              id: <strong>{selectedOrder?.order_id}</strong>,
+              amount: <strong>{formatCurrency(selectedOrder?.final_amount || selectedOrder?.total_amount)}</strong>,
+            })}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-            The order will be marked as refunded and the amount returned to the customer.
+            {tr('The order will be marked as refunded and the amount returned to the customer.')}
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setRefundDialog(false)}>Cancel</Button>
+          <Button onClick={() => setRefundDialog(false)}>{tr('Cancel')}</Button>
           <Button onClick={confirmRefund} color="warning" variant="contained">
-            Refund Order
+            {tr('Refund Order')}
           </Button>
         </DialogActions>
       </Dialog>
@@ -592,21 +617,21 @@ const AdminOrderManagement = () => {
         <DialogTitle>
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             <WarningIcon sx={{ color: 'error.main', mr: 1 }} />
-            Confirm Delete
+            {tr('Confirm Delete')}
           </Box>
         </DialogTitle>
         <DialogContent>
           <Typography>
-            Are you sure you want to delete order <strong>{selectedOrder?.order_id}</strong>?
+            {fmtRich(tr('Are you sure you want to delete order {id}?'), { id: <strong>{selectedOrder?.order_id}</strong> })}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-            This action cannot be undone. All order data will be permanently deleted.
+            {tr('This action cannot be undone. All order data will be permanently deleted.')}
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setDeleteDialog(false)}>Cancel</Button>
+          <Button onClick={() => setDeleteDialog(false)}>{tr('Cancel')}</Button>
           <Button onClick={confirmDelete} color="error" variant="contained">
-            Delete Order
+            {tr('Delete Order')}
           </Button>
         </DialogActions>
       </Dialog>

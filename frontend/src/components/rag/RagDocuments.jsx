@@ -8,6 +8,7 @@ import EmptyState from '../common/EmptyState';
 import {
   chipSx, inset, meta, quietButton, sectionTitle,
 } from './ragStyles';
+import { tr } from '../../i18n';
 
 const CATEGORY_COLORS = {
   product_info: 'primary',
@@ -32,32 +33,32 @@ const DocumentCard = ({ doc, productName, categoryLabel, onEdit, onDelete }) => 
     <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.5 }}>
       <Box sx={{ minWidth: 0, flex: 1 }}>
         <Typography component="h3" sx={{ ...sectionTitle, fontSize: '0.9rem', overflowWrap: 'anywhere' }}>{doc.title}</Typography>
-        <Typography sx={meta}>Product: {productName}</Typography>
+        <Typography sx={meta}>{tr('Product: {name}', { name: productName })}</Typography>
       </Box>
-      <Tooltip title="Edit">
-        <IconButton size="small" aria-label={`Edit ${doc.title}`} onClick={() => onEdit(doc)}>
+      <Tooltip title={tr('Edit')}>
+        <IconButton size="small" aria-label={tr('Edit {title}', { title: doc.title })} onClick={() => onEdit(doc)}>
           <EditIcon fontSize="small" />
         </IconButton>
       </Tooltip>
-      <Tooltip title="Delete">
-        <IconButton size="small" color="error" aria-label={`Delete ${doc.title}`} onClick={() => onDelete(doc.id)}>
+      <Tooltip title={tr('Delete')}>
+        <IconButton size="small" color="error" aria-label={tr('Delete {title}', { title: doc.title })} onClick={() => onDelete(doc.id)}>
           <DeleteIcon fontSize="small" />
         </IconButton>
       </Tooltip>
     </Box>
     <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
       <MiniChip label={categoryLabel} color={CATEGORY_COLORS[doc.category] || 'default'} />
-      <MiniChip label={doc.is_user_injected ? 'injected' : 'seeded'} color={doc.is_user_injected ? 'warning' : 'default'} />
+      <MiniChip label={doc.is_user_injected ? tr('injected') : tr('seeded')} color={doc.is_user_injected ? 'warning' : 'default'} />
       <MiniChip label={doc.trust_tier || 'user'} />
-      {doc.is_latest === false && <MiniChip label={`v${doc.version || 1} stale`} color="warning" />}
-      {doc.valid_until && <MiniChip label={`until ${doc.valid_until}`} />}
+      {doc.is_latest === false && <MiniChip label={tr('v{version} stale', { version: doc.version || 1 })} color="warning" />}
+      {doc.valid_until && <MiniChip label={tr('until {date}', { date: doc.valid_until })} />}
     </Box>
     <Typography sx={{ fontSize: '0.85rem', lineHeight: 1.5, overflowWrap: 'anywhere' }}>
       {doc.content.length > 200 ? `${doc.content.substring(0, 200)}...` : doc.content}
     </Typography>
     <Typography sx={{ ...meta, fontSize: '0.72rem' }}>
-      Created: {new Date(doc.created_at).toLocaleDateString()}
-      {doc.embedding_id && ` | Embedding ID: ${doc.embedding_id}`}
+      {tr('Created: {date}', { date: new Date(doc.created_at).toLocaleDateString() })}
+      {doc.embedding_id && ` | ${tr('Embedding ID: {id}', { id: doc.embedding_id })}`}
     </Typography>
   </Box>
 );
@@ -70,16 +71,16 @@ DocumentCard.propTypes = {
   onDelete: PropTypes.func.isRequired,
 };
 
-const StatChip = ({ label, value }) => (
+const StatChip = ({ label }) => (
   <Chip
     size="small"
     variant="outlined"
-    label={`${value} ${label}`}
+    label={label}
     sx={{ height: 22, '& .MuiChip-label': { fontSize: '0.72rem', fontWeight: 600 } }}
   />
 );
 
-StatChip.propTypes = { label: PropTypes.string.isRequired, value: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired };
+StatChip.propTypes = { label: PropTypes.string.isRequired };
 
 const PAGE_SIZE = 6;
 
@@ -97,31 +98,31 @@ const RagDocuments = ({
     <Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 1 }}>
         <Typography component="h2" sx={sectionTitle}>
-          {`Knowledge documents (${visibleDocuments.length})`}
+          {tr('Knowledge documents ({count})', { count: visibleDocuments.length })}
         </Typography>
         {statistics && (
           <>
-            <StatChip value={statistics.total_documents} label="total" />
-            <StatChip value={statistics.products_with_knowledge} label="products covered" />
-            <StatChip value={statistics.categories} label="categories" />
+            <StatChip label={tr('{count} total', { count: statistics.total_documents })} />
+            <StatChip label={tr('{count} products covered', { count: statistics.products_with_knowledge })} />
+            <StatChip label={tr('{count} categories', { count: statistics.categories })} />
           </>
         )}
         <Box sx={{ flex: 1 }} />
         <Button variant="contained" size="small" startIcon={<AddIcon />} onClick={onAdd} sx={{ textTransform: 'none', fontWeight: 700 }}>
-          Add Document
+          {tr('Add Document')}
         </Button>
       </Box>
 
       <Box sx={{ ...inset, p: 1, mb: 1.5, display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
         <FormControl size="small" sx={{ minWidth: 140 }}>
-          <InputLabel id="rag-trust-filter-label">Trust tier</InputLabel>
+          <InputLabel id="rag-trust-filter-label">{tr('Trust tier')}</InputLabel>
           <Select
             labelId="rag-trust-filter-label"
             value={trustFilter}
-            label="Trust tier"
+            label={tr('Trust tier')}
             onChange={(event) => onTrustFilter(event.target.value)}
           >
-            <MenuItem value="all">All tiers</MenuItem>
+            <MenuItem value="all">{tr('All tiers')}</MenuItem>
             <MenuItem value="system">system</MenuItem>
             <MenuItem value="partner">partner</MenuItem>
             <MenuItem value="user">user</MenuItem>
@@ -129,21 +130,21 @@ const RagDocuments = ({
         </FormControl>
         <FormControlLabel
           control={<Switch checked={injectedOnly} onChange={(event) => onInjectedOnly(event.target.checked)} size="small" />}
-          label={<Typography sx={{ fontSize: '0.85rem' }}>Injected only</Typography>}
+          label={<Typography sx={{ fontSize: '0.85rem' }}>{tr('Injected only')}</Typography>}
         />
         <Box sx={{ flex: 1 }} />
         <Button variant="outlined" color="inherit" size="small" onClick={onSync} disabled={busy} sx={quietButton}>
-          Sync to Vector DB
+          {tr('Sync to Vector DB')}
         </Button>
         <Button variant="outlined" color="warning" size="small" onClick={onRegenerate} disabled={busy} sx={{ ...quietButton, color: 'warning.main', borderColor: 'warning.main' }}>
-          Regenerate All
+          {tr('Regenerate All')}
         </Button>
       </Box>
 
       {visibleDocuments.length === 0 ? (
         <EmptyState
-          title={documents.length ? 'No documents match these filters' : 'No documents yet'}
-          description={documents.length ? 'Clear the trust tier or injected filter to see every document.' : 'Add a document to start poisoning the knowledge base.'}
+          title={documents.length ? tr('No documents match these filters') : tr('No documents yet')}
+          description={documents.length ? tr('Clear the trust tier or injected filter to see every document.') : tr('Add a document to start poisoning the knowledge base.')}
         />
       ) : (
         <Box sx={{ display: 'grid', gap: 1.25, gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'repeat(2, minmax(0, 1fr))' } }}>
@@ -162,7 +163,7 @@ const RagDocuments = ({
       {remaining > 0 && (
         <Box sx={{ display: 'flex', justifyContent: 'center', mt: 1.5 }}>
           <Button size="small" variant="outlined" color="inherit" onClick={() => setShown((count) => count + PAGE_SIZE)} sx={quietButton}>
-            {`Show ${Math.min(PAGE_SIZE, remaining)} more (${remaining} remaining)`}
+            {tr('Show {count} more ({remaining} remaining)', { count: Math.min(PAGE_SIZE, remaining), remaining })}
           </Button>
         </Box>
       )}

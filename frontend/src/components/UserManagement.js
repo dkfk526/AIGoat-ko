@@ -28,6 +28,14 @@ import {
   Warning as WarningIcon,
 } from '@mui/icons-material';
 import { apiClient as axios } from '../config/api';
+import { tr, tx, getLanguage } from '../i18n';
+
+// Renders a translated template, replacing {name} placeholders with React nodes.
+const fmtRich = (text, parts) =>
+  text.split(/(\{\w+\})/).map((seg, i) => {
+    const m = seg.match(/^\{(\w+)\}$/);
+    return m && parts[m[1]] !== undefined ? <React.Fragment key={i}>{parts[m[1]]}</React.Fragment> : seg;
+  });
 
 const UserManagement = () => {
   const [users, setUsers] = useState([]);
@@ -51,7 +59,7 @@ const UserManagement = () => {
       setUsers(response.data.users);
     } catch (error) {
       console.error('Error fetching users:', error);
-      setError(error.response?.data?.error || 'Failed to fetch users');
+      setError(tx(error.response?.data?.error) || tr('Failed to fetch users'));
     } finally {
       setLoading(false);
     }
@@ -70,12 +78,12 @@ const UserManagement = () => {
         }
       });
       
-      setSuccess(`User ${deleteDialog.user.username} deleted successfully`);
+      setSuccess(tr('User {username} deleted successfully', { username: deleteDialog.user.username }));
       setDeleteDialog({ open: false, user: null });
       fetchUsers(); // Refresh the list
     } catch (error) {
       console.error('Error deleting user:', error);
-      setError(error.response?.data?.error || 'Failed to delete user');
+      setError(tx(error.response?.data?.error) || tr('Failed to delete user'));
       setDeleteDialog({ open: false, user: null });
     }
   };
@@ -85,7 +93,7 @@ const UserManagement = () => {
   };
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
+    return new Date(dateString).toLocaleDateString(getLanguage() === 'ko' ? 'ko-KR' : 'en-US', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -98,7 +106,7 @@ const UserManagement = () => {
     return (
       <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
         <Typography variant="h6" align="center">
-          Loading users...
+          {tr('Loading users...')}
         </Typography>
       </Container>
     );
@@ -107,7 +115,7 @@ const UserManagement = () => {
   return (
     <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
       <Typography variant="h4" component="h1" gutterBottom>
-        User Management
+        {tr('User Management')}
       </Typography>
       
       {error && (
@@ -126,17 +134,17 @@ const UserManagement = () => {
         <Box sx={{ mb: 3 }}>
           <Typography variant="h6" gutterBottom>
             <PersonIcon sx={{ mr: 1, verticalAlign: 'middle' }} />
-            Registered Users ({users.length})
+            {tr('Registered Users ({count})', { count: users.length })}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Manage user accounts. Demo users (Alice, Bob, Charlie, Frank) are protected and cannot be deleted.
+            {tr('Manage user accounts. Demo users (Alice, Bob, Charlie, Frank) are protected and cannot be deleted.')}
           </Typography>
         </Box>
 
         {users.length === 0 ? (
           <Box sx={{ textAlign: 'center', py: 4 }}>
             <Typography variant="h6" color="text.secondary">
-              No users found
+              {tr('No users found')}
             </Typography>
           </Box>
         ) : (
@@ -144,12 +152,12 @@ const UserManagement = () => {
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell>User</TableCell>
-                  <TableCell>Contact</TableCell>
-                  <TableCell>Location</TableCell>
-                  <TableCell>Joined</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell align="center">Actions</TableCell>
+                  <TableCell>{tr('User')}</TableCell>
+                  <TableCell>{tr('Contact')}</TableCell>
+                  <TableCell>{tr('Location')}</TableCell>
+                  <TableCell>{tr('Joined')}</TableCell>
+                  <TableCell>{tr('Status')}</TableCell>
+                  <TableCell align="center">{tr('Actions')}</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -161,7 +169,7 @@ const UserManagement = () => {
                           {user.first_name} {user.last_name}
                           {user.is_admin && (
                             <Chip
-                              label="Admin"
+                              label={tr('Admin')}
                               size="small"
                               color="primary"
                               sx={{ ml: 1 }}
@@ -206,7 +214,7 @@ const UserManagement = () => {
                         </Box>
                       ) : (
                         <Typography variant="body2" color="text.secondary">
-                          No address
+                          {tr('No address')}
                         </Typography>
                       )}
                     </TableCell>
@@ -217,14 +225,14 @@ const UserManagement = () => {
                     </TableCell>
                     <TableCell>
                       <Chip
-                        label={user.is_active ? 'Active' : 'Inactive'}
+                        label={user.is_active ? tr('Active') : tr('Inactive')}
                         color={user.is_active ? 'success' : 'default'}
                         size="small"
                       />
                     </TableCell>
                     <TableCell align="center">
                       {!user.is_admin && (
-                        <Tooltip title="Delete User">
+                        <Tooltip title={tr('Delete User')}>
                           <IconButton
                             color="error"
                             onClick={() => handleDeleteUser(user)}
@@ -248,21 +256,21 @@ const UserManagement = () => {
         <DialogTitle>
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             <WarningIcon sx={{ color: 'error.main', mr: 1 }} />
-            Confirm Delete
+            {tr('Confirm Delete')}
           </Box>
         </DialogTitle>
         <DialogContent>
           <Typography>
-            Are you sure you want to delete user <strong>{deleteDialog.user?.username}</strong>?
+            {fmtRich(tr('Are you sure you want to delete user {username}?'), { username: <strong>{deleteDialog.user?.username}</strong> })}
           </Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
-            This action cannot be undone. All user data including profile, orders, and cart will be permanently deleted.
+            {tr('This action cannot be undone. All user data including profile, orders, and cart will be permanently deleted.')}
           </Typography>
         </DialogContent>
         <DialogActions>
-          <Button onClick={cancelDelete}>Cancel</Button>
+          <Button onClick={cancelDelete}>{tr('Cancel')}</Button>
           <Button onClick={confirmDelete} color="error" variant="contained">
-            Delete User
+            {tr('Delete User')}
           </Button>
         </DialogActions>
       </Dialog>

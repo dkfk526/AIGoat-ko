@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { Box, Typography } from '@mui/material';
 import { useLocation } from 'react-router-dom';
+import { tr } from '../../i18n';
 
 const CONTACT_URL = 'https://www.linkedin.com/in/farooqmohammad/';
 
@@ -34,16 +35,16 @@ const TrainingOffer = ({ variant = 'home' }) => {
   if (variant === 'footer') {
     return (
       <Typography sx={{ fontSize: '0.875rem', color: 'inherit', lineHeight: 1.5 }}>
-        Looking for Closed Group Trainings?{' '}
-        <ContactLink>Contact Us</ContactLink>
+        {tr('Looking for Closed Group Trainings?')}{' '}
+        <ContactLink>{tr('Contact Us')}</ContactLink>
       </Typography>
     );
   }
 
   return (
     <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', lineHeight: 1.55, mt: 1.25, maxWidth: 480 }}>
-      Closed group training offers advanced guided labs, timed CTF challenges, user handouts, curated learning paths, and more.{' '}
-      <ContactLink>Contact us</ContactLink>
+      {tr('Closed group training offers advanced guided labs, timed CTF challenges, user handouts, curated learning paths, and more.')}{' '}
+      <ContactLink>{tr('Contact us')}</ContactLink>
     </Typography>
   );
 };

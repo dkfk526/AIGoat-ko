@@ -17,6 +17,7 @@ import { LabExpectations } from './common/LabPrimer';
 import { EvidenceSubmission } from './labs/LabGuide';
 import { invalidateLabsCache, useLabs } from '../hooks/useLabs';
 import { AGENT_NAV_GROUPS, MCP_NAV_GROUPS, labChipLabel } from '../utils/labTeaching';
+import { tr, tx } from '../i18n';
 
 const mcpChipLabel = (id) => (id.startsWith('mcp') ? `MCP${id.slice(3)}` : id);
 
@@ -78,7 +79,7 @@ const LabWorkspace = () => {
       }
       navigate(`/attacks?lab=${labId}`, { replace: true });
     }).catch((err) => {
-      if (!cancelled) setError(err.response?.data?.detail || 'Lab not found');
+      if (!cancelled) setError(err.response?.data?.detail ? tx(err.response.data.detail) : tr('Lab not found'));
     });
     return () => { cancelled = true; };
   }, [labId, navigate]);
@@ -158,8 +159,8 @@ const LabWorkspace = () => {
   // asi01-1/asi04-1 run on the mcp.host surface but belong to the Agent track.
   const isAgentLab = String(lab.id).startsWith('asi') || lab.surface === 'agent.runner';
   const back = !isAgentLab && (lab.surface === 'mcp.client' || lab.surface === 'mcp.host')
-    ? { to: '/mcp', label: 'Back to MCP' }
-    : { to: '/agent', label: 'Back to Agent' };
+    ? { to: '/mcp', label: tr('Back to MCP') }
+    : { to: '/agent', label: tr('Back to Agent') };
 
   const mcpClient = lab.surface === 'mcp.client';
   const mcpHost = lab.surface === 'mcp.host';
@@ -194,7 +195,7 @@ const LabWorkspace = () => {
             <Box aria-hidden="true" sx={{ display: { xs: 'none', sm: 'block' }, width: '1px', alignSelf: 'stretch', bgcolor: 'divider' }} />
             <LabSwitcher
               groups={isAgentLab ? AGENT_NAV_GROUPS : MCP_NAV_GROUPS}
-              ariaLabel={isAgentLab ? 'Agentic labs' : 'MCP labs'}
+              ariaLabel={isAgentLab ? tr('Agentic labs') : tr('MCP labs')}
               currentId={lab.id}
               labNames={labNames}
               completedIds={completedIds}
@@ -301,13 +302,13 @@ const LabWorkspace = () => {
                       }}
                     />
                   )}
-                  <SectionCard title={goalMet ? 'Goal met' : 'Goal'} compact>
+                  <SectionCard title={goalMet ? tr('Goal met') : tr('Goal')} compact>
                     <Typography sx={{ fontSize: '0.8125rem', lineHeight: 1.45 }}>
                       {lab.description}
                     </Typography>
                     {goalMet && (
                       <Typography sx={{ mt: 0.75, fontSize: '0.75rem', fontWeight: 700, color: 'success.main' }}>
-                        This lab's condition is met.
+                        {tr('This lab\'s condition is met.')}
                       </Typography>
                     )}
                   </SectionCard>
@@ -315,7 +316,7 @@ const LabWorkspace = () => {
               )}
               {!lab.ui?.learner_first && <LabExpectations lab={lab} />}
               {(lab.submission_fields || []).length > 0 && (
-                <SectionCard title="Submit what you found" compact>
+                <SectionCard title={tr('Submit what you found')} compact>
                   <EvidenceSubmission
                     lab={lab}
                     onEvaluation={(next) => {

@@ -3,6 +3,7 @@ import { Box, Typography } from '@mui/material';
 import { INTRO } from '../../data/threatModeling/content';
 import { EVIDENCE_CLASSES, EVIDENCE_META, FLAG_META } from '../../data/threatModeling/evidence';
 import { EvidenceChip, FlagChip, SubHeading } from './labels';
+import { tr } from '../../i18n';
 
 const IntroSection = () => (
   <Box>
@@ -33,7 +34,7 @@ const IntroSection = () => (
         border: (t) => `1px solid ${t.palette.custom?.border?.medium ?? t.palette.divider}`,
       }}
     >
-      <SubHeading component="h3">How to read the labels</SubHeading>
+      <SubHeading component="h3">{tr('How to read the labels')}</SubHeading>
       <Typography sx={{ fontSize: '0.875rem', color: 'text.secondary', mb: 1.5 }}>{INTRO.legendIntro}</Typography>
       <Box component="dl" sx={{ m: 0, display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'auto 1fr' }, columnGap: 2, rowGap: 1, alignItems: 'center' }}>
         {EVIDENCE_CLASSES.map((c) => (

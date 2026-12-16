@@ -21,6 +21,38 @@ AIGoat maps every lab to the [OWASP Top 10 for LLM Applications 2026](https://ge
 
 > **This application is intentionally vulnerable.** Run it only on your own machine or a private Colab session, for learning. Do not expose it to the internet.
 
+---
+
+## 🇰🇷 AIGoat 한국어판 (비공식)
+
+이 레포는 [AISecurityConsortium/AIGoat](https://github.com/AISecurityConsortium/AIGoat)(v2.0, 커밋 `bb3cd1b`)의 화면을 한국어로 옮긴 **비공식 번역 포크**입니다. 원 프로젝트 관리자와 관계없이 만든 것이며, 원본의 기능·실습·취약점은 그대로입니다.
+
+### 무엇이 바뀌었나
+- **화면 전체 한국어화**: 쇼핑몰, 계정·지원, 관리자 화면, 공격 실습 허브와 실습 화면, CTF, OWASP 학습 페이지, 에이전트·MCP·킬 체인 워크벤치, 위협 모델링 문서.
+- **실습·OWASP·CTF 설명**: 백엔드는 고치지 않았습니다. 프론트엔드가 API 응답을 받을 때 사전(`frontend/src/i18n/locales/ko/content-*.json`)으로 번역합니다.
+- **언어 전환**: 상단의 `EN` / `한국어` 버튼으로 바꿉니다. 기본값은 한국어이고, 선택은 브라우저에 저장됩니다.
+- **번역 구조와 검증 도구**: `frontend/src/i18n/`(번역 함수, 사전, 작업 가이드 `I18N_GUIDE.md`), `frontend/scripts/i18n/`(누락·토큰 보존 검사, 백엔드 문구 추출, 헤드리스 Chrome 화면 점검).
+
+### 일부러 번역하지 않은 것
+실습 결과가 원본과 같아야 하므로 다음은 영어 그대로 둡니다.
+- 시스템 프롬프트, 가드레일 규칙, 평가 로직
+- 예시 공격 페이로드와, 실습에서 그대로 보내도록 안내하는 문장
+- 모델·에이전트 응답, 도구 이름과 도구 설명(MCP 도구 설명 오염 실습 대상)
+- 상품·리뷰·티켓·지식베이스 문서 같은 DB 데이터(RAG·간접 인젝션 공격 표면)
+
+공격 문장은 한국어로 보내도 됩니다. 한국어 공격이 방어를 얼마나 우회하는지 비교해 보는 것도 좋은 실습입니다.
+
+### 실행
+원본과 같습니다(아래 영문 Quick Start 참고). 프론트엔드 의존성은 추가하지 않았습니다.
+
+### 라이선스
+- 코드는 원본과 같은 **Apache License 2.0**입니다(`LICENSE`, `NOTICE`).
+- 실습·프롬프트·문서 같은 교육 콘텐츠와 그 번역은 원본과 같은 **CC BY-NC-SA 4.0**입니다(`TRAINING_LICENSE.md`). 번역은 원본 콘텐츠를 변경한 저작물입니다. **비상업적 용도로만** 쓸 수 있고, 다시 배포할 때는 같은 라이선스와 원본 출처(AISecurityConsortium/AIGoat)를 표시해야 합니다. 유료 교육 등 상업적으로 쓰려면 원 프로젝트 관리자의 허락이 필요합니다.
+
+### 번역 개선에 참여하기
+`frontend/src/i18n/I18N_GUIDE.md`에 규칙과 용어집이 있습니다. 사전 JSON을 고친 뒤 `frontend`에서 `node scripts/i18n/check.js`와 테스트를 실행해 주세요.
+
+
 **What's new in v2.0:** agent and MCP attack surfaces, labs grow from 17 to 46, the Agentic Kill Chain workbench, Learn pages, Google Colab support, and a refreshed UI. See [RELEASE_NOTES_v2.0.md](RELEASE_NOTES_v2.0.md).
 
 ---

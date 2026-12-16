@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import {
   Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, Button,
 } from '@mui/material';
+import { tr } from '../../i18n';
 
 /**
  * @typedef ConfirmDialogProps
@@ -20,8 +21,8 @@ const ConfirmDialog = ({
   open,
   title,
   message,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  confirmLabel = tr('Confirm'),
+  cancelLabel = tr('Cancel'),
   destructive = false,
   onConfirm,
   onCancel,

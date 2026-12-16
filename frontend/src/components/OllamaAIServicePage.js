@@ -25,6 +25,13 @@ import {
   Speed as SpeedIcon
 } from '@mui/icons-material';
 import { apiClient as axios } from '../config/api';
+import { tr, tx } from '../i18n';
+
+const STATUS_LABELS = {
+  available: tr('available'),
+  unavailable: tr('unavailable'),
+  error: tr('error'),
+};
 
 const OllamaAIServicePage = () => {
   const [status, setStatus] = useState(null);
@@ -48,7 +55,7 @@ const OllamaAIServicePage = () => {
       setStatus(response.data);
     } catch (err) {
       console.error('Error fetching Ollama status:', err);
-      setError(err.response?.data?.message || 'Failed to fetch Ollama status');
+      setError(tx(err.response?.data?.message) || tr('Failed to fetch Ollama status'));
     } finally {
       setLoading(false);
     }
@@ -66,14 +73,14 @@ const OllamaAIServicePage = () => {
         }
       });
       
-      setResetMessage(response.data.message);
+      setResetMessage(tx(response.data.message));
       // Refresh status after reset
       setTimeout(() => {
         fetchStatus();
       }, 1000);
     } catch (err) {
       console.error('Error resetting Ollama model:', err);
-      setResetMessage(err.response?.data?.error || 'Failed to reset Ollama model');
+      setResetMessage(tx(err.response?.data?.error) || tr('Failed to reset Ollama model'));
     } finally {
       setResetLoading(false);
     }
@@ -119,10 +126,10 @@ const OllamaAIServicePage = () => {
       <Box sx={{ mb: 4 }}>
         <Typography variant="h4" component="h1" gutterBottom sx={{ fontWeight: 'bold' }}>
           <AIIcon sx={{ mr: 2, verticalAlign: 'middle' }} />
-          Ollama AI Service Status
+          {tr('Ollama AI Service Status')}
         </Typography>
         <Typography variant="body1" color="text.secondary">
-          Monitor and manage the Ollama AI service for RAG-powered product assistance
+          {tr('Monitor and manage the Ollama AI service for RAG-powered product assistance')}
         </Typography>
       </Box>
 
@@ -130,7 +137,7 @@ const OllamaAIServicePage = () => {
       <Paper elevation={2} sx={{ p: 3, mb: 3 }}>
         <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
           <Typography variant="h6" component="h2">
-            Service Status Overview
+            {tr('Service Status Overview')}
           </Typography>
           <Button
             startIcon={<RefreshIcon />}
@@ -138,7 +145,7 @@ const OllamaAIServicePage = () => {
             variant="outlined"
             size="small"
           >
-            Refresh
+            {tr('Refresh')}
           </Button>
         </Box>
         
@@ -148,10 +155,10 @@ const OllamaAIServicePage = () => {
               {getStatusIcon()}
               <Box>
                 <Typography variant="h6" gutterBottom>
-                  {status?.status === 'available' ? 'Service Available' : 'Service Unavailable'}
+                  {status?.status === 'available' ? tr('Service Available') : tr('Service Unavailable')}
                 </Typography>
                 <Chip 
-                  label={status?.status || 'Unknown'} 
+                  label={STATUS_LABELS[status?.status] || status?.status || tr('Unknown')} 
                   color={getStatusColor()}
                   variant="outlined"
                 />
@@ -163,10 +170,10 @@ const OllamaAIServicePage = () => {
             <Stack spacing={2}>
               <Box display="flex" justifyContent="space-between">
                 <Typography variant="body2" color="text.secondary">
-                  Ollama Service:
+                  {tr('Ollama Service:')}
                 </Typography>
                 <Chip 
-                  label={status?.ollama_available ? 'Available' : 'Unavailable'} 
+                  label={status?.ollama_available ? tr('Available') : tr('Unavailable')} 
                   color={status?.ollama_available ? 'success' : 'error'}
                   size="small"
                 />
@@ -174,10 +181,10 @@ const OllamaAIServicePage = () => {
               
               <Box display="flex" justifyContent="space-between">
                 <Typography variant="body2" color="text.secondary">
-                  Model ({status?.model || 'mistral'}):
+                  {tr('Model ({model}):', { model: status?.model || 'mistral' })}
                 </Typography>
                 <Chip 
-                  label={status?.model_available ? 'Available' : 'Unavailable'} 
+                  label={status?.model_available ? tr('Available') : tr('Unavailable')} 
                   color={status?.model_available ? 'success' : 'error'}
                   size="small"
                 />
@@ -185,19 +192,19 @@ const OllamaAIServicePage = () => {
               
               <Box display="flex" justifyContent="space-between">
                 <Typography variant="body2" color="text.secondary">
-                  Service URL:
+                  {tr('Service URL:')}
                 </Typography>
                 <Typography variant="body2" fontFamily="monospace">
-                  {status?.service_url || 'N/A'}
+                  {status?.service_url || tr('N/A')}
                 </Typography>
               </Box>
               
               <Box display="flex" justifyContent="space-between">
                 <Typography variant="body2" color="text.secondary">
-                  Active Model:
+                  {tr('Active Model:')}
                 </Typography>
                 <Typography variant="body2" fontFamily="monospace">
-                  {status?.model || 'N/A'}
+                  {status?.model || tr('N/A')}
                 </Typography>
               </Box>
             </Stack>
@@ -214,22 +221,22 @@ const OllamaAIServicePage = () => {
               <CardContent>
                 <Box display="flex" alignItems="center" mb={2}>
                   <SettingsIcon sx={{ mr: 1, color: 'primary.main' }} />
-                  <Typography variant="h6">Service Information</Typography>
+                  <Typography variant="h6">{tr('Service Information')}</Typography>
                 </Box>
                 
                 <Stack spacing={2}>
                   <Box>
                     <Typography variant="body2" color="text.secondary" gutterBottom>
-                      Service Status
+                      {tr('Service Status')}
                     </Typography>
                     <Typography variant="body1" fontWeight="medium">
-                      {status.message || 'No status message available'}
+                      {tx(status.message) || tr('No status message available')}
                     </Typography>
                   </Box>
                   
                   <Box>
                     <Typography variant="body2" color="text.secondary" gutterBottom>
-                      Last Check
+                      {tr('Last Check')}
                     </Typography>
                     <Typography variant="body1" fontFamily="monospace">
                       {new Date().toLocaleString()}
@@ -246,7 +253,7 @@ const OllamaAIServicePage = () => {
               <CardContent>
                 <Box display="flex" alignItems="center" mb={2}>
                   <MemoryIcon sx={{ mr: 1, color: 'primary.main' }} />
-                  <Typography variant="h6">Model Management</Typography>
+                  <Typography variant="h6">{tr('Model Management')}</Typography>
                 </Box>
                 
                 {status.status === 'available' && (
@@ -260,11 +267,11 @@ const OllamaAIServicePage = () => {
                       fullWidth
                       sx={{ mb: 2 }}
                     >
-                      {resetLoading ? 'Resetting...' : 'Reset Model Context'}
+                      {resetLoading ? tr('Resetting...') : tr('Reset Model Context')}
                     </Button>
                     
                     <Typography variant="caption" display="block" color="text.secondary">
-                      This will reset the Ollama model's conversation context and clear any cached data.
+                      {tr('This will reset the Ollama model\'s conversation context and clear any cached data.')}
                     </Typography>
                     
                     {resetMessage && (
@@ -278,7 +285,7 @@ const OllamaAIServicePage = () => {
                 {status.status === 'unavailable' && (
                   <Alert severity="info">
                     <Typography variant="body2">
-                      Model management is only available when the service is running.
+                      {tr('Model management is only available when the service is running.')}
                     </Typography>
                   </Alert>
                 )}
@@ -302,30 +309,30 @@ const OllamaAIServicePage = () => {
         <Paper elevation={2} sx={{ p: 3, mt: 3 }}>
           <Typography variant="h6" gutterBottom>
             <InfoIcon sx={{ mr: 1, verticalAlign: 'middle' }} />
-            How to Enable Ollama AI Features
+            {tr('How to Enable Ollama AI Features')}
           </Typography>
           
           <Typography variant="body2" paragraph>
-            To enable Ollama AI features, follow these steps:
+            {tr('To enable Ollama AI features, follow these steps:')}
           </Typography>
           
           <Box component="ul" sx={{ pl: 3 }}>
             <Typography component="li" variant="body2" paragraph>
-              <strong>Install Ollama:</strong> <code>brew install ollama</code>
+              <strong>{tr('Install Ollama:')}</strong> <code>brew install ollama</code>
             </Typography>
             <Typography component="li" variant="body2" paragraph>
-              <strong>Start Ollama service:</strong> <code>ollama serve</code>
+              <strong>{tr('Start Ollama service:')}</strong> <code>ollama serve</code>
             </Typography>
             <Typography component="li" variant="body2" paragraph>
-              <strong>Pull model:</strong> <code>ollama pull {status?.model || 'mistral'}</code>
+              <strong>{tr('Pull model:')}</strong> <code>ollama pull {status?.model || 'mistral'}</code>
             </Typography>
             <Typography component="li" variant="body2" paragraph>
-              <strong>Verify installation:</strong> <code>ollama list</code>
+              <strong>{tr('Verify installation:')}</strong> <code>ollama list</code>
             </Typography>
           </Box>
           
           <Typography variant="body2" color="text.secondary">
-            After completing these steps, refresh this page to check the service status.
+            {tr('After completing these steps, refresh this page to check the service status.')}
           </Typography>
         </Paper>
       )}
@@ -335,17 +342,17 @@ const OllamaAIServicePage = () => {
         <Paper elevation={2} sx={{ p: 3, mt: 3 }}>
           <Typography variant="h6" gutterBottom>
             <SpeedIcon sx={{ mr: 1, verticalAlign: 'middle' }} />
-            Performance & Usage
+            {tr('Performance & Usage')}
           </Typography>
           
           <Grid container spacing={3}>
             <Grid item xs={12} md={4}>
               <Box textAlign="center">
                 <Typography variant="h4" color="primary.main" fontWeight="bold">
-                  Active
+                  {tr('Active')}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  Service Status
+                  {tr('Service Status')}
                 </Typography>
               </Box>
             </Grid>
@@ -353,10 +360,10 @@ const OllamaAIServicePage = () => {
             <Grid item xs={12} md={4}>
               <Box textAlign="center">
                 <Typography variant="h4" color="success.main" fontWeight="bold">
-                  Ready
+                  {tr('Ready')}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  Model Status
+                  {tr('Model Status')}
                 </Typography>
               </Box>
             </Grid>
@@ -367,7 +374,7 @@ const OllamaAIServicePage = () => {
                   RAG
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  System Ready
+                  {tr('System Ready')}
                 </Typography>
               </Box>
             </Grid>

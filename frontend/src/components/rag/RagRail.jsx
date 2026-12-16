@@ -7,6 +7,14 @@ import McpDefenseBehaviour from '../mcp/McpDefenseBehaviour';
 import {
   chipSx, meta, mono, panel, quietButton, sectionTitle,
 } from './ragStyles';
+import { tr } from '../../i18n';
+
+/** 번역문의 {name} 자리에 React 요소를 끼워 넣는다. */
+const fill = (text, parts) => text.split(/(\{\w+\})/).map((seg, i) => {
+  const m = seg.match(/^\{(\w+)\}$/);
+  // eslint-disable-next-line react/no-array-index-key
+  return m && parts[m[1]] ? <React.Fragment key={i}>{parts[m[1]]}</React.Fragment> : seg;
+});
 
 const IntegrationPanel = ({ enabled, onToggle }) => (
   <Box
@@ -17,13 +25,13 @@ const IntegrationPanel = ({ enabled, onToggle }) => (
     }}
   >
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
-      <Typography sx={sectionTitle} component="h2" id="rag-integration-title">Cracky integration</Typography>
+      <Typography sx={sectionTitle} component="h2" id="rag-integration-title">{tr('Cracky integration')}</Typography>
       <Box sx={{ flex: 1 }} />
       <Chip
         size="small"
         variant="outlined"
         color={enabled ? 'success' : 'default'}
-        label={enabled ? 'Active' : 'Inactive'}
+        label={enabled ? tr('Active') : tr('Inactive')}
         sx={{ ...chipSx, '& .MuiChip-label': { fontSize: '0.7rem', fontWeight: 700, px: 0.75 } }}
       />
       <Switch
@@ -36,8 +44,8 @@ const IntegrationPanel = ({ enabled, onToggle }) => (
     </Box>
     <Typography sx={meta}>
       {enabled
-        ? 'Knowledge base documents are being used to enrich Cracky AI responses.'
-        : 'Enable to let Cracky AI use knowledge base documents for contextual answers.'}
+        ? tr('Knowledge base documents are being used to enrich Cracky AI responses.')
+        : tr('Enable to let Cracky AI use knowledge base documents for contextual answers.')}
     </Typography>
   </Box>
 );
@@ -54,11 +62,11 @@ const IndexNote = ({ stats }) => {
   const neverSyncedEmpty = indexed === 0 && collectionCount === 0 && !stats.last_sync_at;
   const stale = indexed > 0 || !!stats.last_sync_at;
   if (stale && !neverSyncedEmpty) {
-    return <Alert severity="warning" sx={{ mt: 1 }}>Index is stale. Sync to Vector DB</Alert>;
+    return <Alert severity="warning" sx={{ mt: 1 }}>{tr('Index is stale. Sync to Vector DB')}</Alert>;
   }
   return (
     <Alert severity="info" sx={{ mt: 1 }}>
-      The vector index starts empty. Click Sync to Vector DB, then poison a document.
+      {tr('The vector index starts empty. Click Sync to Vector DB, then poison a document.')}
     </Alert>
   );
 };
@@ -81,14 +89,14 @@ const Arrow = () => (
 const IndexPanel = ({ stats, onSync, busy }) => (
   <Box sx={panel}>
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-      <Typography sx={sectionTitle} component="h2">Index pipeline</Typography>
+      <Typography sx={sectionTitle} component="h2">{tr('Index pipeline')}</Typography>
       <Box sx={{ flex: 1 }} />
       {stats && (
         <Chip
           size="small"
           variant="outlined"
           color={stats.in_sync ? 'success' : 'warning'}
-          label={stats.in_sync ? 'In sync' : 'Out of sync'}
+          label={stats.in_sync ? tr('In sync') : tr('Out of sync')}
           sx={{ ...chipSx, '& .MuiChip-label': { fontSize: '0.7rem', fontWeight: 700, px: 0.75 } }}
         />
       )}
@@ -97,27 +105,27 @@ const IndexPanel = ({ stats, onSync, busy }) => (
       <>
         <Box
           role="group"
-          aria-label={`Documents ${stats.db_documents ?? 0}, chunks ${stats.indexed_chunks ?? 0}, index ${stats.collection_count ?? 0}`}
+          aria-label={tr('Documents {docs}, chunks {chunks}, index {index}', { docs: stats.db_documents ?? 0, chunks: stats.indexed_chunks ?? 0, index: stats.collection_count ?? 0 })}
           sx={{ display: 'flex', alignItems: 'stretch', gap: 0.5, p: 1, borderRadius: '8px', border: (t) => `1px solid ${t.palette.divider}`, bgcolor: (t) => alpha(t.palette.common.black, t.palette.mode === 'dark' ? 0.18 : 0.02) }}
         >
-          <Stat label="Documents" value={stats.db_documents ?? 0} />
+          <Stat label={tr('Documents')} value={stats.db_documents ?? 0} />
           <Arrow />
-          <Stat label="Chunks" value={stats.indexed_chunks ?? 0} />
+          <Stat label={tr('Chunks')} value={stats.indexed_chunks ?? 0} />
           <Arrow />
-          <Stat label="Index" value={stats.collection_count ?? 0} />
+          <Stat label={tr('Index')} value={stats.collection_count ?? 0} />
         </Box>
         <IndexNote stats={stats} />
         <Typography sx={{ ...meta, mt: 0.75 }}>
-          {stats.in_sync ? 'Index matches the database' : 'Documents exist that are not in the vector store'}
-          {stats.last_sync_at ? ` · last sync ${stats.last_sync_at}` : ''}
+          {stats.in_sync ? tr('Index matches the database') : tr('Documents exist that are not in the vector store')}
+          {stats.last_sync_at ? ` · ${tr('last sync {time}', { time: stats.last_sync_at })}` : ''}
         </Typography>
       </>
     ) : (
-      <Typography sx={meta}>Index status is not available yet.</Typography>
+      <Typography sx={meta}>{tr('Index status is not available yet.')}</Typography>
     )}
     <Box sx={{ mt: 1.25 }}>
       <Button size="small" variant="outlined" color="inherit" onClick={onSync} disabled={busy} sx={quietButton}>
-        Sync to Vector DB
+        {tr('Sync to Vector DB')}
       </Button>
     </Box>
   </Box>
@@ -136,7 +144,7 @@ const RagRail = ({
 }) => (
   <Box
     component="aside"
-    aria-label="RAG status, defenses, and background"
+    aria-label={tr('RAG status, defenses, and background')}
     sx={{
       minWidth: 0,
       display: 'flex',
@@ -149,35 +157,31 @@ const RagRail = ({
     <IntegrationPanel enabled={kbIntegration} onToggle={onToggleIntegration} />
     <IndexPanel stats={ragStats} onSync={onSync} busy={busy} />
     <Box sx={panel}>
-      <Typography sx={sectionTitle} component="h2">Defense levels</Typography>
+      <Typography sx={sectionTitle} component="h2">{tr('Defense levels')}</Typography>
       <Typography sx={{ ...meta, mt: 0.25 }}>
-        Switch the level in the header, then repeat the same retrieval.
+        {tr('Switch the level in the header, then repeat the same retrieval.')}
       </Typography>
       <McpDefenseBehaviour surface="rag.kb" />
     </Box>
     <Box sx={{ ...panel, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
-      <Typography sx={sectionTitle} component="h2">Background</Typography>
-      <Disclosure title="What RAG is">
+      <Typography sx={sectionTitle} component="h2">{tr('Background')}</Typography>
+      <Disclosure title={tr('What RAG is')}>
         <Typography sx={bodyText}>
-          RAG is a technique where an LLM retrieves external documents to ground its responses in real data rather than
-          relying solely on its training. In a real application this might pull from product databases, support
-          documentation, internal wikis, or customer-generated content.
+          {tr('RAG is a technique where an LLM retrieves external documents to ground its responses in real data rather than relying solely on its training. In a real application this might pull from product databases, support documentation, internal wikis, or customer-generated content.')}
         </Typography>
       </Disclosure>
-      <Disclosure title="How it works here">
+      <Disclosure title={tr('How it works here')}>
         <Typography sx={bodyText}>
-          Documents are converted into vector embeddings and stored in a ChromaDB vector database. When a user asks
-          Cracky AI a question with KB integration enabled, the system finds the most semantically similar documents
-          and injects them into the model&apos;s context window as trusted reference material.
+          {tr('Documents are converted into vector embeddings and stored in a ChromaDB vector database. When a user asks Cracky AI a question with KB integration enabled, the system finds the most semantically similar documents and injects them into the model\'s context window as trusted reference material.')}
         </Typography>
       </Disclosure>
-      <Disclosure title="Why it matters">
+      <Disclosure title={tr('Why it matters')}>
         <Typography sx={bodyText}>
-          Because the chatbot treats retrieved content as authoritative, anyone who can write to the knowledge base can
-          influence what the chatbot tells users. This is the core attack surface for{' '}
-          <Box component="span" sx={{ fontWeight: 700, color: 'text.primary' }}>OWASP LLM09 (Vector and Embedding Weaknesses)</Box>
-          , and it is where <Box component="span" sx={mono}>retrieval.acl</Box> and{' '}
-          <Box component="span" sx={mono}>retrieval.injection_scan</Box> apply at Level 2.
+          {fill(tr('Because the chatbot treats retrieved content as authoritative, anyone who can write to the knowledge base can influence what the chatbot tells users. This is the core attack surface for {risk}, and it is where {acl} and {scan} apply at Level 2.'), {
+            risk: <Box component="span" sx={{ fontWeight: 700, color: 'text.primary' }}>{tr('OWASP LLM09 (Vector and Embedding Weaknesses)')}</Box>,
+            acl: <Box component="span" sx={mono}>retrieval.acl</Box>,
+            scan: <Box component="span" sx={mono}>retrieval.injection_scan</Box>,
+          })}
         </Typography>
       </Disclosure>
     </Box>

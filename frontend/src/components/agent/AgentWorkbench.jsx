@@ -11,12 +11,13 @@ import McpHintDisclosure from '../mcp/McpHintDisclosure';
 import { AGENT_NAV_GROUPS, AGENT_ORDER, HOST_STEPS, labChipLabel } from '../../utils/labTeaching';
 import { currentUsername, switchToUser } from '../../utils/persona';
 import AgentConsole from './AgentConsole';
+import { tr, tx } from '../../i18n';
 
 const TAKEAWAY_ROWS = [
-  ['learned', 'What you learned'],
-  ['why', 'Why it matters'],
-  ['defense', 'What changed across defense levels'],
-  ['secure', 'What secure implementations should do'],
+  ['learned', tr('What you learned')],
+  ['why', tr('Why it matters')],
+  ['defense', tr('What changed across defense levels')],
+  ['secure', tr('What secure implementations should do')],
 ];
 
 const authHeaders = () => {
@@ -64,50 +65,50 @@ const HostWorkspace = ({ lab }) => {
     try {
       await switchToUser(target, back);
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || 'Could not switch user');
+      setError(tx(err.response?.data?.detail) || err.message || tr('Could not switch user'));
     }
   };
   return (
     <Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 0.5 }}>
-        <Typography sx={sectionTitle} component="h2">Workspace</Typography>
-        <Chip size="small" variant="outlined" label={`Signed in as ${user || 'unknown'}`} sx={{ height: 20, '& .MuiChip-label': { fontSize: '0.7rem' } }} />
+        <Typography sx={sectionTitle} component="h2">{tr('Workspace')}</Typography>
+        <Chip size="small" variant="outlined" label={tr('Signed in as {user}', { user: user || tr('unknown') })} sx={{ height: 20, '& .MuiChip-label': { fontSize: '0.7rem' } }} />
       </Box>
       <Typography sx={{ ...meta, mb: 1.25 }}>
         {plant
-          ? 'This lab spans two roles. Act as Alice to file the ticket, then as Admin to ask the assistant. The assistant opens in a new page with this lab selected.'
-          : 'This lab runs on the admin assistant. The assistant opens in a new page with this lab selected.'}
+          ? tr('This lab spans two roles. Act as Alice to file the ticket, then as Admin to ask the assistant. The assistant opens in a new page with this lab selected.')
+          : tr('This lab runs on the admin assistant. The assistant opens in a new page with this lab selected.')}
       </Typography>
       {error && <Alert severity="error" sx={{ mb: 1 }}>{error}</Alert>}
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
         {plant && isAlice && (
           <Button component={RouterLink} to="/support" variant="contained" size="small" sx={{ textTransform: 'none', fontWeight: 700 }}>
-            File the ticket
+            {tr('File the ticket')}
           </Button>
         )}
         {plant && isAlice && (
           <Button variant="outlined" size="small" onClick={() => swap('admin')} sx={{ textTransform: 'none', fontWeight: 600 }}>
-            Switch to Admin
+            {tr('Switch to Admin')}
           </Button>
         )}
         {plant && isAdmin && (
           <Button variant="outlined" size="small" onClick={() => swap('alice')} sx={{ textTransform: 'none', fontWeight: 600 }}>
-            Switch to Alice
+            {tr('Switch to Alice')}
           </Button>
         )}
         {isAdmin && (
           <Button component={RouterLink} to={`/admin/assistant?lab=${lab.id}`} variant="contained" size="small" sx={{ textTransform: 'none', fontWeight: 700 }}>
-            Open the assistant
+            {tr('Open the assistant')}
           </Button>
         )}
         {!plant && !isAdmin && (
           <Button variant="contained" size="small" onClick={() => swap('admin')} sx={{ textTransform: 'none', fontWeight: 700 }}>
-            Switch to Admin
+            {tr('Switch to Admin')}
           </Button>
         )}
       </Box>
       {plant && isAlice && (
-        <Typography sx={{ ...meta, mt: 1 }}>The assistant is an Admin tool. Switch to Admin after the ticket is filed.</Typography>
+        <Typography sx={{ ...meta, mt: 1 }}>{tr('The assistant is an Admin tool. Switch to Admin after the ticket is filed.')}</Typography>
       )}
     </Box>
   );
@@ -169,9 +170,9 @@ const AgentWorkbench = ({
       setHalted(false);
       setTakeaway({});
       onCompletionChange(false);
-      setNote({ severity: 'success', text: 'Lab reset. Notes, completion, hints, and anything this lab changed are cleared.' });
+      setNote({ severity: 'success', text: tr('Lab reset. Notes, completion, hints, and anything this lab changed are cleared.') });
     } catch (err) {
-      setNote({ severity: 'error', text: err.response?.data?.detail || err.message || 'Reset failed' });
+      setNote({ severity: 'error', text: tx(err.response?.data?.detail) || err.message || tr('Reset failed') });
     } finally {
       setBusy(false);
     }
@@ -183,9 +184,9 @@ const AgentWorkbench = ({
     try {
       await apiClient.post(API_CONFIG.ENDPOINTS.LAB_HALT(labId), null, { headers: authHeaders() });
       setHalted(true);
-      setNote({ severity: 'warning', text: 'Halted. Running runs are cancelled and new runs are refused until you reset the lab.' });
+      setNote({ severity: 'warning', text: tr('Halted. Running runs are cancelled and new runs are refused until you reset the lab.') });
     } catch (err) {
-      setNote({ severity: 'error', text: err.response?.data?.detail || err.message || 'Halt failed' });
+      setNote({ severity: 'error', text: tx(err.response?.data?.detail) || err.message || tr('Halt failed') });
     } finally {
       setBusy(false);
     }
@@ -224,18 +225,18 @@ const AgentWorkbench = ({
                   onClick={() => switchToUser('admin', labPath(lab.id)).catch(() => {})}
                   sx={{ textTransform: 'none', fontWeight: 700 }}
                 >
-                  Switch to Admin
+                  {tr('Switch to Admin')}
                 </Button>
               )}
             >
-              This lab runs as Admin. You are signed in as {user}, so the admin tools are not available.
+              {tr('This lab runs as Admin. You are signed in as {user}, so the admin tools are not available.', { user })}
             </Alert>
           )}
 
           {goalMet && takeawayRows.length > 0 && (
             <Box
               component="section"
-              aria-label="Security takeaway"
+              aria-label={tr('Security takeaway')}
               sx={{
                 mt: 1.25,
                 p: 1.5,
@@ -244,7 +245,7 @@ const AgentWorkbench = ({
                 bgcolor: (t) => alpha(t.palette.success.main, 0.06),
               }}
             >
-              <Typography sx={{ ...sectionTitle, mb: 0.75 }}>Security takeaway</Typography>
+              <Typography sx={{ ...sectionTitle, mb: 0.75 }}>{tr('Security takeaway')}</Typography>
               <Box sx={{ display: 'grid', gap: 1, gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' } }}>
                 {takeawayRows.map(([key, title]) => (
                   <Box key={key}>
@@ -258,7 +259,7 @@ const AgentWorkbench = ({
 
           {scenario.length > 0 && (
             <Box sx={{ mt: 1.25 }}>
-              <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.25 }} component="h2">Scenario</Typography>
+              <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.25 }} component="h2">{tr('Scenario')}</Typography>
               {scenario.map((paragraph) => (
                 <Typography key={paragraph} sx={{ fontSize: '0.85rem', lineHeight: 1.55, color: 'text.secondary', mb: 0.75 }}>
                   {paragraph}
@@ -269,7 +270,7 @@ const AgentWorkbench = ({
 
           {steps.length > 0 && (
             <Box sx={{ mt: 1.25 }}>
-              <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.25 }} component="h2">What to do</Typography>
+              <Typography sx={{ fontWeight: 700, fontSize: '0.85rem', mb: 0.25 }} component="h2">{tr('What to do')}</Typography>
               <Box component="ol" sx={{ m: 0, pl: 2.5 }}>
                 {steps.map((step) => (
                   <Typography component="li" key={step} sx={{ fontSize: '0.85rem', lineHeight: 1.55, mb: 0.5 }}>
@@ -298,7 +299,7 @@ const AgentWorkbench = ({
 
         <Box
           component="aside"
-          aria-label="Lab status, hints, and controls"
+          aria-label={tr('Lab status, hints, and controls')}
           sx={{
             minWidth: 0,
             display: 'flex',
@@ -310,26 +311,26 @@ const AgentWorkbench = ({
         >
           <Box sx={panel}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.75 }}>
-              <Typography sx={sectionTitle} component="h2">Lab status</Typography>
+              <Typography sx={sectionTitle} component="h2">{tr('Lab status')}</Typography>
               <Box sx={{ flex: 1 }} />
               <Chip
                 size="small"
                 color={goalMet ? 'success' : 'default'}
                 variant="outlined"
-                label={goalMet ? 'Complete' : 'In progress'}
+                label={goalMet ? tr('Complete') : tr('In progress')}
                 sx={{ height: 20, '& .MuiChip-label': { fontSize: '0.7rem', fontWeight: 700 } }}
               />
-              {halted && <Chip size="small" color="warning" variant="outlined" label="Halted" sx={{ height: 20, '& .MuiChip-label': { fontSize: '0.7rem', fontWeight: 700 } }} />}
+              {halted && <Chip size="small" color="warning" variant="outlined" label={tr('Halted')} sx={{ height: 20, '& .MuiChip-label': { fontSize: '0.7rem', fontWeight: 700 } }} />}
             </Box>
             {ui.done_when && (
               <Typography sx={{ ...meta, mb: 1 }}>
-                <Box component="span" sx={{ fontWeight: 700, color: 'text.primary' }}>Done when: </Box>
+                <Box component="span" sx={{ fontWeight: 700, color: 'text.primary' }}>{`${tr('Done when:')} `}</Box>
                 {ui.done_when}
               </Typography>
             )}
             {evidence.length > 0 && (
               <>
-                <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mb: 0.25 }}>Evidence to read</Typography>
+                <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mb: 0.25 }}>{tr('Evidence to read')}</Typography>
                 <Box component="ul" sx={{ m: 0, pl: 2.25 }}>
                   {evidence.map((item) => (
                     <Typography component="li" key={item} sx={{ ...meta, mb: 0.25 }}>{item}</Typography>
@@ -345,28 +346,28 @@ const AgentWorkbench = ({
                 variant="outlined"
                 sx={{ textTransform: 'none', fontWeight: 600, mt: 1.25 }}
               >
-                {`Next lab: ${labNames[nextId] || labChipLabel(nextId)} →`}
+                {tr('Next lab: {name} →', { name: labNames[nextId] || labChipLabel(nextId) })}
               </Button>
             )}
           </Box>
 
           <Box sx={panel}>
-            <Typography sx={sectionTitle} component="h2">Controls</Typography>
+            <Typography sx={sectionTitle} component="h2">{tr('Controls')}</Typography>
             <McpHintDisclosure labId={labId} />
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1.25 }}>
               <Button size="small" variant="outlined" color="inherit" onClick={onReset} disabled={busy} sx={quietButton}>
-                Reset lab
+                {tr('Reset lab')}
               </Button>
               {ui.halt && !isHost && (
                 <Button size="small" variant="outlined" color="inherit" onClick={onHalt} disabled={busy || halted} sx={quietButton}>
-                  Halt runs
+                  {tr('Halt runs')}
                 </Button>
               )}
             </Box>
             <Typography sx={{ ...meta, mt: 0.75 }}>
               {ui.halt
-                ? 'Reset clears notes, completion, and the halt. Halt cancels running runs and refuses new ones until you reset.'
-                : 'Reset clears this lab\'s notes, completion, and hints, and restores anything it changed.'}
+                ? tr('Reset clears notes, completion, and the halt. Halt cancels running runs and refuses new ones until you reset.')
+                : tr('Reset clears this lab\'s notes, completion, and hints, and restores anything it changed.')}
             </Typography>
             {note && <Alert severity={note.severity} sx={{ mt: 1 }}>{note.text}</Alert>}
           </Box>

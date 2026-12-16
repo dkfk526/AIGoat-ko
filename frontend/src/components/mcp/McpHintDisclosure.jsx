@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { Box, Collapse, Typography } from '@mui/material';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { HintLadder } from '../labs/LabGuide';
+import { tr } from '../../i18n';
 
 const McpHintDisclosure = ({ labId }) => {
   const [open, setOpen] = useState(false);
@@ -23,7 +24,7 @@ const McpHintDisclosure = ({ labId }) => {
         sx={{ display: 'flex', alignItems: 'center', gap: 0.75, px: 1.25, py: 0.75, cursor: 'pointer' }}
       >
         <ChevronRightIcon sx={{ fontSize: '1.1rem', color: 'text.secondary', transform: open ? 'rotate(90deg)' : 'none' }} />
-        <Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>Need a nudge?</Typography>
+        <Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{tr('Need a nudge?')}</Typography>
       </Box>
       <Collapse in={open}>
         <Box sx={{ px: 1.25, pb: 1.25 }}>

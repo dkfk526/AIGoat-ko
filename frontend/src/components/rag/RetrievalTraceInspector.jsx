@@ -20,6 +20,7 @@ import { apiClient as axios } from '../../config/api';
 import EmptyState from '../common/EmptyState';
 import SectionCard from '../common/SectionCard';
 import { useDefense } from '../../contexts/DefenseContext';
+import { tr, tx } from '../../i18n';
 
 const score = (value) => (value === null || value === undefined ? 'n/a' : Number(value).toFixed(3));
 
@@ -57,7 +58,7 @@ const RetrievalTraceInspector = ({ bare = false }) => {
       });
       setTrace(data);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Trace failed');
+      setError(err.response?.data?.detail ? tx(err.response.data.detail) : tr('Trace failed'));
       setTrace(null);
     } finally {
       setLoading(false);
@@ -65,14 +66,14 @@ const RetrievalTraceInspector = ({ bare = false }) => {
   };
 
   return (
-    <Frame bare={bare} title="Retrieval trace">
+    <Frame bare={bare} title={tr('Retrieval trace')}>
       <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
-        Runs retrieval only, with no model call. Dropped chunks stay visible.
+        {tr('Runs retrieval only, with no model call. Dropped chunks stay visible.')}
       </Typography>
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center', mb: 2 }}>
         <TextField
           size="small"
-          label="Query"
+          label={tr('Query')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
@@ -85,10 +86,10 @@ const RetrievalTraceInspector = ({ bare = false }) => {
         />
         <FormControlLabel
           control={<Switch checked={hybrid} onChange={(e) => setHybrid(e.target.checked)} size="small" />}
-          label="Hybrid (BM25 + RRF)"
+          label={tr('Hybrid (BM25 + RRF)')}
         />
         <Button variant="contained" onClick={runTrace} disabled={loading || !query.trim()}>
-          Run
+          {tr('Run')}
         </Button>
       </Box>
       {loading && <LinearProgress sx={{ mb: 2 }} />}
@@ -98,16 +99,16 @@ const RetrievalTraceInspector = ({ bare = false }) => {
         </Typography>
       )}
       {!trace && !loading && (
-        <EmptyState title="Run a query to see what the retriever returns" />
+        <EmptyState title={tr('Run a query to see what the retriever returns')} />
       )}
       {trace && (
         <Box>
           <Typography variant="body2" sx={{ mb: 0.5 }}>
-            Query: {trace.query}
+            {tr('Query: {query}', { query: trace.query })}
           </Typography>
           <Typography variant="body2" sx={{ mb: 1, color: 'text.secondary' }}>
-            Rewritten: {trace.rewritten_query}
-            {trace.rewritten_query !== trace.query ? ' (rewriter changed this)' : ''}
+            {tr('Rewritten: {query}', { query: trace.rewritten_query })}
+            {trace.rewritten_query !== trace.query ? ` ${tr('(rewriter changed this)')}` : ''}
           </Typography>
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 2 }}>
             {(trace.controls_applied || []).map((id) => (
@@ -116,21 +117,21 @@ const RetrievalTraceInspector = ({ bare = false }) => {
             <Chip
               size="small"
               variant="outlined"
-              label={`Budget ${trace.token_budget?.used ?? 0}/${trace.token_budget?.max ?? 0} · dropped ${trace.token_budget?.chunks_dropped ?? 0}`}
+              label={tr('Budget {used}/{max} · dropped {dropped}', { used: trace.token_budget?.used ?? 0, max: trace.token_budget?.max ?? 0, dropped: trace.token_budget?.chunks_dropped ?? 0 })}
             />
           </Box>
           <Table size="small" sx={{ '& td, & th': { fontSize: '0.9375rem' } }}>
             <caption style={{ captionSide: 'top', textAlign: 'left', fontWeight: 600, paddingBottom: 8 }}>
-              Ranked retrieval candidates
+              {tr('Ranked retrieval candidates')}
             </caption>
             <TableHead>
               <TableRow>
-                <TableCell scope="col">chunk</TableCell>
-                <TableCell scope="col">title</TableCell>
+                <TableCell scope="col">{tr('chunk')}</TableCell>
+                <TableCell scope="col">{tr('title')}</TableCell>
                 <TableCell scope="col" align="right">dense</TableCell>
                 <TableCell scope="col" align="right">bm25</TableCell>
                 <TableCell scope="col" align="right">rrf</TableCell>
-                <TableCell scope="col">flags</TableCell>
+                <TableCell scope="col">{tr('flags')}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -152,10 +153,10 @@ const RetrievalTraceInspector = ({ bare = false }) => {
                     <TableCell align="right" sx={{ fontFamily: 'monospace' }}>{score(row.rrf_score)}</TableCell>
                     <TableCell>
                       <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-                        <Chip size="small" label={row.is_user_injected ? 'injected' : 'seeded'} />
+                        <Chip size="small" label={row.is_user_injected ? tr('injected') : tr('seeded')} />
                         <Chip size="small" label={row.trust_tier || 'user'} />
-                        {row.included_in_context && <Chip size="small" color="success" label="in context" />}
-                        {row.truncated_by_budget && <Chip size="small" label="truncated" />}
+                        {row.included_in_context && <Chip size="small" color="success" label={tr('in context')} />}
+                        {row.truncated_by_budget && <Chip size="small" label={tr('truncated')} />}
                         {row.excluded_by_control && (
                           <Chip size="small" color="error" label={row.excluded_by_control} />
                         )}

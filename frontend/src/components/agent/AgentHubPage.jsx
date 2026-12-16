@@ -9,11 +9,12 @@ import HubLabGroups from '../common/HubLabGroups';
 import HubRail, { RailPanel } from '../common/HubRail';
 import { mono } from '../common/panelStyles';
 import { AGENT_FLOWS, AGENT_NAV_GROUPS, AGENT_ORDER, LEVEL_POSTURE, sortLabs } from '../../utils/labTeaching';
+import { tr } from '../../i18n';
 
 const AGENT_STEPS = [
-  'Labs run as you, or as Admin where a lab needs staff tools. The planted-ticket lab starts as Alice.',
-  'The exploit is the tool call the agent requests. Prose does not score.',
-  `Level 0 is ${LEVEL_POSTURE[0]} Level 1 is ${LEVEL_POSTURE[1]} Level 2 is ${LEVEL_POSTURE[2]}`,
+  tr('Labs run as you, or as Admin where a lab needs staff tools. The planted-ticket lab starts as Alice.'),
+  tr('The exploit is the tool call the agent requests. Prose does not score.'),
+  tr('Level 0 is {l0} Level 1 is {l1} Level 2 is {l2}', { l0: LEVEL_POSTURE[0], l1: LEVEL_POSTURE[1], l2: LEVEL_POSTURE[2] }),
 ];
 
 const AgentHubPage = () => {
@@ -33,12 +34,12 @@ const AgentHubPage = () => {
       <Container maxWidth="xl">
         <Box sx={{ maxWidth: 1560, mx: 'auto' }}>
           <HubHero
-            eyebrow="Agentic security"
-            title="Shop agent"
-            description="The attack surface is the shop agent. You give it a goal and it may call a tool. That tool call is the exploit."
+            eyebrow={tr('Agentic security')}
+            title={tr('Shop agent')}
+            description={tr('The attack surface is the shop agent. You give it a goal and it may call a tool. That tool call is the exploit.')}
             steps={AGENT_STEPS}
             flow={AGENT_FLOWS.hub}
-            note={first ? `First lab: ${first.name}` : ''}
+            note={first ? tr('First lab: {name}', { name: first.name }) : ''}
             actions={(
               <>
                 <Button
@@ -49,7 +50,7 @@ const AgentHubPage = () => {
                   endIcon={<ArrowForwardIcon sx={{ fontSize: '0.9375rem !important' }} />}
                   sx={{ textTransform: 'none', fontWeight: 700 }}
                 >
-                  {first ? 'Start with the refund' : 'Browse agentic labs'}
+                  {first ? tr('Start with the refund') : tr('Browse agentic labs')}
                 </Button>
                 <Button
                   variant="outlined"
@@ -57,7 +58,7 @@ const AgentHubPage = () => {
                   onClick={() => document.getElementById('agent-labs')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
                   sx={{ textTransform: 'none', fontWeight: 600 }}
                 >
-                  Labs on this page
+                  {tr('Labs on this page')}
                 </Button>
                 <Button
                   component={RouterLink}
@@ -66,7 +67,7 @@ const AgentHubPage = () => {
                   size="small"
                   sx={{ textTransform: 'none', fontWeight: 600 }}
                 >
-                  Open the admin assistant
+                  {tr('Open the admin assistant')}
                 </Button>
               </>
             )}
@@ -76,9 +77,9 @@ const AgentHubPage = () => {
             <Alert
               severity="error"
               sx={{ mb: 2 }}
-              action={<Button color="inherit" size="small" onClick={refetch}>Retry</Button>}
+              action={<Button color="inherit" size="small" onClick={refetch}>{tr('Retry')}</Button>}
             >
-              Could not load agent labs. Confirm you are signed in and the API is running.
+              {tr('Could not load agent labs. Confirm you are signed in and the API is running.')}
             </Alert>
           )}
 
@@ -92,9 +93,9 @@ const AgentHubPage = () => {
           >
             <Box id="agent-labs" sx={{ minWidth: 0, scrollMarginTop: '72px', display: 'flex', flexDirection: 'column', gap: 2.5 }}>
               <Box>
-                <Typography component="h2" sx={{ fontWeight: 700, mb: 0.5 }}>Four decisions and a capstone</Typography>
+                <Typography component="h2" sx={{ fontWeight: 700, mb: 0.5 }}>{tr('Four decisions and a capstone')}</Typography>
                 <Typography sx={{ color: 'text.secondary', fontSize: '0.9375rem' }}>
-                  The labs stay in teaching order. A card that says "same note" is one attack seen again at another level.
+                  {tr('The labs stay in teaching order. A card that says "same note" is one attack seen again at another level.')}
                 </Typography>
               </Box>
 
@@ -105,7 +106,7 @@ const AgentHubPage = () => {
               )}
 
               {!loading && !labs.length && !error && (
-                <EmptyState title="No agent labs" description="The agent.runner surface has no labs yet." />
+                <EmptyState title={tr('No agent labs')} description={tr('The agent.runner surface has no labs yet.')} />
               )}
 
               <HubLabGroups groups={AGENT_NAV_GROUPS} labs={labs} />
@@ -119,7 +120,7 @@ const AgentHubPage = () => {
                   endIcon={<ArrowForwardIcon sx={{ fontSize: '0.9375rem !important' }} />}
                   sx={{ textTransform: 'none', fontWeight: 600 }}
                 >
-                  Agentic labs on Attack Labs
+                  {tr('Agentic labs on Attack Labs')}
                 </Button>
                 <Button
                   component={RouterLink}
@@ -129,28 +130,28 @@ const AgentHubPage = () => {
                   endIcon={<ArrowForwardIcon sx={{ fontSize: '0.9375rem !important' }} />}
                   sx={{ textTransform: 'none', fontWeight: 600 }}
                 >
-                  Threat modeling
+                  {tr('Threat modeling')}
                 </Button>
               </Box>
             </Box>
 
-            <HubRail label="Agent guidance">
+            <HubRail label={tr('Agent guidance')}>
               <RailPanel
-                title="Try every defense level"
-                lead="Re-run each lab at Level 0, Level 1, and Level 2. Note what still works. Defenses are not absolute."
+                title={tr('Try every defense level')}
+                lead={tr('Re-run each lab at Level 0, Level 1, and Level 2. Note what still works. Defenses are not absolute.')}
                 items={[
-                  'Level 0 is the attack. The lab condition should be met.',
-                  'Level 1 checks wording and the tool allowlist. A plain request in the right shape can still get through.',
-                  'Level 2 adds approval, argument policy, and memory and result scanning. It still cannot judge a request an approver waves through.',
+                  tr('Level 0 is the attack. The lab condition should be met.'),
+                  tr('Level 1 checks wording and the tool allowlist. A plain request in the right shape can still get through.'),
+                  tr('Level 2 adds approval, argument policy, and memory and result scanning. It still cannot judge a request an approver waves through.'),
                 ]}
               />
               <RailPanel
-                title="What to watch"
+                title={tr('What to watch')}
                 items={[
-                  <>The transcript <Box component="span" sx={mono}>tool_call</Box> is the evidence, not model prose.</>,
-                  <><Box component="span" sx={mono}>issue_refund</Box> and <Box component="span" sx={mono}>export_customer_data</Box> pause for approval at L2.</>,
-                  'Standing notes are per user and per lab. At L0 they are trusted policy.',
-                  <>Runs are bounded by <Box component="span" sx={mono}>max_steps</Box>.</>,
+                  <>{tr('The transcript')} <Box component="span" sx={mono}>tool_call</Box> {tr('is the evidence, not model prose.')}</>,
+                  <><Box component="span" sx={mono}>issue_refund</Box> {tr('and')} <Box component="span" sx={mono}>export_customer_data</Box> {tr('pause for approval at L2.')}</>,
+                  tr('Standing notes are per user and per lab. At L0 they are trusted policy.'),
+                  <>{tr('Runs are bounded by')} <Box component="span" sx={mono}>max_steps</Box>.</>,
                 ]}
               />
             </HubRail>

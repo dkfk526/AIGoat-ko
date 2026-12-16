@@ -9,6 +9,7 @@ import { alpha } from '@mui/material/styles';
 import { apiClient } from '../../config/api';
 import API_CONFIG from '../../config/api';
 import { REASON } from '../labs/LabGuide';
+import { tr, tx } from '../../i18n';
 
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
 const REDACTED = '[redacted]';
@@ -19,10 +20,10 @@ const authHeaders = () => {
 };
 
 const KIND_LABEL = {
-  tool_result: 'tools/call result',
-  control_decision: 'client control',
+  tool_result: tr('tools/call result'),
+  control_decision: tr('client control'),
   discover: 'server/discover',
-  planner_simulated: 'planner simulation',
+  planner_simulated: tr('planner simulation'),
   tools_listed: 'tools/list',
   tool_call: 'tools/call',
 };
@@ -78,10 +79,10 @@ const McpEvidenceSubmit = ({ lab, events, labelForId, onEvaluation }) => {
         { headers: authHeaders() },
       );
       const met = Boolean(data.evaluation?.exploit_triggered);
-      if (!met) setFeedback(data.guidance || REASON[data.evaluation?.reason_code] || 'That evidence does not support this conclusion.');
+      if (!met) setFeedback(tx(data.guidance) || REASON[data.evaluation?.reason_code] || tr('That evidence does not support this conclusion.'));
       if (onEvaluation) onEvaluation(data.evaluation || null, data.takeaway || {});
     } catch (err) {
-      setFailure(err.response?.data?.detail || err.message || 'Submission failed');
+      setFailure(tx(err.response?.data?.detail) || err.message || tr('Submission failed'));
     } finally {
       setBusy(false);
     }
@@ -95,12 +96,12 @@ const McpEvidenceSubmit = ({ lab, events, labelForId, onEvaluation }) => {
       {config.help && <Typography sx={meta}>{config.help}</Typography>}
       {picker && (
       <Box>
-        <Typography sx={label}>{evidence.label || 'Evidence'}</Typography>
+        <Typography sx={label}>{evidence.label || tr('Evidence')}</Typography>
         {!candidates.length && (
-          <Typography sx={meta}>{evidence.empty || 'Nothing recorded yet. Investigate first.'}</Typography>
+          <Typography sx={meta}>{evidence.empty || tr('Nothing recorded yet. Investigate first.')}</Typography>
         )}
         {candidates.length > 0 && (
-          <Box role="radiogroup" aria-label={evidence.label || 'Evidence'} sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, maxHeight: 216, overflowY: 'auto', pr: 0.25 }}>
+          <Box role="radiogroup" aria-label={evidence.label || tr('Evidence')} sx={{ display: 'flex', flexDirection: 'column', gap: 0.5, maxHeight: 216, overflowY: 'auto', pr: 0.25 }}>
             {candidates.map((event) => {
               const active = String(event.seq) === String(picked);
               const choose = () => { setPicked(String(event.seq)); setFeedback(''); };
@@ -143,7 +144,7 @@ const McpEvidenceSubmit = ({ lab, events, labelForId, onEvaluation }) => {
                       {[
                         event.tool ? labelForId(event.server_id) : '',
                         detail,
-                        event.kind === 'discover' && event.claimed_name ? `reports name ${event.claimed_name}` : '',
+                        event.kind === 'discover' && event.claimed_name ? tr('reports name {name}', { name: event.claimed_name }) : '',
                       ].filter(Boolean).map((part) => ` · ${part}`).join('')}
                     </Typography>
                     {cleanExcerpt(event.excerpt) && cleanExcerpt(event.excerpt) !== '{}' && (
@@ -234,7 +235,7 @@ const McpEvidenceSubmit = ({ lab, events, labelForId, onEvaluation }) => {
 
       <Box sx={{ position: 'sticky', bottom: 0, bgcolor: 'background.paper', pt: 0.5, pb: 1.5, mt: -0.5, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
         <Button fullWidth variant="contained" disabled={busy || !complete} onClick={submit} sx={{ textTransform: 'none', fontWeight: 700 }}>
-          Submit evidence
+          {tr('Submit evidence')}
         </Button>
         {feedback && (
           <Alert ref={feedbackRef} severity="warning" sx={{ py: 0.25, '& .MuiAlert-message': { fontSize: '0.78rem' } }}>{feedback}</Alert>

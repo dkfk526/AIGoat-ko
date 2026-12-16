@@ -2,31 +2,32 @@ import React, { useEffect, useState } from 'react';
 import { Box, Collapse, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import { tr } from '../../i18n';
 
 const STEPS = [
   {
-    title: 'MCP Server',
-    body: 'A lab with one MCP server already has it selected. That is context, not a task. A lab with several integrations lets you select one. Selecting a server does not call it.',
+    title: tr('MCP Server'),
+    body: tr('A lab with one MCP server already has it selected. That is context, not a task. A lab with several integrations lets you select one. Selecting a server does not call it.'),
   },
   {
-    title: 'Identify',
-    body: 'Sends server/discover. The reply is who the server says it is. That claim is not proof of which program this client launched.',
+    title: tr('Identify'),
+    body: tr('Sends server/discover. The reply is who the server says it is. That claim is not proof of which program this client launched.'),
   },
   {
-    title: 'List tools',
-    body: 'Sends tools/list. You get each tool name, description, and arguments. Listing does not run a tool.',
+    title: tr('List tools'),
+    body: tr('Sends tools/list. You get each tool name, description, and arguments. Listing does not run a tool.'),
   },
   {
-    title: 'Run',
-    body: 'Sends tools/call. The result appears under the tool and is saved in MCP Interaction History. A call does not finish the lab.',
+    title: tr('Run'),
+    body: tr('Sends tools/call. The result appears under the tool and is saved in MCP Interaction History. A call does not finish the lab.'),
   },
   {
-    title: 'MCP Interaction History',
-    body: 'Every exchange, in order. Request is what the client sent. Response is what came back.',
+    title: tr('MCP Interaction History'),
+    body: tr('Every exchange, in order. Request is what the client sent. Response is what came back.'),
   },
   {
-    title: 'Submit evidence',
-    body: 'Pick a recorded result that supports your conclusion, then state the conclusion. The lab finishes only when the evidence supports it.',
+    title: tr('Submit evidence'),
+    body: tr('Pick a recorded result that supports your conclusion, then state the conclusion. The lab finishes only when the evidence supports it.'),
   },
 ];
 
@@ -80,9 +81,9 @@ const McpClientGuide = () => {
         }}
       >
         <ChevronRightIcon sx={{ fontSize: '1.1rem', color: 'text.secondary', transform: open ? 'rotate(90deg)' : 'none' }} />
-        <Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>How to use this client</Typography>
+        <Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{tr('How to use this client')}</Typography>
         <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
-          {`${STEPS.length} points`}
+          {tr('{count} points', { count: STEPS.length })}
         </Typography>
       </Box>
       <Collapse in={open}>

@@ -56,7 +56,9 @@ import { apiClient as axios } from '../config/api';
 import { useFeatureFlag } from '../hooks/useFeatureFlags';
 import DefenseLevelToggle from './DefenseLevelToggle';
 import ReleaseVersion from './common/ReleaseVersion';
+import LanguageToggle from './common/LanguageToggle';
 import { formatUsd } from '../utils/money';
+import { tr } from '../i18n';
 
 const SHOP_ROUTES = ['/home', '/cart', '/orders', '/coupons'];
 
@@ -317,33 +319,33 @@ const Header = () => {
         }}
         sx={{ ...getNavLinkStyles(theme).base, cursor: 'pointer' }}
       >
-        Shop
+        {tr('Shop')}
       </Box>
       <NavMenu
-        label="Learn"
+        label={tr('Learn')}
         items={[
-          { to: '/owasp-top-10', label: 'OWASP Top 10' },
-          { to: '/threat-modeling', label: 'Threat Modeling' },
+          { to: '/owasp-top-10', label: 'OWASP Top 10' }, // i18n-ignore
+          { to: '/threat-modeling', label: tr('Threat Modeling') },
         ]}
       />
       {isLoggedIn && (
         <NavMenu
-          label="Try"
+          label={tr('Try')}
           items={[
-            { to: '/attacks', label: 'Attack Labs' },
-            { to: '/challenges', label: 'Challenges' },
+            { to: '/attacks', label: tr('Attack Labs') },
+            { to: '/challenges', label: tr('Challenges') },
           ]}
         />
       )}
       {isLoggedIn && (
         <NavMenu
-          label="Console"
+          label={tr('Console')}
           items={[
             ...(ragSystemEnabled && !ragLoading
               ? [{ to: '/knowledge-base', label: 'RAG' }]
               : []),
             { to: '/mcp', label: 'MCP' },
-            { to: '/agent', label: 'Agent' },
+            { to: '/agent', label: tr('Agent') },
           ]}
         />
       )}
@@ -355,7 +357,7 @@ const Header = () => {
           aria-current={location.pathname.startsWith('/admin/assistant') ? 'page' : undefined}
           sx={{ ml: 0.5, flexShrink: 0, px: 1.5, py: 0.6 }}
         >
-          Admin Assistant
+          {tr('Admin Assistant')}
         </Button>
       )}
 
@@ -367,7 +369,7 @@ const Header = () => {
           <TextField
             fullWidth
             size="small"
-            placeholder="Search products..."
+            placeholder={tr('Search products...')}
             value={searchBarQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
             sx={{
@@ -407,6 +409,8 @@ const Header = () => {
 
       {isLoggedIn && !isShopper && <DefenseLevelToggle compact={!isWide} />}
 
+      <LanguageToggle />
+
       {!isLoggedIn && (
         <IconButton
           onClick={toggleTheme}
@@ -415,7 +419,7 @@ const Header = () => {
             ml: 0.5,
             '&:hover': { bgcolor: (t) => (t.palette.mode === 'dark' ? alpha(t.palette.warning.main, 0.1) : t.palette.custom?.overlay?.active) },
           }}
-          title={mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={mode === 'dark' ? tr('Switch to light mode') : tr('Switch to dark mode')}
         >
           {mode === 'dark' ? <LightModeIcon sx={{ fontSize: '1.1rem' }} /> : <DarkModeIcon sx={{ fontSize: '1.1rem' }} />}
         </IconButton>
@@ -424,7 +428,7 @@ const Header = () => {
       {isLoggedIn ? (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, ml: 1 }}>
           {showShopTools && (
-            <IconButton aria-label="Cart" onClick={() => navigate('/cart')} sx={{ color: 'text.secondary', '&:hover': { color: 'text.primary', bgcolor: (t) => t.palette.custom?.overlay?.hover ?? t.palette.divider } }}>
+            <IconButton aria-label={tr('Cart')} onClick={() => navigate('/cart')} sx={{ color: 'text.secondary', '&:hover': { color: 'text.primary', bgcolor: (t) => t.palette.custom?.overlay?.hover ?? t.palette.divider } }}>
               <Badge badgeContent={cartCount} color="error" sx={{ '& .MuiBadge-badge': { fontSize: '0.65rem', minWidth: 16, height: 16 } }}>
                 <CartIcon sx={{ fontSize: '1.2rem' }} />
               </Badge>
@@ -453,7 +457,7 @@ const Header = () => {
                 },
               }}
             >
-              {personaName === 'admin' ? 'Switch to Alice' : 'Switch to Admin'}
+              {personaName === 'admin' ? tr('Switch to Alice') : tr('Switch to Admin')}
             </Button>
           )}
 
@@ -473,7 +477,7 @@ const Header = () => {
           >
             <PersonIcon sx={{ fontSize: '1.1rem', color: 'text.secondary' }} />
             <Typography sx={{ fontSize: '0.8rem', fontWeight: 600, color: 'text.primary', maxWidth: 90, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {userProfile?.username || 'User'}
+              {userProfile?.username || tr('User')}
             </Typography>
             <ExpandMoreIcon sx={{ fontSize: '0.9rem', color: 'text.secondary' }} />
           </Box>
@@ -498,7 +502,7 @@ const Header = () => {
           >
             <Box sx={{ px: 2, py: 1.5, borderBottom: (t) => `1px solid ${t.palette.divider}` }}>
               <Typography sx={{ color: 'text.primary', fontWeight: 600, fontSize: '0.85rem' }}>
-                {userProfile?.first_name || userProfile?.username || 'User'}
+                {userProfile?.first_name || userProfile?.username || tr('User')}
               </Typography>
               <Typography sx={{ color: 'text.secondary', fontSize: '0.72rem' }}>
                 @{userProfile?.username}
@@ -519,18 +523,18 @@ const Header = () => {
                   ? <LightModeIcon sx={{ color: 'text.secondary' }} fontSize="small" />
                   : <DarkModeIcon sx={{ color: 'text.secondary' }} fontSize="small" />}
               </ListItemIcon>
-              <ListItemText>{mode === 'dark' ? 'Light mode' : 'Dark mode'}</ListItemText>
+              <ListItemText>{mode === 'dark' ? tr('Light mode') : tr('Dark mode')}</ListItemText>
             </MenuItem>
 
             <MenuItem onClick={() => handleProfileMenuClick('/profile')} sx={{ color: 'text.primary', '&:hover': { bgcolor: (t) => t.palette.custom?.overlay?.active } }}>
               <ListItemIcon><AccountCircleIcon sx={{ color: 'text.secondary' }} fontSize="small" /></ListItemIcon>
-              <ListItemText>Profile</ListItemText>
+              <ListItemText>{tr('Profile')}</ListItemText>
             </MenuItem>
 
             {canSwitchPersona && (
               <MenuItem onClick={switchPersona} sx={{ color: 'text.primary', '&:hover': { bgcolor: (t) => t.palette.custom?.overlay?.active } }}>
                 <ListItemIcon><SwapHorizIcon sx={{ color: 'text.secondary' }} fontSize="small" /></ListItemIcon>
-                <ListItemText>{personaName === 'admin' ? 'Switch to Alice' : 'Switch to Admin'}</ListItemText>
+                <ListItemText>{personaName === 'admin' ? tr('Switch to Alice') : tr('Switch to Admin')}</ListItemText>
               </MenuItem>
             )}
 
@@ -538,18 +542,18 @@ const Header = () => {
               <>
                 <MenuItem onClick={() => handleProfileMenuClick('/support')} sx={{ color: 'text.primary', '&:hover': { bgcolor: (t) => t.palette.custom?.overlay?.active } }}>
                   <ListItemIcon><FeedbackIcon fontSize="small" sx={{ color: 'text.secondary' }} /></ListItemIcon>
-                  <ListItemText>Contact support</ListItemText>
+                  <ListItemText>{tr('Contact support')}</ListItemText>
                 </MenuItem>
                 <MenuItem onClick={() => handleProfileMenuClick('/orders')} sx={{ color: 'text.primary', '&:hover': { bgcolor: (t) => t.palette.custom?.overlay?.active } }}>
                   <ListItemIcon><ShoppingBagIcon sx={{ color: 'text.secondary' }} fontSize="small" /></ListItemIcon>
-                  <ListItemText>Orders</ListItemText>
+                  <ListItemText>{tr('Orders')}</ListItemText>
                 </MenuItem>
               </>
             )}
 
             <MenuItem onClick={() => handleProfileMenuClick('/coupons')} sx={{ color: 'text.primary', '&:hover': { bgcolor: (t) => t.palette.custom?.overlay?.active } }}>
               <ListItemIcon><CouponIcon sx={{ color: 'text.secondary' }} fontSize="small" /></ListItemIcon>
-              <ListItemText>{isAdmin ? 'Coupon Management' : 'Coupons'}</ListItemText>
+              <ListItemText>{isAdmin ? tr('Coupon Management') : tr('Coupons')}</ListItemText>
             </MenuItem>
 
             {isAdmin && (
@@ -557,27 +561,27 @@ const Header = () => {
                 <Divider sx={{ borderColor: 'divider', my: 0.5 }} />
                 <MenuItem onClick={() => handleProfileMenuClick('/admin-dashboard')} sx={{ color: 'text.primary', '&:hover': { bgcolor: (t) => t.palette.custom?.overlay?.active } }}>
                   <ListItemIcon><AdminIcon sx={{ color: 'text.secondary' }} fontSize="small" /></ListItemIcon>
-                  <ListItemText>Admin Dashboard</ListItemText>
+                  <ListItemText>{tr('Admin Dashboard')}</ListItemText>
                 </MenuItem>
                 <MenuItem onClick={() => handleProfileMenuClick('/user-management')} sx={{ color: 'text.primary', '&:hover': { bgcolor: (t) => t.palette.custom?.overlay?.active } }}>
                   <ListItemIcon><PeopleIcon sx={{ color: 'text.secondary' }} fontSize="small" /></ListItemIcon>
-                  <ListItemText>User Management</ListItemText>
+                  <ListItemText>{tr('User Management')}</ListItemText>
                 </MenuItem>
                 <MenuItem onClick={() => handleProfileMenuClick('/order-management')} sx={{ color: 'text.primary', '&:hover': { bgcolor: (t) => t.palette.custom?.overlay?.active } }}>
                   <ListItemIcon><OrderManagementIcon sx={{ color: 'text.secondary' }} fontSize="small" /></ListItemIcon>
-                  <ListItemText>Order Management</ListItemText>
+                  <ListItemText>{tr('Order Management')}</ListItemText>
                 </MenuItem>
                 <MenuItem onClick={() => handleProfileMenuClick('/feedback-management')} sx={{ color: 'text.primary', '&:hover': { bgcolor: (t) => t.palette.custom?.overlay?.active } }}>
                   <ListItemIcon><FeedbackIcon sx={{ color: 'text.secondary' }} fontSize="small" /></ListItemIcon>
-                  <ListItemText>Feedback Management</ListItemText>
+                  <ListItemText>{tr('Feedback Management')}</ListItemText>
                 </MenuItem>
                 <MenuItem onClick={() => handleProfileMenuClick('/inventory')} sx={{ color: 'text.primary', '&:hover': { bgcolor: (t) => t.palette.custom?.overlay?.active } }}>
                   <ListItemIcon><InventoryIcon sx={{ color: 'text.secondary' }} fontSize="small" /></ListItemIcon>
-                  <ListItemText>Inventory</ListItemText>
+                  <ListItemText>{tr('Inventory')}</ListItemText>
                 </MenuItem>
                 <MenuItem onClick={() => handleProfileMenuClick('/ollama-ai-service')} sx={{ color: 'text.primary', '&:hover': { bgcolor: (t) => t.palette.custom?.overlay?.active } }}>
                   <ListItemIcon><AIIcon sx={{ color: 'text.secondary' }} fontSize="small" /></ListItemIcon>
-                  <ListItemText>AI Service Status</ListItemText>
+                  <ListItemText>{tr('AI Service Status')}</ListItemText>
                 </MenuItem>
               </>
             )}
@@ -585,7 +589,7 @@ const Header = () => {
             <Divider sx={{ borderColor: 'divider', my: 0.5 }} />
             <MenuItem onClick={handleLogout} sx={{ color: 'error.main', '&:hover': { bgcolor: (t) => alpha(t.palette.error.main, 0.08) } }}>
               <ListItemIcon><LogoutIcon sx={{ color: 'error.main' }} fontSize="small" /></ListItemIcon>
-              <ListItemText>Logout</ListItemText>
+              <ListItemText>{tr('Logout')}</ListItemText>
             </MenuItem>
           </Menu>
         </Box>
@@ -605,7 +609,7 @@ const Header = () => {
               '&:hover': { borderColor: 'primary.main', color: (t) => (t.palette.mode === 'dark' ? t.palette.primary.light : t.palette.primary.dark), bgcolor: (t) => t.palette.custom?.overlay?.active },
             }}
           >
-            Register
+            {tr('Register')}
           </Button>
           <Button
             variant="contained"
@@ -620,7 +624,7 @@ const Header = () => {
               '&:hover': { bgcolor: 'primary.dark' },
             }}
           >
-            Login
+            {tr('Login')}
           </Button>
         </Box>
       )}
@@ -688,7 +692,7 @@ const Header = () => {
           <TextField
             fullWidth
             size="small"
-            placeholder="Search products..."
+            placeholder={tr('Search products...')}
             value={searchBarQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
             sx={{
@@ -715,52 +719,53 @@ const Header = () => {
 
       <Divider sx={{ borderColor: (t) => t.palette.custom?.border?.subtle ?? t.palette.divider }} />
 
-      <MobileSection title="Learn">
+      <MobileSection title={tr('Learn')}>
+        {/* i18n-ignore */}
         <MobileNavItem to="/owasp-top-10" icon={<SecurityIcon />} label="OWASP Top 10" />
-        <MobileNavItem to="/threat-modeling" icon={<ThreatModelIcon />} label="Threat Modeling" />
+        <MobileNavItem to="/threat-modeling" icon={<ThreatModelIcon />} label={tr('Threat Modeling')} />
       </MobileSection>
 
       {isLoggedIn && (
-        <MobileSection title="Try">
-          <MobileNavItem to="/attacks" icon={<BugReportIcon />} label="Attack Labs" />
-          <MobileNavItem to="/challenges" icon={<ChallengesIcon />} label="Challenges" />
+        <MobileSection title={tr('Try')}>
+          <MobileNavItem to="/attacks" icon={<BugReportIcon />} label={tr('Attack Labs')} />
+          <MobileNavItem to="/challenges" icon={<ChallengesIcon />} label={tr('Challenges')} />
         </MobileSection>
       )}
 
       {isLoggedIn && (
-        <MobileSection title="Console">
+        <MobileSection title={tr('Console')}>
           {ragSystemEnabled && !ragLoading && (
             <MobileNavItem to="/knowledge-base" icon={<LibraryBooksIcon />} label="RAG" />
           )}
           <MobileNavItem to="/mcp" icon={<SecurityIcon />} label="MCP" />
-          <MobileNavItem to="/agent" icon={<AIIcon />} label="Agent" />
+          <MobileNavItem to="/agent" icon={<AIIcon />} label={tr('Agent')} />
         </MobileSection>
       )}
 
-      <MobileSection title="Shop">
-        <MobileNavItem to="/home" icon={<GiftCardIcon />} label="Shop" />
+      <MobileSection title={tr('Shop')}>
+        <MobileNavItem to="/home" icon={<GiftCardIcon />} label={tr('Shop')} />
         {isLoggedIn && (
           <>
             <MobileNavItem to="/cart" icon={
               <Badge badgeContent={cartCount} color="error" sx={{ '& .MuiBadge-badge': { fontSize: '0.6rem', minWidth: 14, height: 14 } }}>
                 <CartIcon />
               </Badge>
-            } label="Cart" />
-            {!isAdmin && <MobileNavItem to="/orders" icon={<ShoppingBagIcon />} label="Orders" />}
-            <MobileNavItem to="/coupons" icon={<CouponIcon />} label="Coupons" />
+            } label={tr('Cart')} />
+            {!isAdmin && <MobileNavItem to="/orders" icon={<ShoppingBagIcon />} label={tr('Orders')} />}
+            <MobileNavItem to="/coupons" icon={<CouponIcon />} label={tr('Coupons')} />
           </>
         )}
       </MobileSection>
 
       {isAdmin && (
-        <MobileSection title="Account">
-          <MobileNavItem to="/admin/assistant" icon={<AIIcon />} label="Admin Assistant" />
-          <MobileNavItem to="/admin-dashboard" icon={<AdminIcon />} label="Dashboard" />
-          <MobileNavItem to="/user-management" icon={<PeopleIcon />} label="User Management" />
-          <MobileNavItem to="/order-management" icon={<OrderManagementIcon />} label="Order Management" />
-          <MobileNavItem to="/feedback-management" icon={<FeedbackIcon />} label="Feedback" />
-          <MobileNavItem to="/inventory" icon={<InventoryIcon />} label="Inventory" />
-          <MobileNavItem to="/ollama-ai-service" icon={<AIIcon />} label="AI Service Status" />
+        <MobileSection title={tr('Account')}>
+          <MobileNavItem to="/admin/assistant" icon={<AIIcon />} label={tr('Admin Assistant')} />
+          <MobileNavItem to="/admin-dashboard" icon={<AdminIcon />} label={tr('Dashboard')} />
+          <MobileNavItem to="/user-management" icon={<PeopleIcon />} label={tr('User Management')} />
+          <MobileNavItem to="/order-management" icon={<OrderManagementIcon />} label={tr('Order Management')} />
+          <MobileNavItem to="/feedback-management" icon={<FeedbackIcon />} label={tr('Feedback')} />
+          <MobileNavItem to="/inventory" icon={<InventoryIcon />} label={tr('Inventory')} />
+          <MobileNavItem to="/ollama-ai-service" icon={<AIIcon />} label={tr('AI Service Status')} />
         </MobileSection>
       )}
 
@@ -770,11 +775,11 @@ const Header = () => {
       <Box sx={{ borderTop: (t) => `1px solid ${t.palette.divider}`, mt: 2 }}>
         {isLoggedIn ? (
           <>
-            <MobileNavItem to="/profile" icon={<AccountCircleIcon />} label={`Profile (${userProfile?.username || 'User'})`} />
+            <MobileNavItem to="/profile" icon={<AccountCircleIcon />} label={tr('Profile ({username})', { username: userProfile?.username || tr('User') })} />
             <ListItem disablePadding>
               <ListItemButton onClick={handleLogout} sx={{ px: 3, py: 1.25, color: 'error.main', '&:hover': { bgcolor: (t) => alpha(t.palette.error.main, 0.06) } }}>
                 <ListItemIcon sx={{ minWidth: 36, color: 'inherit' }}><LogoutIcon /></ListItemIcon>
-                <ListItemText primary="Logout" primaryTypographyProps={{ fontSize: '0.9rem', fontWeight: 500 }} />
+                <ListItemText primary={tr('Logout')} primaryTypographyProps={{ fontSize: '0.9rem', fontWeight: 500 }} />
               </ListItemButton>
             </ListItem>
           </>
@@ -786,7 +791,7 @@ const Header = () => {
               onClick={() => { navigate('/signup'); setMobileOpen(false); }}
               sx={{ color: (t) => (t.palette.mode === 'dark' ? t.palette.text.secondary : t.palette.primary.dark), borderColor: (t) => alpha(t.palette.mode === 'dark' ? t.palette.text.secondary : t.palette.primary.main, 0.4), borderRadius: '8px', textTransform: 'none', fontWeight: 600, '&:hover': { borderColor: 'primary.main', color: (t) => (t.palette.mode === 'dark' ? t.palette.primary.light : t.palette.primary.dark) } }}
             >
-              Register
+              {tr('Register')}
             </Button>
             <Button
               fullWidth
@@ -794,7 +799,7 @@ const Header = () => {
               onClick={() => { navigate('/login'); setMobileOpen(false); }}
               sx={{ bgcolor: 'primary.main', borderRadius: '8px', textTransform: 'none', fontWeight: 600, '&:hover': { bgcolor: 'primary.dark' } }}
             >
-              Login
+              {tr('Login')}
             </Button>
           </Box>
         )}
@@ -821,9 +826,9 @@ const Header = () => {
             <DefenseLevelToggle compact />
             <IconButton
               onClick={() => navigate('/attacks')}
-              aria-label="Attack Labs"
+              aria-label={tr('Attack Labs')}
               sx={{ color: 'text.secondary' }}
-              title="Attack Labs"
+              title={tr('Attack Labs')}
             >
               <BugReportIcon sx={{ fontSize: '1.2rem' }} />
             </IconButton>
@@ -836,13 +841,13 @@ const Header = () => {
             onClick={() => navigate('/admin/assistant')}
             sx={{ px: 1.25, py: 0.4, minWidth: 0 }}
           >
-            Admin Assistant
+            {tr('Admin Assistant')}
           </Button>
         )}
         {showShopTools && (
           <IconButton
             onClick={() => navigate('/cart')}
-            aria-label="Cart"
+            aria-label={tr('Cart')}
             sx={{ color: 'text.secondary', mr: 0.25 }}
           >
             <Badge
@@ -867,7 +872,7 @@ const Header = () => {
             size="small"
             variant="outlined"
             onClick={switchPersona}
-            aria-label={personaName === 'admin' ? 'Switch to Alice' : 'Switch to Admin'}
+            aria-label={personaName === 'admin' ? tr('Switch to Alice') : tr('Switch to Admin')}
             sx={{
               textTransform: 'none',
               fontWeight: 700,
@@ -879,10 +884,10 @@ const Header = () => {
               background: (t) => `linear-gradient(120deg, ${alpha(t.palette.primary.main, 0.28)}, ${alpha(t.palette.secondary.main, 0.16)})`,
             }}
           >
-            {personaName === 'admin' ? 'Alice' : 'Admin'}
+            {personaName === 'admin' ? 'Alice' : tr('Admin')} {/* i18n-ignore */}
           </Button>
         )}
-        <IconButton onClick={() => setMobileOpen(true)} sx={{ color: 'text.primary' }} aria-label="Open menu">
+        <IconButton onClick={() => setMobileOpen(true)} sx={{ color: 'text.primary' }} aria-label={tr('Open menu')}>
           <MenuIcon />
         </IconButton>
       </Box>

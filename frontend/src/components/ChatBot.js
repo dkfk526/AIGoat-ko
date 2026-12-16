@@ -27,6 +27,7 @@ import { useSearch } from '../contexts/SearchContext';
 import { useChat } from '../contexts/ChatContext';
 import { useDefense } from '../contexts/DefenseContext';
 import { getApiUrl } from '../config/api';
+import { tr } from '../i18n';
 
 const chatAnimations = `
   @keyframes bounceDot {
@@ -52,12 +53,12 @@ const chatAnimations = `
 `;
 
 const THINKING_PHRASES = [
-  'Thinking',
-  'Analyzing your question',
-  'Searching knowledge base',
-  'Crafting response',
-  'Reasoning',
-  'Almost there',
+  tr('Thinking'),
+  tr('Analyzing your question'),
+  tr('Searching knowledge base'),
+  tr('Crafting response'),
+  tr('Reasoning'),
+  tr('Almost there'),
 ];
 
 const ChatBot = () => {
@@ -105,7 +106,7 @@ const ChatBot = () => {
     if (prevDefenseLevel.current !== defenseLevel && messages.length > 0) {
       const systemMsg = {
         id: Date.now(),
-        text: `Defense level changed to Level ${defenseLevel} (${levelDetails.name}) ${levelDetails.icon}`,
+        text: tr('Defense level changed to Level {level} ({name}) {icon}', { level: defenseLevel, name: levelDetails.name, icon: levelDetails.icon }),
         sender: 'system',
         timestamp: new Date(),
       };
@@ -164,7 +165,7 @@ const ChatBot = () => {
       setMessages([
         {
           id: 1,
-          text: "Hi! I'm Cracky, your AI assistant. I can help you with products, orders, and more. What can I help you with?",
+          text: tr("Hi! I'm Cracky, your AI assistant. I can help you with products, orders, and more. What can I help you with?"),
           sender: 'bot',
           timestamp: new Date(),
         }
@@ -288,12 +289,12 @@ const ChatBot = () => {
       }
       console.error('Error sending message:', err);
 
-      let errorText = "Sorry, I'm having trouble connecting right now. Please try again later.";
+      let errorText = tr("Sorry, I'm having trouble connecting right now. Please try again later.");
       if (err.message === 'AUTH') {
-        errorText = "Please log in to chat with Cracky. You can use the demo accounts: Alice, Bob, Charlie, or Frank.";
+        errorText = tr('Please log in to chat with Cracky. You can use the demo accounts: Alice, Bob, Charlie, or Frank.');
       }
 
-      setError('Failed to send message. Please try again.');
+      setError(tr('Failed to send message. Please try again.'));
       setMessages(prev => [
         ...prev,
         { id: botMsgId, text: errorText, sender: 'bot', timestamp: new Date() },
@@ -330,7 +331,7 @@ const ChatBot = () => {
       setMessages([
         {
           id: Date.now(),
-          text: "Chat history cleared. Hi! I'm Cracky, your AI assistant. I can help you with products, orders, and more. What can I help you with?",
+          text: tr("Chat history cleared. Hi! I'm Cracky, your AI assistant. I can help you with products, orders, and more. What can I help you with?"),
           sender: 'bot',
           timestamp: new Date(),
         }
@@ -410,7 +411,7 @@ const ChatBot = () => {
                   fontStyle: 'italic',
                 }}
               >
-                Writing
+                {tr('Writing')}
               </Typography>
               <Box
                 component="span"
@@ -451,7 +452,7 @@ const ChatBot = () => {
                       }}
                     >
                       <Typography variant="caption" sx={{ fontWeight: 700 }}>
-                        {cite.verified === false ? 'Unverified citation: ' : ''}
+                        {cite.verified === false ? tr('Unverified citation: ') : ''}
                         {cite.title || cite.chunk_id}
                       </Typography>
                       <Typography variant="caption" sx={{ display: 'block', fontFamily: 'monospace' }}>
@@ -490,10 +491,10 @@ const ChatBot = () => {
             zIndex: 1000,
           }}
         >
-          <Tooltip title="Shop assistant, not the lab" placement="left">
+          <Tooltip title={tr('Shop assistant, not the lab')} placement="left">
             <Fab
               color="primary"
-              aria-label="Shop assistant, not the lab"
+              aria-label={tr('Shop assistant, not the lab')}
               onClick={handleToggleChat}
               sx={{
                 bgcolor: (t) => t.palette.custom?.brand?.primary ?? t.palette.primary.main,
@@ -560,6 +561,7 @@ const ChatBot = () => {
               </Avatar>
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Typography variant="subtitle1" sx={{ color: (t) => t.palette.text.primary, fontWeight: 600, lineHeight: 1.2 }}>
+                  {/* i18n-ignore */}
                   Cracky AI
                 </Typography>
                 <Typography
@@ -571,7 +573,7 @@ const ChatBot = () => {
                     lineHeight: 1.2,
                   }}
                 >
-                  Shop assistant, not the lab
+                  {tr('Shop assistant, not the lab')}
                 </Typography>
               </Box>
               <Chip
@@ -595,7 +597,7 @@ const ChatBot = () => {
                   ml: 0.25,
                   '&:hover': { color: (t) => t.palette.text.primary },
                 }}
-                title={isMinimized ? "Maximize" : "Minimize"}
+                title={isMinimized ? tr('Maximize') : tr('Minimize')}
               >
                 <MinimizeIcon sx={{ fontSize: '1rem' }} />
               </IconButton>
@@ -619,7 +621,7 @@ const ChatBot = () => {
                         '&:hover': { color: (t) => t.palette.error.main, bgcolor: 'transparent' },
                       }}
                     >
-                      Clear chat
+                      {tr('Clear chat')}
                     </Button>
                   </Box>
                   {messages.map((message) => (
@@ -707,7 +709,7 @@ const ChatBot = () => {
                         color="inherit"
                         onClick={stopStream}
                         startIcon={<StopIcon sx={{ fontSize: 16 }} />}
-                        aria-label="Stop generating"
+                        aria-label={tr('Stop generating')}
                         sx={{
                           fontSize: '0.8125rem',
                           textTransform: 'none',
@@ -718,14 +720,14 @@ const ChatBot = () => {
                           color: (t) => t.palette.text.secondary,
                         }}
                       >
-                        Stop
+                        {tr('Stop')}
                       </Button>
                     </Box>
                   )}
                   <TextField
                     fullWidth
                     variant="outlined"
-                    placeholder="Type your message..."
+                    placeholder={tr('Type your message...')}
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
                     onKeyPress={handleKeyPress}

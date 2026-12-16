@@ -14,6 +14,7 @@ import {
 } from '../../data/threatModeling/architecture';
 import { labPath } from '../../utils/taxonomyLinks';
 import { Body, ClaimList, SubHeading } from './labels';
+import { tr } from '../../i18n';
 
 const nodeLabel = (id) => (id.startsWith('zone:') ? `${ZONE_BY_ID[id.slice(5)].label}` : NODE_BY_ID[id]?.label ?? id);
 
@@ -56,8 +57,8 @@ const Shell = forwardRef(({ title, subtitle, chips, onClose, children, testId },
         {chips && <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', mt: 1 }}>{chips}</Box>}
       </Box>
       {onClose && (
-        <Button size="small" onClick={onClose} startIcon={<CloseIcon />} aria-label="Close details" sx={{ flexShrink: 0 }}>
-          Close
+        <Button size="small" onClick={onClose} startIcon={<CloseIcon />} aria-label={tr('Close details')} sx={{ flexShrink: 0 }}>
+          {tr('Close')}
         </Button>
       )}
     </Box>
@@ -76,7 +77,7 @@ Shell.propTypes = {
 
 const FlowButtons = ({ nodeId, onSelectEdge, onSelectNode }) => {
   const flows = EDGES.filter((e) => e.from === nodeId || e.to === nodeId);
-  if (flows.length === 0) return <Body>No drawn flows. See the note on omitted flows in the legend.</Body>;
+  if (flows.length === 0) return <Body>{tr('No drawn flows. See the note on omitted flows in the legend.')}</Body>;
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
       {flows.map((flow) => {
@@ -96,7 +97,7 @@ const FlowButtons = ({ nodeId, onSelectEdge, onSelectNode }) => {
             </Button>
             {!other.startsWith('zone:') && (
               <Button size="small" onClick={() => onSelectNode(other)} sx={{ textTransform: 'none' }}>
-                Open {nodeLabel(other)}
+                {tr('Open {name}', { name: nodeLabel(other) })}
               </Button>
             )}
           </Box>
@@ -129,29 +130,29 @@ const NodeDetailPanel = forwardRef(({ selectedNodeId, selectedEdgeId, onSelectNo
       <Shell
         ref={ref}
         testId="detail-panel"
-        title={`Flow: ${nodeLabel(edge.from)} ${edge.direction === 'both' ? '\u2194' : '\u2192'} ${nodeLabel(edge.to)}`}
+        title={tr('Flow: {from} {arrow} {to}', { from: nodeLabel(edge.from), arrow: edge.direction === 'both' ? '\u2194' : '\u2192', to: nodeLabel(edge.to) })}
         subtitle={FLOW_KINDS[edge.kind].label}
-        chips={boundary ? <Chip size="small" color="warning" variant="outlined" label={`Crosses trust boundary: ${boundary.label}`} /> : null}
+        chips={boundary ? <Chip size="small" color="warning" variant="outlined" label={tr('Crosses trust boundary: {boundary}', { boundary: boundary.label })} /> : null}
         onClose={onClose}
       >
-        <Section title="What flows">
+        <Section title={tr('What flows')}>
           <Body>{edge.detail}</Body>
         </Section>
         {boundary && (
-          <Section title="Why the boundary matters">
+          <Section title={tr('Why the boundary matters')}>
             <Body>{boundary.detail}</Body>
           </Section>
         )}
-        <Section title="Evidence (repo paths)">
+        <Section title={tr('Evidence (repo paths)')}>
           <ChipRow items={edge.evidence} />
         </Section>
         <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
           <Button size="small" variant="outlined" onClick={() => onSelectNode(edge.from)} sx={{ textTransform: 'none' }}>
-            Open {nodeLabel(edge.from)}
+            {tr('Open {name}', { name: nodeLabel(edge.from) })}
           </Button>
           {!edge.to.startsWith('zone:') && (
             <Button size="small" variant="outlined" onClick={() => onSelectNode(edge.to)} sx={{ textTransform: 'none' }}>
-              Open {nodeLabel(edge.to)}
+              {tr('Open {name}', { name: nodeLabel(edge.to) })}
             </Button>
           )}
         </Box>
@@ -161,9 +162,9 @@ const NodeDetailPanel = forwardRef(({ selectedNodeId, selectedEdgeId, onSelectNo
 
   if (selectedNodeId === 'defense') {
     return (
-      <Shell ref={ref} testId="detail-panel" title="Defense pipeline" subtitle="Overlay inside each surface, not a separate service" onClose={onClose}>
+      <Shell ref={ref} testId="detail-panel" title={tr('Defense pipeline')} subtitle={tr('Overlay inside each surface, not a separate service')} onClose={onClose}>
         <Body sx={{ mb: 2 }}>{DEFENSE_OVERLAY.summary}</Body>
-        <SubHeading>Verified implementation facts</SubHeading>
+        <SubHeading>{tr('Verified implementation facts')}</SubHeading>
         <ClaimList claims={DEFENSE_OVERLAY.facts} />
       </Shell>
     );
@@ -183,7 +184,7 @@ const NodeDetailPanel = forwardRef(({ selectedNodeId, selectedEdgeId, onSelectNo
           border: (t) => `1px dashed ${t.palette.custom?.border?.medium ?? t.palette.divider}`,
         }}
       >
-        <Body>Select a component or a flow in the diagram to see its description, responsibilities, data, verified facts, threat hypotheses and items that need validation.</Body>
+        <Body>{tr('Select a component or a flow in the diagram to see its description, responsibilities, data, verified facts, threat hypotheses and items that need validation.')}</Body>
       </Box>
     );
   }
@@ -199,7 +200,7 @@ const NodeDetailPanel = forwardRef(({ selectedNodeId, selectedEdgeId, onSelectNo
       chips={(
         <>
           <Chip size="small" label={NODE_STATUS[node.status].label} color={node.status === 'confirmed' ? 'success' : 'default'} variant={node.status === 'confirmed' ? 'filled' : 'outlined'} />
-          {node.attackSurface && <Chip size="small" color="warning" variant="outlined" label="Attack surface" />}
+          {node.attackSurface && <Chip size="small" color="warning" variant="outlined" label={tr('Attack surface')} />}
           <Chip size="small" variant="outlined" label={zone.label} />
         </>
       )}
@@ -207,28 +208,28 @@ const NodeDetailPanel = forwardRef(({ selectedNodeId, selectedEdgeId, onSelectNo
       <Body sx={{ mb: 2 }}>{node.summary}</Body>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }, gap: { xs: 0, md: 3 } }}>
         <Box>
-          <Section title="Responsibilities">
+          <Section title={tr('Responsibilities')}>
             <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
               {node.responsibilities.map((r) => <Typography key={r} component="li" sx={{ fontSize: '0.9375rem', lineHeight: 1.55 }}>{r}</Typography>)}
             </Box>
           </Section>
-          <Section title="Data handled"><ChipRow items={node.data} /></Section>
-          <Section title="Threat categories to consider (STRIDE starting points, analytical)"><ChipRow items={node.threatCategories} /></Section>
-          <Section title="Flows">
+          <Section title={tr('Data handled')}><ChipRow items={node.data} /></Section>
+          <Section title={tr('Threat categories to consider (STRIDE starting points, analytical)')}><ChipRow items={node.threatCategories} /></Section>
+          <Section title={tr('Flows')}>
             <FlowButtons nodeId={node.id} onSelectEdge={onSelectEdge} onSelectNode={onSelectNode} />
           </Section>
-          {node.labs.length > 0 && <Section title="Related labs"><LabLinks ids={node.labs} /></Section>}
-          <Section title="Evidence (repo paths)"><ChipRow items={node.evidence} /></Section>
+          {node.labs.length > 0 && <Section title={tr('Related labs')}><LabLinks ids={node.labs} /></Section>}
+          <Section title={tr('Evidence (repo paths)')}><ChipRow items={node.evidence} /></Section>
         </Box>
         <Box>
-          <Section title="Verified implementation facts">
-            <ClaimList claims={node.facts} empty="None recorded." />
+          <Section title={tr('Verified implementation facts')}>
+            <ClaimList claims={node.facts} empty={tr('None recorded.')} />
           </Section>
-          <Section title="Threat hypotheses (derived from the architecture, not confirmed)">
-            <ClaimList claims={node.hypotheses} empty="None recorded." />
+          <Section title={tr('Threat hypotheses (derived from the architecture, not confirmed)')}>
+            <ClaimList claims={node.hypotheses} empty={tr('None recorded.')} />
           </Section>
-          <Section title="Potential weaknesses that need validation">
-            <ClaimList claims={node.toValidate} empty="None recorded." />
+          <Section title={tr('Potential weaknesses that need validation')}>
+            <ClaimList claims={node.toValidate} empty={tr('None recorded.')} />
           </Section>
         </Box>
       </Box>

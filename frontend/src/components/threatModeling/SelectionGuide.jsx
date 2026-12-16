@@ -3,6 +3,7 @@ import { Box, Chip, Typography } from '@mui/material';
 import { SELECTION_GUIDE } from '../../data/threatModeling/selectionGuide';
 import { FRAMEWORK_BY_ID, FRAMEWORK_CATEGORIES } from '../../data/threatModeling/frameworks';
 import { Body, FlagChip, SubHeading } from './labels';
+import { tr } from '../../i18n';
 
 const SelectionGuide = () => {
   const [selectedId, setSelectedId] = useState(SELECTION_GUIDE[0].id);
@@ -12,10 +13,10 @@ const SelectionGuide = () => {
   return (
     <Box>
       <Body sx={{ mb: 2 }}>
-        Pick the situation that is closest to yours. These are starting recommendations, not rigid rules: most real analyses combine a method with one or two knowledge sources.
+        {tr('Pick the situation that is closest to yours. These are starting recommendations, not rigid rules: most real analyses combine a method with one or two knowledge sources.')}
       </Body>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 5fr) minmax(0, 7fr)' }, gap: 2 }}>
-        <Box role="radiogroup" aria-label="Your situation" sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+        <Box role="radiogroup" aria-label={tr('Your situation')} sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
           {SELECTION_GUIDE.map((item) => {
             const active = item.id === selectedId;
             return (
@@ -58,22 +59,22 @@ const SelectionGuide = () => {
             alignSelf: 'start',
           }}
         >
-          <SubHeading>Primary recommendation</SubHeading>
+          <SubHeading>{tr('Primary recommendation')}</SubHeading>
           <Typography component="h3" data-testid="guide-primary" sx={{ fontWeight: 700, fontSize: '1.125rem' }}>{primary.name}</Typography>
           <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', my: 1 }}>
             <Chip size="small" color="primary" variant="outlined" label={FRAMEWORK_CATEGORIES[primary.category].label} />
             <FlagChip flag="analytical" />
           </Box>
           <Box sx={{ mt: 1.5 }}>
-            <SubHeading>Why it fits</SubHeading>
+            <SubHeading>{tr('Why it fits')}</SubHeading>
             <Body>{entry.why}</Body>
           </Box>
           <Box sx={{ mt: 1.5 }}>
-            <SubHeading>What it uncovers</SubHeading>
+            <SubHeading>{tr('What it uncovers')}</SubHeading>
             <Body>{entry.uncovers}</Body>
           </Box>
           <Box sx={{ mt: 1.5 }}>
-            <SubHeading>Add this perspective</SubHeading>
+            <SubHeading>{tr('Add this perspective')}</SubHeading>
             <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', mb: 0.75 }} data-testid="guide-complementary">
               {entry.complementary.map((id) => <Chip key={id} size="small" variant="outlined" label={FRAMEWORK_BY_ID[id].name} />)}
             </Box>

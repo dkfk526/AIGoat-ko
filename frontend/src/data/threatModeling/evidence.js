@@ -13,38 +13,40 @@
  *                       code, not a confirmed exploitable flaw).
  */
 
+import { tr } from '../../i18n';
+
 export const EVIDENCE_CLASSES = ['verified', 'hypothesis', 'needs-validation'];
 
 export const EVIDENCE_META = {
   verified: {
-    label: 'Verified in repo',
-    short: 'Verified',
-    description: 'Supported by code or configuration. A repo path is cited.',
+    label: tr('Verified in repo'),
+    short: tr('Verified'),
+    description: tr('Supported by code or configuration. A repo path is cited.'),
   },
   hypothesis: {
-    label: 'Threat hypothesis',
-    short: 'Hypothesis',
-    description: 'Derived from the architecture. Not confirmed by a test.',
+    label: tr('Threat hypothesis'),
+    short: tr('Hypothesis'),
+    description: tr('Derived from the architecture. Not confirmed by a test.'),
   },
   'needs-validation': {
-    label: 'Needs validation',
-    short: 'Validate',
-    description: 'A potential weakness that must be tested before it is called a finding.',
+    label: tr('Needs validation'),
+    short: tr('Validate'),
+    description: tr('A potential weakness that must be tested before it is called a finding.'),
   },
 };
 
 export const FLAG_META = {
   byDesign: {
-    label: 'By design (training lab)',
-    description: 'An intentional teaching weakness. It is the product, not a bug.',
+    label: tr('By design (training lab)'),
+    description: tr('An intentional teaching weakness. It is the product, not a bug.'),
   },
   absence: {
-    label: 'No control found in repo',
-    description: 'A verified absence of code. It is not proof of an exploitable flaw.',
+    label: tr('No control found in repo'),
+    description: tr('A verified absence of code. It is not proof of an exploitable flaw.'),
   },
   analytical: {
-    label: 'Analytical recommendation',
-    description: 'AIGoat teaching commentary. Not an official framework mapping.',
+    label: tr('Analytical recommendation'),
+    description: tr('AIGoat teaching commentary. Not an official framework mapping.'),
   },
 };
 

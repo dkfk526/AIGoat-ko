@@ -17,33 +17,34 @@ import HubRail, { RailPanel } from './common/HubRail';
 import { chipSx, inset, meta, panel, sectionTitle } from './common/panelStyles';
 import { attacksRiskPath, attacksSurfacePath } from '../utils/taxonomyLinks';
 import { DEFAULT_FRAMEWORK, sortFrameworks } from '../utils/frameworkOrder';
+import { tr } from '../i18n';
 
 const LLM_2025_TO_2026 = [
-  { tag: 'Unchanged', hue: 'default', code: 'LLM01', title: 'Prompt Injection', note: 'same title and rank' },
-  { tag: 'Unchanged', hue: 'default', code: 'LLM02', title: 'Sensitive Information Disclosure', note: 'same title and rank' },
-  { tag: 'Moved up', hue: 'warning', code: 'LLM03', title: 'Excessive Agency', note: 'was LLM06' },
-  { tag: 'Moved down', hue: 'info', code: 'LLM04', title: 'Supply Chain', note: 'was LLM03' },
-  { tag: 'Moved down', hue: 'info', code: 'LLM05', title: 'Data and Model Poisoning', note: 'was LLM04' },
-  { tag: 'Moved up', hue: 'warning', code: 'LLM06', title: 'Unbounded Consumption', note: 'was LLM10' },
-  { tag: 'Moved up', hue: 'warning', code: 'LLM07', title: 'Misinformation', note: 'was LLM09' },
-  { tag: 'Renamed', hue: 'secondary', code: 'LLM08', title: 'Hidden Context Exposure', note: 'was LLM07 System Prompt Leakage' },
-  { tag: 'Moved down', hue: 'info', code: 'LLM09', title: 'Vector and Embedding Weaknesses', note: 'was LLM08' },
-  { tag: 'Moved down', hue: 'info', code: 'LLM10', title: 'Improper Output Handling', note: 'was LLM05' },
+  { tag: tr('Unchanged'), hue: 'default', code: 'LLM01', title: tr('Prompt Injection'), note: tr('same title and rank') },
+  { tag: tr('Unchanged'), hue: 'default', code: 'LLM02', title: tr('Sensitive Information Disclosure'), note: tr('same title and rank') },
+  { tag: tr('Moved up'), hue: 'warning', code: 'LLM03', title: tr('Excessive Agency'), note: tr('was {code}', { code: 'LLM06' }) },
+  { tag: tr('Moved down'), hue: 'info', code: 'LLM04', title: tr('Supply Chain'), note: tr('was {code}', { code: 'LLM03' }) },
+  { tag: tr('Moved down'), hue: 'info', code: 'LLM05', title: tr('Data and Model Poisoning'), note: tr('was {code}', { code: 'LLM04' }) },
+  { tag: tr('Moved up'), hue: 'warning', code: 'LLM06', title: tr('Unbounded Consumption'), note: tr('was {code}', { code: 'LLM10' }) },
+  { tag: tr('Moved up'), hue: 'warning', code: 'LLM07', title: tr('Misinformation'), note: tr('was {code}', { code: 'LLM09' }) },
+  { tag: tr('Renamed'), hue: 'secondary', code: 'LLM08', title: tr('Hidden Context Exposure'), note: tr('was LLM07 System Prompt Leakage') },
+  { tag: tr('Moved down'), hue: 'info', code: 'LLM09', title: tr('Vector and Embedding Weaknesses'), note: tr('was {code}', { code: 'LLM08' }) },
+  { tag: tr('Moved down'), hue: 'info', code: 'LLM10', title: tr('Improper Output Handling'), note: tr('was {code}', { code: 'LLM05' }) },
 ];
 
 const FRAMEWORK_STEPS = [
-  'Pick a framework. The same technique can appear under more than one list.',
-  'Open a risk to read its summary and see the labs and challenges mapped to it.',
-  'Use Try in Attack Lab to practice that risk against the model.',
+  tr('Pick a framework. The same technique can appear under more than one list.'),
+  tr('Open a risk to read its summary and see the labs and challenges mapped to it.'),
+  tr('Use Try in Attack Lab to practice that risk against the model.'),
 ];
 
 const FRAMEWORK_FLOW = {
-  caption: 'AIGoat maps its labs and challenges to these lists. The notes are teaching commentary, not official explanations.',
+  caption: tr('AIGoat maps its labs and challenges to these lists. The notes are teaching commentary, not official explanations.'),
   steps: [
-    { title: 'Framework', detail: 'an OWASP list' },
-    { title: 'Risk', detail: 'one entry, one code', accent: true },
-    { title: 'Lab', detail: 'hands-on, per defense level' },
-    { title: 'Challenge', detail: 'scored with a flag', warn: true },
+    { title: tr('Framework'), detail: tr('an OWASP list') },
+    { title: tr('Risk'), detail: tr('one entry, one code'), accent: true },
+    { title: tr('Lab'), detail: tr('hands-on, per defense level') },
+    { title: tr('Challenge'), detail: tr('scored with a flag'), warn: true },
   ],
 };
 
@@ -72,7 +73,7 @@ const FrameworkTabs = ({ frameworks, selectedId, onSelect }) => {
   return (
     <Box
       role="tablist"
-      aria-label="Security frameworks"
+      aria-label={tr('Security frameworks')}
       onKeyDown={handleKeyDown}
       sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, mb: 1.5 }}
     >
@@ -181,9 +182,9 @@ const OwaspTop10Page = () => {
       <Container maxWidth="xl">
         <Box sx={{ maxWidth: 1560, mx: 'auto' }}>
           <HubHero
-            eyebrow="Frameworks"
-            title="AI Security Frameworks"
-            description="Educational taxonomies that AIGoat maps labs and challenges to. Switch frameworks to see how the same techniques appear under different lists."
+            eyebrow={tr('Frameworks')}
+            title={tr('AI Security Frameworks')}
+            description={tr('Educational taxonomies that AIGoat maps labs and challenges to. Switch frameworks to see how the same techniques appear under different lists.')}
             steps={FRAMEWORK_STEPS}
             flow={FRAMEWORK_FLOW}
             actions={(
@@ -195,7 +196,7 @@ const OwaspTop10Page = () => {
                   onClick={() => navigate('/attacks')}
                   sx={{ ...heroButtonSx, fontWeight: 700 }}
                 >
-                  Launch Attack Labs
+                  {tr('Launch Attack Labs')}
                 </Button>
                 <Button
                   variant="outlined"
@@ -207,7 +208,7 @@ const OwaspTop10Page = () => {
                   rel="noopener noreferrer"
                   sx={heroButtonSx}
                 >
-                  Official list
+                  {tr('Official list')}
                 </Button>
                 <Button
                   variant="outlined"
@@ -216,7 +217,7 @@ const OwaspTop10Page = () => {
                   onClick={() => navigate('/threat-modeling')}
                   sx={heroButtonSx}
                 >
-                  Threat modeling
+                  {tr('Threat modeling')}
                 </Button>
                 <Button
                   variant="outlined"
@@ -228,6 +229,7 @@ const OwaspTop10Page = () => {
                   rel="noopener noreferrer"
                   sx={heroButtonSx}
                 >
+                  {/* i18n-ignore */}
                   OWASP Gen AI Project
                 </Button>
               </>
@@ -238,9 +240,9 @@ const OwaspTop10Page = () => {
             <Alert
               severity="error"
               sx={{ mb: 2 }}
-              action={<Button color="inherit" size="small" onClick={() => { refetchList(); refetchDetail(); }}>Retry</Button>}
+              action={<Button color="inherit" size="small" onClick={() => { refetchList(); refetchDetail(); }}>{tr('Retry')}</Button>}
             >
-              Could not load this framework. Check that the API is running.
+              {tr('Could not load this framework. Check that the API is running.')}
             </Alert>
           )}
 
@@ -253,7 +255,7 @@ const OwaspTop10Page = () => {
             }}
           >
             <Box sx={{ ...panel, p: 2, minWidth: 0 }}>
-              <Typography component="h2" sx={{ ...sectionTitle, mb: 1 }}>Risks</Typography>
+              <Typography component="h2" sx={{ ...sectionTitle, mb: 1 }}>{tr('Risks')}</Typography>
 
               {listLoading && !frameworks.length && (
                 <Box sx={{ display: 'flex', gap: 1, mb: 1.5 }}>
@@ -270,10 +272,10 @@ const OwaspTop10Page = () => {
               <TextField
                 size="small"
                 fullWidth
-                placeholder="Filter by code, title, or summary"
+                placeholder={tr('Filter by code, title, or summary')}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                inputProps={{ 'aria-label': 'Filter risks' }}
+                inputProps={{ 'aria-label': tr('Filter risks') }}
                 sx={{ mb: 1.5 }}
               />
 
@@ -287,8 +289,8 @@ const OwaspTop10Page = () => {
 
               {!loading && framework && filteredRisks.length === 0 && (
                 <EmptyState
-                  title="No risks match"
-                  description={query ? 'Try a different filter.' : 'This framework has no risks yet.'}
+                  title={tr('No risks match')}
+                  description={query ? tr('Try a different filter.') : tr('This framework has no risks yet.')}
                 />
               )}
 
@@ -317,10 +319,10 @@ const OwaspTop10Page = () => {
                         {risk.title}
                       </Typography>
                       <Typography sx={{ ...meta, mr: 1 }}>
-                        {(risk.lab_ids || []).length} labs
-                        {risk.writeup ? ' · writeup' : ''}
+                        {tr('{count} labs', { count: (risk.lab_ids || []).length })}
+                        {risk.writeup ? ` · ${tr('writeup')}` : ''}
                         {' · '}
-                        {(risk.challenge_ids || []).length} challenges
+                        {tr('{count} challenges', { count: (risk.challenge_ids || []).length })}
                       </Typography>
                     </AccordionSummary>
                     <AccordionDetails sx={{ px: 1.5, pb: 1.5, pt: 0 }}>
@@ -349,7 +351,7 @@ const OwaspTop10Page = () => {
                             onClick={() => navigate(`/owasp-top-10/${framework.id}/${risk.code}`)}
                             sx={riskButtonSx}
                           >
-                            View risk
+                            {tr('View risk')}
                           </Button>
                           {(risk.lab_ids || []).length > 0 && (
                             <Button
@@ -359,7 +361,7 @@ const OwaspTop10Page = () => {
                               onClick={() => navigate(attacksRiskPath(framework.id, risk.code))}
                               sx={riskButtonSx}
                             >
-                              Try in Attack Lab
+                              {tr('Try in Attack Lab')}
                             </Button>
                           )}
                         </Box>
@@ -370,7 +372,7 @@ const OwaspTop10Page = () => {
               </Box>
             </Box>
 
-            <HubRail label="Framework details">
+            <HubRail label={tr('Framework details')}>
               {framework && (
                 <Box sx={panel}>
                   <Typography component="h2" sx={sectionTitle}>{framework.name}</Typography>
@@ -378,7 +380,7 @@ const OwaspTop10Page = () => {
                     v{framework.version}
                     {framework.status ? ` · ${framework.status}` : ''}
                     {framework.publisher ? ` · ${framework.publisher}` : ''}
-                    {` · ${framework.risks?.length || 0} risks`}
+                    {` · ${tr('{count} risks', { count: framework.risks?.length || 0 })}`}
                   </Typography>
                   {(framework.status === 'beta' || framework.status === 'draft') && framework.maturity_note && (
                     <Alert severity="warning" role="note" sx={{ mb: 1 }}>
@@ -389,33 +391,31 @@ const OwaspTop10Page = () => {
                     {framework.attribution}
                   </Typography>
                   <Typography sx={{ ...meta, mt: 1 }}>
-                    Source licence: {framework.source_license}
+                    {tr('Source licence: {license}', { license: framework.source_license })}
                   </Typography>
                   {framework.id === 'owasp-mcp-2025' && (
                     <Button component={RouterLink} to="/mcp" size="small" sx={{ mt: 1, textTransform: 'none' }}>
-                      Practice on the MCP page
+                      {tr('Practice on the MCP page')}
                     </Button>
                   )}
                   {framework.id === 'owasp-agentic-2026' && (
                     <Button component={RouterLink} to="/agent" size="small" sx={{ mt: 1, textTransform: 'none' }}>
-                      Practice on the Agent page
+                      {tr('Practice on the Agent page')}
                     </Button>
                   )}
                 </Box>
               )}
 
               {selectedId === 'owasp-llm-2026' && (
-                <RailPanel title="What changed from 2025 to 2026">
+                <RailPanel title={tr('What changed from 2025 to 2026')}>
                   <Typography sx={{ ...meta, mt: 0.25, mb: 1 }}>
-                    OWASP re-ranked the LLM Top 10 for 2026 as agents, tools, and retrieval moved from side channels
-                    to the default architecture. AIGoat maps labs to the 2026 list only. Titles below are OWASP labels;
-                    the notes are AIGoat teaching commentary, not the official explanations.
+                    {tr('OWASP re-ranked the LLM Top 10 for 2026 as agents, tools, and retrieval moved from side channels to the default architecture. AIGoat maps labs to the 2026 list only. Titles below are OWASP labels; the notes are AIGoat teaching commentary, not the official explanations.')}
                   </Typography>
                   <Box component="ul" sx={{ m: 0, pl: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 0.75 }}>
                     {LLM_2025_TO_2026.map((row) => <ChangeRow key={row.code} row={row} />)}
                   </Box>
                   <Typography sx={{ ...meta, mt: 1.25 }}>
-                    Nothing was added or removed. Agent-specific risks moved to the Agentic Applications list.
+                    {tr('Nothing was added or removed. Agent-specific risks moved to the Agentic Applications list.')}
                   </Typography>
                 </RailPanel>
               )}

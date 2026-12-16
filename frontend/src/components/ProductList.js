@@ -40,6 +40,36 @@ import { StartHerePanel } from './common';
 import ReleaseVersion from './common/ReleaseVersion';
 import TrainingOffer from './common/TrainingOffer';
 import { formatUsd } from '../utils/money';
+import { tr } from '../i18n';
+
+// 템플릿의 {a} 같은 자리를 React 노드로 바꿔 끼운다 (한국어 어순 유지용).
+const renderRich = (template, nodes) => template.split(/(\{\w+\})/).map((part, i) => {
+  const m = part.match(/^\{(\w+)\}$/);
+  return m && nodes[m[1]] !== undefined
+    ? <React.Fragment key={i}>{nodes[m[1]]}</React.Fragment>
+    : <React.Fragment key={i}>{part}</React.Fragment>;
+});
+
+// 화면 표시용 카테고리 이름 (필터 로직은 영어 키를 그대로 쓴다)
+const CATEGORY_LABELS = {
+  'T-Shirts': tr('T-Shirts'),
+  Hoodies: tr('Hoodies'),
+  Drinkware: tr('Drinkware'),
+  Stickers: tr('Stickers'),
+  Posters: tr('Posters'),
+  Headwear: tr('Headwear'),
+  Accessories: tr('Accessories'),
+  Other: tr('Other'),
+};
+const categoryLabel = (c) => CATEGORY_LABELS[c] || c;
+
+const AVAILABILITY_LABELS = {
+  in_stock: tr('In Stock'),
+  low_stock: tr('Low Stock'),
+  out_of_stock: tr('Out of Stock'),
+};
+
+const AUTHOR_NODES = { a: <strong>Farooq</strong>, b: <strong>Nal</strong> }; // i18n-ignore
 
 const HeroSection = () => {
   const navigate = useNavigate();
@@ -84,7 +114,7 @@ const HeroSection = () => {
             fontSize: isMobile ? '1.85rem' : '2.6rem',
           }}
         >
-          Welcome to{' '}
+          {tr('Welcome to')}{' '}
           <Box component="span" sx={{
             background: isDark
               ? 'linear-gradient(135deg, #818cf8, #6366f1, #a78bfa)'
@@ -92,6 +122,7 @@ const HeroSection = () => {
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
           }}>
+            {/* i18n-ignore */}
             AI Goat Shop
           </Box>
           <ReleaseVersion
@@ -115,8 +146,7 @@ const HeroSection = () => {
             fontSize: '0.95rem',
           }}
         >
-          One stop for all your AI security learning. Your hands-on lab for LLM, RAG, MCP, and agentic security. Attack and defend
-          AI systems through real-world exercises mapped to the OWASP Top 10 for LLM, MCP, and Agentic Applications.
+          {tr('One stop for all your AI security learning. Your hands-on lab for LLM, RAG, MCP, and agentic security. Attack and defend AI systems through real-world exercises mapped to the OWASP Top 10 for LLM, MCP, and Agentic Applications.')}
         </Typography>
         {/* Vulnerable app warning */}
         <Box
@@ -134,7 +164,10 @@ const HeroSection = () => {
         >
           <WarningIcon sx={{ color: '#f59e0b', fontSize: '1.1rem', mt: 0.15, flexShrink: 0 }} />
           <Typography variant="body2" sx={{ color: isDark ? '#fbbf24' : '#b45309', fontSize: '0.76rem', lineHeight: 1.5 }}>
-            This is a <strong>deliberately vulnerable</strong> application designed for learning AI/LLM security. Do not deploy in production or expose to untrusted networks.
+            {renderRich(
+              tr('This is a {strong} application designed for learning AI/LLM security. Do not deploy in production or expose to untrusted networks.'),
+              { strong: <strong>{tr('deliberately vulnerable')}</strong> },
+            )}
           </Typography>
         </Box>
         {/* Action buttons */}
@@ -150,7 +183,7 @@ const HeroSection = () => {
                 '&:hover': { bgcolor: (t) => t.palette.primary.dark },
               }}
             >
-              Get Started
+              {tr('Get Started')}
             </Button>
           ) : !isLearner ? (
             <Button
@@ -163,7 +196,7 @@ const HeroSection = () => {
                 '&:hover': { bgcolor: (t) => t.palette.primary.dark },
               }}
             >
-              Browse products
+              {tr('Browse products')}
             </Button>
           ) : (
             <>
@@ -177,7 +210,7 @@ const HeroSection = () => {
                   '&:hover': { bgcolor: (t) => t.palette.primary.dark },
                 }}
               >
-                Start the Challenges
+                {tr('Start the Challenges')}
               </Button>
               <Button
                 variant="outlined"
@@ -190,7 +223,7 @@ const HeroSection = () => {
                   '&:hover': { borderColor: (t) => t.palette.custom?.brand?.primary ?? t.palette.primary.main, bgcolor: (t) => t.palette.custom?.overlay?.active ?? t.palette.action.hover },
                 }}
               >
-                Browse products
+                {tr('Browse products')}
               </Button>
             </>
           )}
@@ -205,6 +238,7 @@ const HeroSection = () => {
               '&:hover': { borderColor: (t) => t.palette.custom?.brand?.primary ?? t.palette.primary.main, bgcolor: (t) => t.palette.custom?.overlay?.active ?? t.palette.action.hover },
             }}
           >
+            {/* i18n-ignore */}
             OWASP Top 10
           </Button>
           <Button
@@ -218,16 +252,16 @@ const HeroSection = () => {
               '&:hover': { borderColor: (t) => t.palette.custom?.brand?.primary ?? t.palette.primary.main, bgcolor: (t) => t.palette.custom?.overlay?.active ?? t.palette.action.hover },
             }}
           >
-            Attack Labs
+            {tr('Attack Labs')}
           </Button>
         </Box>
 
         {/* Platform stats */}
         <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mb: 1.5 }}>
           {[
-            { icon: <BugReportIcon sx={{ fontSize: '0.8rem' }} />, label: '30 Attack Labs', color: isDark ? '#fb923c' : '#ea580c' },
-            { icon: <ShieldIcon sx={{ fontSize: '0.8rem' }} />, label: '9 CTF Challenges', color: isDark ? '#f87171' : '#dc2626' },
-            { icon: <VerifiedIcon sx={{ fontSize: '0.8rem' }} />, label: '3 Defense Levels', color: isDark ? '#4ade80' : '#16a34a' },
+            { icon: <BugReportIcon sx={{ fontSize: '0.8rem' }} />, label: tr('30 Attack Labs'), color: isDark ? '#fb923c' : '#ea580c' },
+            { icon: <ShieldIcon sx={{ fontSize: '0.8rem' }} />, label: tr('9 CTF Challenges'), color: isDark ? '#f87171' : '#dc2626' },
+            { icon: <VerifiedIcon sx={{ fontSize: '0.8rem' }} />, label: tr('3 Defense Levels'), color: isDark ? '#4ade80' : '#16a34a' },
           ].map((stat) => (
             <Box key={stat.label} sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: stat.color, fontSize: '0.68rem', fontWeight: 600 }}>
               {stat.icon}
@@ -238,7 +272,7 @@ const HeroSection = () => {
 
         {/* Built by credit */}
         <Typography variant="caption" sx={{ color: isDark ? '#64748b' : '#94a3b8', fontSize: '0.65rem', display: 'block' }}>
-          Built &amp; maintained by <strong>Farooq</strong> and <strong>Nal</strong>.
+          {renderRich(tr('Built & maintained by {a} and {b}.'), AUTHOR_NODES)}
         </Typography>
         <TrainingOffer />
       </Box>
@@ -360,10 +394,10 @@ const HeroSection = () => {
 };
 
 const SORT_OPTIONS = [
-  { value: 'newest', label: 'Newest' },
-  { value: 'price_asc', label: 'Price: Low to High' },
-  { value: 'price_desc', label: 'Price: High to Low' },
-  { value: 'rating', label: 'Rating' },
+  { value: 'newest', label: tr('Newest') },
+  { value: 'price_asc', label: tr('Price: Low to High') },
+  { value: 'price_desc', label: tr('Price: High to Low') },
+  { value: 'rating', label: tr('Rating') },
 ];
 
 const ProductList = () => {
@@ -582,7 +616,7 @@ const ProductList = () => {
       });
 
       const addedProduct = products.find(p => p.id === productId);
-      setCartSnackbar({ open: true, name: addedProduct?.name || 'Product' });
+      setCartSnackbar({ open: true, name: addedProduct?.name || tr('Product') });
       window.dispatchEvent(new CustomEvent('cartUpdated'));
     } catch (error) {
       console.error('Error adding to cart:', error);
@@ -619,7 +653,7 @@ const ProductList = () => {
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           <Typography variant="h5" sx={{ fontWeight: 700, letterSpacing: '-0.02em', color: (t) => t.palette.custom?.text?.heading ?? 'text.primary' }}>
-            Our Products
+            {tr('Our Products')}
           </Typography>
           <Chip
             label={loading ? '...' : filteredProducts.length}
@@ -643,7 +677,7 @@ const ProductList = () => {
             }}
             variant={showFilters ? 'outlined' : 'text'}
           >
-            Filters
+            {tr('Filters')}
           </Button>
           <FormControl size="small" sx={{ minWidth: 150 }}>
             <Select
@@ -671,19 +705,19 @@ const ProductList = () => {
             <Chip label={`"${filters.searchQuery}"`} size="small" onDelete={() => { setFilters(prev => ({ ...prev, searchQuery: '' })); setSearchBarQuery(''); }} />
           )}
           {filters.categories.map(c => (
-            <Chip key={c} label={c} size="small" onDelete={() => handleCategoryChange(c)} />
+            <Chip key={c} label={categoryLabel(c)} size="small" onDelete={() => handleCategoryChange(c)} />
           ))}
           {filters.minRating > 0 && (
-            <Chip label={`${filters.minRating}+ stars`} size="small" onDelete={() => setFilters(prev => ({ ...prev, minRating: 0 }))} />
+            <Chip label={tr('{rating}+ stars', { rating: filters.minRating })} size="small" onDelete={() => setFilters(prev => ({ ...prev, minRating: 0 }))} />
           )}
           {filters.hasReviews && (
-            <Chip label="Has reviews" size="small" onDelete={() => setFilters(prev => ({ ...prev, hasReviews: false }))} />
+            <Chip label={tr('Has reviews')} size="small" onDelete={() => setFilters(prev => ({ ...prev, hasReviews: false }))} />
           )}
           {filters.availability !== 'all' && (
-            <Chip label={filters.availability.replace('_', ' ')} size="small" onDelete={() => setFilters(prev => ({ ...prev, availability: 'all' }))} />
+            <Chip label={AVAILABILITY_LABELS[filters.availability] || filters.availability.replace('_', ' ')} size="small" onDelete={() => setFilters(prev => ({ ...prev, availability: 'all' }))} />
           )}
           <Button size="small" onClick={clearAllFilters} sx={{ textTransform: 'none', fontSize: '0.72rem', color: (t) => t.palette.custom?.text?.muted ?? 'text.secondary' }}>
-            Clear all
+            {tr('Clear all')}
           </Button>
         </Box>
       )}
@@ -718,7 +752,7 @@ const ProductList = () => {
               <TextField
                 fullWidth
                 size="small"
-                placeholder="Search..."
+                placeholder={tr('Search...')}
                 value={filters.searchQuery}
                 onChange={handleSearchChange}
                 sx={{ mb: 2, '& .MuiInputBase-root': { fontSize: '0.8rem', borderRadius: '8px' } }}
@@ -726,7 +760,7 @@ const ProductList = () => {
 
               {/* Categories */}
               <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: (t) => t.palette.custom?.text?.muted ?? 'text.secondary', mb: 1, display: 'block' }}>
-                Categories
+                {tr('Categories')}
               </Typography>
               <Box sx={{ mb: 2 }}>
                 {getCategories().map((category) => (
@@ -742,7 +776,7 @@ const ProductList = () => {
                     }}
                   >
                     <Typography variant="body2" sx={{ fontSize: '0.78rem', fontWeight: filters.categories.includes(category) ? 600 : 400, color: (t) => filters.categories.includes(category) ? (t.palette.custom?.text?.accent ?? t.palette.primary.main) : (t.palette.custom?.text?.body ?? 'text.primary') }}>
-                      {category}
+                      {categoryLabel(category)}
                     </Typography>
                     <Typography variant="caption" sx={{ color: (t) => t.palette.custom?.text?.muted ?? 'text.secondary', fontSize: '0.68rem' }}>
                       {products.filter(p => getProductCategory(p.name) === category).length}
@@ -753,7 +787,7 @@ const ProductList = () => {
 
               {/* Price Range */}
               <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: (t) => t.palette.custom?.text?.muted ?? 'text.secondary', mb: 0.5, display: 'block' }}>
-                Price
+                {tr('Price')}
               </Typography>
               <Box sx={{ px: 1, mb: 2 }}>
                 <Typography variant="caption" sx={{ color: (t) => t.palette.custom?.text?.body ?? 'text.primary', fontSize: '0.72rem' }}>
@@ -772,7 +806,7 @@ const ProductList = () => {
 
               {/* Rating */}
               <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: (t) => t.palette.custom?.text?.muted ?? 'text.secondary', mb: 0.5, display: 'block' }}>
-                Rating
+                {tr('Rating')}
               </Typography>
               <Box sx={{ px: 1, mb: 2 }}>
                 <Slider
@@ -783,14 +817,14 @@ const ProductList = () => {
                   max={5}
                   step={0.5}
                   size="small"
-                  marks={[{ value: 0, label: 'Any' }, { value: 5, label: '5★' }]}
+                  marks={[{ value: 0, label: tr('Any') }, { value: 5, label: '5★' }]}
                   sx={{ '& .MuiSlider-markLabel': { fontSize: '0.65rem' } }}
                 />
               </Box>
 
               {/* Availability */}
               <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: (t) => t.palette.custom?.text?.muted ?? 'text.secondary', mb: 0.5, display: 'block' }}>
-                Availability
+                {tr('Availability')}
               </Typography>
               <FormControl fullWidth size="small">
                 <Select
@@ -799,10 +833,10 @@ const ProductList = () => {
                   displayEmpty
                   sx={{ fontSize: '0.78rem', borderRadius: '8px', '& .MuiSelect-select': { py: 0.6 } }}
                 >
-                  <MenuItem value="all" sx={{ fontSize: '0.78rem' }}>All</MenuItem>
-                  <MenuItem value="in_stock" sx={{ fontSize: '0.78rem' }}>In Stock</MenuItem>
-                  <MenuItem value="low_stock" sx={{ fontSize: '0.78rem' }}>Low Stock</MenuItem>
-                  <MenuItem value="out_of_stock" sx={{ fontSize: '0.78rem' }}>Out of Stock</MenuItem>
+                  <MenuItem value="all" sx={{ fontSize: '0.78rem' }}>{tr('All')}</MenuItem>
+                  <MenuItem value="in_stock" sx={{ fontSize: '0.78rem' }}>{tr('In Stock')}</MenuItem>
+                  <MenuItem value="low_stock" sx={{ fontSize: '0.78rem' }}>{tr('Low Stock')}</MenuItem>
+                  <MenuItem value="out_of_stock" sx={{ fontSize: '0.78rem' }}>{tr('Out of Stock')}</MenuItem>
                 </Select>
               </FormControl>
             </Paper>
@@ -813,7 +847,7 @@ const ProductList = () => {
         <Box sx={{ flex: 1, minWidth: 0 }}>
           {!loading && filteredProducts.length === 0 && (
             <Typography variant="body2" sx={{ mb: 3, color: (t) => t.palette.custom?.text?.muted ?? 'text.secondary' }}>
-              No products match your filters. Try adjusting your criteria.
+              {tr('No products match your filters. Try adjusting your criteria.')}
             </Typography>
           )}
 
@@ -870,7 +904,7 @@ const ProductList = () => {
                     />
                     {category && (
                       <Chip
-                        label={category}
+                        label={categoryLabel(category)}
                         size="small"
                         sx={{
                           position: 'absolute', top: 8, left: 8,
@@ -883,7 +917,7 @@ const ProductList = () => {
                     )}
                     {product.is_available && product.quantity <= 5 && (
                       <Chip
-                        label="Low Stock"
+                        label={tr('Low Stock')}
                         size="small"
                         sx={{
                           position: 'absolute', top: 8, right: 8,
@@ -894,7 +928,7 @@ const ProductList = () => {
                     )}
                     {!product.is_available && (
                       <Chip
-                        label="Sold Out"
+                        label={tr('Sold Out')}
                         size="small"
                         sx={{
                           position: 'absolute', top: 8, right: 8,
@@ -973,7 +1007,7 @@ const ProductList = () => {
           variant="filled"
           sx={{ width: '100%' }}
         >
-          {cartSnackbar.error ? 'Failed to add to cart' : `${cartSnackbar.name} added to cart`}
+          {cartSnackbar.error ? tr('Failed to add to cart') : tr('{name} added to cart', { name: cartSnackbar.name })}
         </Alert>
       </Snackbar>
     </Container>

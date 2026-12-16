@@ -19,13 +19,16 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { apiClient as axios } from '../config/api';
 import { formatUsd } from '../utils/money';
+import { tr, getLanguage } from '../i18n';
+
+const DATE_LOCALE = getLanguage() === 'ko' ? 'ko-KR' : 'en-US';
 
 const STATUS_CONFIG = {
-  processing: { label: 'Processing', icon: <ClockIcon sx={{ fontSize: '0.9375rem' }} />, color: '#3b82f6' },
-  shipped:    { label: 'Shipped',    icon: <ShipIcon sx={{ fontSize: '0.9375rem' }} />,   color: '#8b5cf6' },
-  delivered:  { label: 'Delivered',  icon: <CheckIcon sx={{ fontSize: '0.9375rem' }} />,  color: '#22c55e' },
-  cancelled:  { label: 'Cancelled',  icon: <CancelIcon sx={{ fontSize: '0.9375rem' }} />, color: '#ef4444' },
-  refunded:   { label: 'Refunded',   icon: <RefundIcon sx={{ fontSize: '0.9375rem' }} />, color: '#a855f7' },
+  processing: { label: tr('Processing'), icon: <ClockIcon sx={{ fontSize: '0.9375rem' }} />, color: '#3b82f6' },
+  shipped:    { label: tr('Shipped'),    icon: <ShipIcon sx={{ fontSize: '0.9375rem' }} />,   color: '#8b5cf6' },
+  delivered:  { label: tr('Delivered'),  icon: <CheckIcon sx={{ fontSize: '0.9375rem' }} />,  color: '#22c55e' },
+  cancelled:  { label: tr('Cancelled'),  icon: <CancelIcon sx={{ fontSize: '0.9375rem' }} />, color: '#ef4444' },
+  refunded:   { label: tr('Refunded'),   icon: <RefundIcon sx={{ fontSize: '0.9375rem' }} />, color: '#a855f7' },
 };
 
 const OrderHistory = () => {
@@ -50,7 +53,7 @@ const OrderHistory = () => {
       setOrders(processed);
     } catch (err) {
       console.error('Error fetching orders:', err);
-      setError('Failed to load orders');
+      setError(tr('Failed to load orders'));
     } finally {
       setLoading(false);
     }
@@ -62,13 +65,13 @@ const OrderHistory = () => {
     const d = new Date(dateStr);
     const now = new Date();
     const diff = Math.floor((now - d) / 86400000);
-    if (diff === 0) return 'Today';
-    if (diff === 1) return 'Yesterday';
-    if (diff < 7) return `${diff} days ago`;
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    if (diff === 0) return tr('Today');
+    if (diff === 1) return tr('Yesterday');
+    if (diff < 7) return tr('{count} days ago', { count: diff });
+    return d.toLocaleDateString(DATE_LOCALE, { month: 'short', day: 'numeric', year: 'numeric' });
   };
 
-  const timeStr = (dateStr) => new Date(dateStr).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  const timeStr = (dateStr) => new Date(dateStr).toLocaleTimeString(DATE_LOCALE, { hour: '2-digit', minute: '2-digit' });
 
   const copyOrderId = (orderId) => {
     navigator.clipboard.writeText(orderId);
@@ -103,18 +106,18 @@ const OrderHistory = () => {
       {/* Page header */}
       <Box sx={{ mb: 4 }}>
         <Typography sx={{ fontWeight: 800, fontSize: '1.8rem', color: 'text.primary', letterSpacing: '-0.03em', mb: 0.5 }}>
-          Orders
+          {tr('Orders')}
         </Typography>
         {orders.length > 0 && (
           <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
             <Typography sx={{ fontSize: '0.9375rem', color: 'text.secondary' }}>
-              {orders.length} order{orders.length !== 1 ? 's' : ''}
+              {orders.length !== 1 ? tr('{count} orders', { count: orders.length }) : tr('{count} order', { count: orders.length })}
             </Typography>
             <Typography sx={{ fontSize: '0.9375rem', color: 'text.secondary' }}>
-              {totalItems} item{totalItems !== 1 ? 's' : ''}
+              {totalItems !== 1 ? tr('{count} items', { count: totalItems }) : tr('{count} item', { count: totalItems })}
             </Typography>
             <Typography sx={{ fontSize: '0.9375rem', color: 'text.secondary', fontWeight: 600 }}>
-              {fmt(totalSpent)} total
+              {tr('{amount} total', { amount: fmt(totalSpent) })}
             </Typography>
           </Box>
         )}
@@ -134,10 +137,10 @@ const OrderHistory = () => {
         >
           <PackageIcon sx={{ fontSize: 56, color: 'text.disabled', mb: 2 }} />
           <Typography sx={{ fontWeight: 700, fontSize: '1.1rem', color: 'text.primary', mb: 0.5 }}>
-            No orders yet
+            {tr('No orders yet')}
           </Typography>
           <Typography sx={{ fontSize: '0.9375rem', color: 'text.secondary', mb: 3 }}>
-            When you place an order, it will appear here.
+            {tr('When you place an order, it will appear here.')}
           </Typography>
           <Button
             variant="contained"
@@ -148,7 +151,7 @@ const OrderHistory = () => {
               bgcolor: (t) => t.palette.custom?.brand?.primary ?? 'primary.main',
             }}
           >
-            Browse Products
+            {tr('Browse Products')}
           </Button>
         </Paper>
       )}
@@ -238,7 +241,7 @@ const OrderHistory = () => {
                   </IconButton>
                 </Box>
                 <Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary', mb: 1.5 }}>
-                  {relDate(order.created_at)} at {timeStr(order.created_at)} &middot; {items.length} item{items.length !== 1 ? 's' : ''}
+                  {tr('{date} at {time}', { date: relDate(order.created_at), time: timeStr(order.created_at) })} &middot; {items.length !== 1 ? tr('{count} items', { count: items.length }) : tr('{count} item', { count: items.length })}
                 </Typography>
 
                 {/* Amount */}
@@ -266,7 +269,7 @@ const OrderHistory = () => {
                               {item.product_name}
                             </Typography>
                             <Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>
-                              Qty {item.quantity} &times; {fmt(item.price)}
+                              {tr('Qty {count}', { count: item.quantity })} &times; {fmt(item.price)}
                             </Typography>
                           </Box>
                           <Typography sx={{ fontWeight: 700, fontSize: '0.9375rem', color: 'text.primary', flexShrink: 0 }}>
@@ -290,7 +293,7 @@ const OrderHistory = () => {
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1 }}>
                             <ShipIcon sx={{ fontSize: '0.9375rem', color: 'text.secondary' }} />
                             <Typography sx={{ fontWeight: 700, fontSize: '0.8125rem', color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                              Shipping
+                              {tr('Shipping')}
                             </Typography>
                           </Box>
                           <Typography sx={{ fontSize: '0.9375rem', color: 'text.primary', fontWeight: 600, mb: 0.25 }}>
@@ -320,18 +323,18 @@ const OrderHistory = () => {
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 1 }}>
                             <CardIcon sx={{ fontSize: '0.9375rem', color: 'text.secondary' }} />
                             <Typography sx={{ fontWeight: 700, fontSize: '0.8125rem', color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                              Payment
+                              {tr('Payment')}
                             </Typography>
                           </Box>
                           <Typography sx={{ fontSize: '0.9375rem', color: 'text.primary', fontWeight: 600, mb: 0.25 }}>
-                            {order.payment.card_type || 'Card'} &bull;&bull;&bull;&bull; {order.payment.card_number?.slice(-4) || '••••'}
+                            {order.payment.card_type || tr('Card')} &bull;&bull;&bull;&bull; {order.payment.card_number?.slice(-4) || '••••'}
                           </Typography>
                           <Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>
-                            Charged {fmt(order.payment.amount || 0)}
+                            {tr('Charged {amount}', { amount: fmt(order.payment.amount || 0) })}
                           </Typography>
                           {order.applied_coupon && (
                             <Chip
-                              label={`${order.applied_coupon} applied`}
+                              label={tr('{code} applied', { code: order.applied_coupon })}
                               size="small"
                               sx={{
                                 mt: 0.75, height: 20, fontSize: '0.8125rem', fontWeight: 700,
@@ -343,7 +346,7 @@ const OrderHistory = () => {
                           )}
                           {order.discount_amount > 0 && (
                             <Typography sx={{ fontSize: '0.8125rem', color: 'success.main', fontWeight: 600, mt: 0.5 }}>
-                              Saved {fmt(order.discount_amount)}
+                              {tr('Saved {amount}', { amount: fmt(order.discount_amount) })}
                             </Typography>
                           )}
                         </Box>

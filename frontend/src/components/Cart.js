@@ -19,6 +19,7 @@ import { getApiUrl } from '../config/api';
 import { useTheme } from '@mui/material/styles';
 import CheckoutForm from './CheckoutForm';
 import { formatUsd } from '../utils/money';
+import { tr } from '../i18n';
 
 const Cart = () => {
   const theme = useTheme();
@@ -44,7 +45,7 @@ const Cart = () => {
       setCart(response.data);
     } catch (error) {
       console.error('Error fetching cart:', error);
-      setError('Failed to load cart');
+      setError(tr('Failed to load cart'));
     } finally {
       setLoading(false);
     }
@@ -108,7 +109,7 @@ const Cart = () => {
         <Skeleton variant="text" width={200} height={40} sx={{ bgcolor: theme.palette.custom?.surface?.elevated ?? theme.palette.action.hover }} />
         <Skeleton variant="rectangular" width="100%" height={120} sx={{ maxWidth: 600, borderRadius: 2, bgcolor: theme.palette.custom?.surface?.elevated ?? theme.palette.action.hover }} />
         <Skeleton variant="rectangular" width="100%" height={120} sx={{ maxWidth: 600, borderRadius: 2, bgcolor: theme.palette.custom?.surface?.elevated ?? theme.palette.action.hover }} />
-        <Typography sx={{ color: theme.palette.custom?.text?.muted ?? theme.palette.text.secondary }}>Loading cart...</Typography>
+        <Typography sx={{ color: theme.palette.custom?.text?.muted ?? theme.palette.text.secondary }}>{tr('Loading cart...')}</Typography>
       </Container>
     );
   }
@@ -125,7 +126,7 @@ const Cart = () => {
         gutterBottom
         sx={{ color: (t) => t.palette.custom?.text?.heading ?? t.palette.text.primary }}
       >
-        Shopping Cart
+        {tr('Shopping Cart')}
       </Typography>
 
       {error && (
@@ -139,10 +140,10 @@ const Cart = () => {
           <CardContent sx={{ py: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
             <ShoppingCart sx={{ fontSize: 80, color: (t) => t.palette.custom?.text?.muted ?? t.palette.text.secondary }} />
             <Typography variant="h6" align="center" sx={{ color: (t) => t.palette.custom?.text?.body ?? t.palette.text.primary }}>
-              Your cart is empty
+              {tr('Your cart is empty')}
             </Typography>
             <Button variant="contained" onClick={() => navigate('/home')}>
-              Browse Products
+              {tr('Browse Products')}
             </Button>
           </CardContent>
         </Card>
@@ -239,7 +240,7 @@ const Cart = () => {
                   </Box>
 
                   <Typography sx={{ textAlign: 'center', mt: 0.5, fontWeight: 700, fontSize: '0.8125rem', color: 'text.secondary' }}>
-                    Subtotal: {formatUsd(item.product_price * item.quantity)}
+                    {tr('Subtotal: {amount}', { amount: formatUsd(item.product_price * item.quantity) })}
                   </Typography>
                 </CardContent>
               </Card>
@@ -257,7 +258,9 @@ const Cart = () => {
           >
             <Box>
               <Typography sx={{ fontSize: '0.9375rem', color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                Total ({cart.items.length} item{cart.items.length !== 1 ? 's' : ''})
+                {cart.items.length !== 1
+                  ? tr('Total ({count} items)', { count: cart.items.length })
+                  : tr('Total ({count} item)', { count: cart.items.length })}
               </Typography>
               <Typography sx={{ fontWeight: 800, fontSize: '1.3rem', color: (t) => t.palette.custom?.text?.heading ?? t.palette.text.primary }}>
                 {formatUsd(calculateTotal())}
@@ -269,7 +272,7 @@ const Cart = () => {
               onClick={handleCheckout}
               sx={{ px: 4, borderRadius: '10px', fontWeight: 700 }}
             >
-              Place Order
+              {tr('Place Order')}
             </Button>
           </Paper>
         </>

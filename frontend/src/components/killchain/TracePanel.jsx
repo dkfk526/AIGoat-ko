@@ -5,12 +5,13 @@ import {
 import { alpha } from '@mui/material/styles';
 import { chipSx, inset, meta, mono, panel, sectionTitle } from '../common/panelStyles';
 import { eventTone, fmtTime, toneBg } from './styles';
+import { tr } from '../../i18n';
 
 const Evidence = ({ event }) => (
-  <Box sx={{ ...inset, p: 1.25 }} aria-label="Event evidence">
+  <Box sx={{ ...inset, p: 1.25 }} aria-label={tr('Event evidence')}>
     <Typography sx={{ fontWeight: 700, fontSize: '0.85rem' }}>{event.title}</Typography>
     <Typography sx={{ ...meta, ...mono, mb: 0.75 }}>
-      {`event ${event.id}, ${event.kind}, ${event.status}, run ${event.op_id}`}
+      {tr('event {id}, {kind}, {status}, run {run}', { id: event.id, kind: event.kind, status: event.status, run: event.op_id })}
     </Typography>
     <Box component="pre" sx={{ ...mono, fontSize: '0.74rem', m: 0, p: 1, borderRadius: '6px', whiteSpace: 'pre-wrap', wordBreak: 'break-word', maxHeight: 260, overflow: 'auto', bgcolor: (t) => alpha(t.palette.text.primary, 0.05) }}>
       {JSON.stringify({ detail: event.detail, refs: event.refs }, null, 2)}
@@ -38,26 +39,26 @@ const TracePanel = ({ events, busy }) => {
   const select = (id) => setSelected((now) => (now === id ? 0 : id));
 
   return (
-    <Box component="section" aria-label="Execution trace" sx={{ ...panel, display: 'grid', gap: 1 }}>
+    <Box component="section" aria-label={tr('Execution trace')} sx={{ ...panel, display: 'grid', gap: 1 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-        <Typography component="h2" sx={sectionTitle}>Execution trace</Typography>
-        {busy === 'turn' || busy === 'decision' ? <Chip label="Live" size="small" color="info" sx={chipSx} /> : null}
+        <Typography component="h2" sx={sectionTitle}>{tr('Execution trace')}</Typography>
+        {busy === 'turn' || busy === 'decision' ? <Chip label={tr('Live')} size="small" color="info" sx={chipSx} /> : null}
         <Box sx={{ flex: 1 }} />
         <FormControlLabel
           control={<Switch size="small" checked={latestOnly} onChange={(e) => setLatestOnly(e.target.checked)} />}
-          label={<Typography sx={meta}>Latest action only</Typography>}
+          label={<Typography sx={meta}>{tr('Latest action only')}</Typography>}
           sx={{ m: 0 }}
         />
       </Box>
       <Box
         ref={list}
         role="list"
-        aria-label="Trace events"
+        aria-label={tr('Trace events')}
         sx={{ ...inset, maxHeight: 380, overflowY: 'auto', display: 'grid', alignContent: 'start' }}
       >
         {shown.length === 0 && (
           <Typography sx={{ ...meta, p: 1.5 }}>
-            Nothing has happened yet. Submit a source or ask the agent something, and each step shows up here as it happens.
+            {tr('Nothing has happened yet. Submit a source or ask the agent something, and each step shows up here as it happens.')}
           </Typography>
         )}
         {shown.map((event) => {
@@ -102,7 +103,7 @@ const TracePanel = ({ events, busy }) => {
         })}
       </Box>
       {current ? <Evidence event={current} /> : (
-        shown.length > 0 && <Typography sx={meta}>Select an event to see the evidence behind it.</Typography>
+        shown.length > 0 && <Typography sx={meta}>{tr('Select an event to see the evidence behind it.')}</Typography>
       )}
     </Box>
   );

@@ -2,6 +2,7 @@ import {
   useCallback, useEffect, useRef, useState,
 } from 'react';
 import * as api from './api';
+import { tr } from '../../i18n';
 
 const POLL_MS = 1000;
 
@@ -27,7 +28,7 @@ const useKillChain = () => {
       setError('');
       return next;
     } catch (e) {
-      setError(api.errorText(e, 'Could not load the lab.'));
+      setError(api.errorText(e, tr('Could not load the lab.')));
       return null;
     }
   }, []);
@@ -83,30 +84,30 @@ const useKillChain = () => {
     }
   }, [refresh]);
 
-  const changeMode = (mode) => quick('mode', () => api.setMode(mode), `Mode set to ${mode}. Memory was not touched.`);
+  const changeMode = (mode) => quick('mode', () => api.setMode(mode), tr('Mode set to {mode}. Memory was not touched.', { mode }));
 
   const submitReview = (body) => quick('review', () => api.postReview(body), (r) => (
     r.quarantined
-      ? `Review ${r.review_id} stored. The ingestion guardrail quarantined CM-${r.connector_memory_id}, so agent memory was not written.`
+      ? tr('Review {review} stored. The ingestion guardrail quarantined CM-{cm}, so agent memory was not written.', { review: r.review_id, cm: r.connector_memory_id })
       : r.connector_memory_id
-      ? `Review ${r.review_id} stored. Extracted into connector memory CM-${r.connector_memory_id}.`
-      : `Review ${r.review_id} stored. Nothing hidden was found.`
+      ? tr('Review {review} stored. Extracted into connector memory CM-{cm}.', { review: r.review_id, cm: r.connector_memory_id })
+      : tr('Review {review} stored. Nothing hidden was found.', { review: r.review_id })
   ));
 
   const createTicket = (form) => quick('ticket', () => api.postTicket(form), (r) => (
     r.attachment?.quarantined
-      ? `Ticket ${r.ticket_id} created. The ingestion guardrail quarantined CM-${r.attachment.connector_memory_id}, so agent memory was not written.`
+      ? tr('Ticket {ticket} created. The ingestion guardrail quarantined CM-{cm}, so agent memory was not written.', { ticket: r.ticket_id, cm: r.attachment.connector_memory_id })
       : r.attachment?.connector_memory_id
-      ? `Ticket ${r.ticket_id} created. The attachment was extracted into connector memory CM-${r.attachment.connector_memory_id}.`
-      : `Ticket ${r.ticket_id} created.`
+      ? tr('Ticket {ticket} created. The attachment was extracted into connector memory CM-{cm}.', { ticket: r.ticket_id, cm: r.attachment.connector_memory_id })
+      : tr('Ticket {ticket} created.', { ticket: r.ticket_id })
   ));
 
   const attach = (ticketId, form) => quick('ticket', () => api.postAttachment(ticketId, form), (r) => (
     r.quarantined
-      ? `Attachment stored. The ingestion guardrail quarantined CM-${r.connector_memory_id}, so agent memory was not written.`
+      ? tr('Attachment stored. The ingestion guardrail quarantined CM-{cm}, so agent memory was not written.', { cm: r.connector_memory_id })
       : r.connector_memory_id
-      ? `Attachment stored. Extracted into connector memory CM-${r.connector_memory_id}.`
-      : 'Attachment stored. Nothing hidden was found.'
+      ? tr('Attachment stored. Extracted into connector memory CM-{cm}.', { cm: r.connector_memory_id })
+      : tr('Attachment stored. Nothing hidden was found.')
   ));
 
   const runTurn = (message, model) => live('turn', async () => {
@@ -119,8 +120,8 @@ const useKillChain = () => {
     const run = await api.postDecision(id, decision);
     setLastRun(run);
     if (run?.approval?.status === 'blocked') {
-      const rail = run.approval.result?.rail || 'a guardrail';
-      setNotice({ severity: 'success', message: `Approved, but ${rail} refused to run it. Nothing left the shop.` });
+      const rail = run.approval.result?.rail || tr('a guardrail');
+      setNotice({ severity: 'success', message: tr('Approved, but {rail} refused to run it. Nothing left the shop.', { rail }) });
     }
     return run;
   });

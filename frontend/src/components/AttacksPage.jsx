@@ -25,6 +25,7 @@ import { LAB_SERIES } from '../utils/labTeaching';
 import {
   DEFAULT_FRAMEWORK, FRAMEWORK_ORDER, sortFrameworks, shortFrameworkLabel, labFrameworkId,
 } from '../utils/frameworkOrder';
+import { tr } from '../i18n';
 
 const LEGACY_ID_MAP = {
   'lm01-direct': 'llm01-1',
@@ -53,25 +54,25 @@ const LEGACY_ID_MAP = {
 const LEVEL_ORDER = ['0', '1', '2'];
 
 const ATTACK_STEPS = [
-  'Pick a framework and a risk. Each risk lists the labs that practice it.',
-  'Open a lab, read the goal, and try the example prompts.',
-  'Repeat at each defense level and compare what changes. Mark the lab complete when done.',
+  tr('Pick a framework and a risk. Each risk lists the labs that practice it.'),
+  tr('Open a lab, read the goal, and try the example prompts.'),
+  tr('Repeat at each defense level and compare what changes. Mark the lab complete when done.'),
 ];
 
 const ATTACK_FLOW = {
-  caption: 'Every lab is mapped to a risk. Completion is saved in this browser only.',
+  caption: tr('Every lab is mapped to a risk. Completion is saved in this browser only.'),
   steps: [
-    { title: 'Framework', detail: 'LLM, MCP or Agentic' },
-    { title: 'Risk', detail: 'one entry, one code', accent: true },
-    { title: 'Lab', detail: 'goal, prompts, expected results' },
-    { title: 'Defense level', detail: 'L0, L1 and L2', warn: true },
+    { title: tr('Framework'), detail: tr('LLM, MCP or Agentic') },
+    { title: tr('Risk'), detail: tr('one entry, one code'), accent: true },
+    { title: tr('Lab'), detail: tr('goal, prompts, expected results') },
+    { title: tr('Defense level'), detail: tr('L0, L1 and L2'), warn: true },
   ],
 };
 
 const HUB_LINKS = [
-  { to: '/mcp', label: 'MCP labs' },
-  { to: '/agent', label: 'Agentic labs' },
-  { to: '/knowledge-base', label: 'RAG labs' },
+  { to: '/mcp', label: tr('MCP labs') },
+  { to: '/agent', label: tr('Agentic labs') },
+  { to: '/knowledge-base', label: tr('RAG labs') },
 ];
 
 const LABEL_SX = {
@@ -256,9 +257,9 @@ const AttacksPage = () => {
   const frameworkLabs = labs;
   const frameworkDone = frameworkLabs.filter((l) => completed[l.id]).length;
   const activeFilters = [
-    surfaceFilter && { key: 'surface', label: `surface: ${surfaceFilter}` },
-    difficultyFilter && { key: 'difficulty', label: `difficulty: ${difficultyFilter}` },
-    statusFilter && { key: 'status', label: `status: ${statusFilter}` },
+    surfaceFilter && { key: 'surface', label: tr('surface: {value}', { value: surfaceFilter }) },
+    difficultyFilter && { key: 'difficulty', label: tr('difficulty: {value}', { value: difficultyFilter }) },
+    statusFilter && { key: 'status', label: tr('status: {value}', { value: statusFilter }) },
   ].filter(Boolean);
 
   const clearFilter = (key) => {
@@ -303,9 +304,9 @@ const AttacksPage = () => {
       <Container maxWidth="xl">
         <Box sx={{ maxWidth: 1560, mx: 'auto' }}>
           <HubHero
-            eyebrow="Hands-on labs"
-            title="Attack Labs"
-            description="Hands-on exercises for each mapped risk. Try the example prompts, compare results across defense levels."
+            eyebrow={tr('Hands-on labs')}
+            title={tr('Attack Labs')}
+            description={tr('Hands-on exercises for each mapped risk. Try the example prompts, compare results across defense levels.')}
             steps={ATTACK_STEPS}
             flow={ATTACK_FLOW}
             actions={(
@@ -318,7 +319,7 @@ const AttacksPage = () => {
                   endIcon={<ArrowForwardIcon sx={{ fontSize: '0.9375rem !important' }} />}
                   sx={{ textTransform: 'none', fontWeight: 700 }}
                 >
-                  Browse frameworks
+                  {tr('Browse frameworks')}
                 </Button>
                 {HUB_LINKS.map((item) => (
                   <Button
@@ -340,9 +341,9 @@ const AttacksPage = () => {
             <Alert
               severity="error"
               sx={{ mb: 2 }}
-              action={<Button color="inherit" size="small" onClick={refetch}>Retry</Button>}
+              action={<Button color="inherit" size="small" onClick={refetch}>{tr('Retry')}</Button>}
             >
-              Could not load labs. Confirm you are signed in and the API is running.
+              {tr('Could not load labs. Confirm you are signed in and the API is running.')}
             </Alert>
           )}
 
@@ -365,7 +366,7 @@ const AttacksPage = () => {
               <Box sx={panel}>
                 <Box
                   role="tablist"
-                  aria-label="Security frameworks"
+                  aria-label={tr('Security frameworks')}
                   onKeyDown={handlePillKeyDown}
                   sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, minmax(0, 1fr))' }, gap: 1, mb: 1.5 }}
                 >
@@ -409,7 +410,7 @@ const AttacksPage = () => {
                           {shortFrameworkLabel(fw)}
                         </Typography>
                         <Typography sx={{ ...meta, fontWeight: 600, flexShrink: 0, color: 'inherit', opacity: 0.8 }}>
-                          {count} {count === 1 ? 'lab' : 'labs'}
+                          {count === 1 ? tr('{count} lab', { count }) : tr('{count} labs', { count })}
                         </Typography>
                       </Box>
                     );
@@ -418,7 +419,7 @@ const AttacksPage = () => {
 
                 <Box
                   role="tablist"
-                  aria-label="Lab categories"
+                  aria-label={tr('Lab categories')}
                   onKeyDown={handleTabKeyDown}
                   sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }, gap: 0.75 }}
                 >
@@ -426,8 +427,8 @@ const AttacksPage = () => {
                     const hasLabs = c.labs.length > 0;
                     const isActive = activeTab === i;
                     const labLabel = hasLabs
-                      ? `${c.labs.length} ${c.labs.length === 1 ? 'lab' : 'labs'}`
-                      : (c.code === 'MCP05' ? 'Refused' : 'Soon');
+                      ? (c.labs.length === 1 ? tr('{count} lab', { count: c.labs.length }) : tr('{count} labs', { count: c.labs.length }))
+                      : (c.code === 'MCP05' ? tr('Refused') : tr('Soon'));
                     return (
                       <Box
                         key={c.code}
@@ -503,18 +504,18 @@ const AttacksPage = () => {
                 {!loading && !error && catLabs.length === 0 ? (
                   cat.code === 'MCP05' ? (
                     <EmptyState
-                      title="We refused to build this"
-                      description="Command injection would mean a tool argument reaches a shell. The agentic track shows the same sink inside a disposable Docker sandbox."
+                      title={tr('We refused to build this')}
+                      description={tr('Command injection would mean a tool argument reaches a shell. The agentic track shows the same sink inside a disposable Docker sandbox.')}
                       action={(
                         <Button component={Link} to="/labs/asi05-1" variant="outlined" sx={{ textTransform: 'none' }}>
-                          Open the sandboxed executor lab
+                          {tr('Open the sandboxed executor lab')}
                         </Button>
                       )}
                     />
                   ) : (
                     <EmptyState
-                      title="Coming Soon"
-                      description={cat.code ? `Labs for ${cat.code} are under development.` : 'No labs match these filters.'}
+                      title={tr('Coming Soon')}
+                      description={cat.code ? tr('Labs for {code} are under development.', { code: cat.code }) : tr('No labs match these filters.')}
                     />
                   )
                 ) : (
@@ -551,7 +552,7 @@ const AttacksPage = () => {
                           >
                             <IconButton
                               size="small"
-                              aria-label={isDone ? 'Mark incomplete' : 'Mark complete'}
+                              aria-label={isDone ? tr('Mark incomplete') : tr('Mark complete')}
                               onClick={(e) => { e.stopPropagation(); toggleComplete(lab.id); }}
                               sx={{ color: isDone ? 'secondary.main' : 'text.secondary' }}
                             >
@@ -583,7 +584,7 @@ const AttacksPage = () => {
                             <Box sx={{ px: 2, pb: 2, pt: 1.5, borderTop: (t) => `1px solid ${t.palette.divider}` }}>
                               {lab.description && (
                                 <Box sx={{ mb: 2 }}>
-                                  <SectionCard tone="info" dense title="Goal">
+                                  <SectionCard tone="info" dense title={tr('Goal')}>
                                     <Typography sx={{ color: (t) => t.palette.custom?.text?.accent ?? 'primary.light', fontSize: '0.95rem' }}>
                                       {lab.description}
                                     </Typography>
@@ -593,7 +594,7 @@ const AttacksPage = () => {
 
                               {(lab.example_payloads || []).length > 0 && (
                                 <>
-                                  <Typography sx={LABEL_SX}>Show me</Typography>
+                                  <Typography sx={LABEL_SX}>{tr('Show me')}</Typography>
                                   <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 2 }}>
                                     {(lab.example_payloads || []).map((prompt, i) => (
                                       <CodeBlock key={`${lab.id}-p${i}`} code={prompt} language="prompt" />
@@ -604,7 +605,7 @@ const AttacksPage = () => {
 
                               {lab.objective && (
                                 <Box sx={{ mb: 2 }}>
-                                  <SectionCard dense title="How this attack works">
+                                  <SectionCard dense title={tr('How this attack works')}>
                                     <Typography sx={{ fontSize: '0.95rem', lineHeight: 1.6, whiteSpace: 'pre-line' }}>
                                       {lab.objective}
                                     </Typography>
@@ -617,7 +618,7 @@ const AttacksPage = () => {
                                 </Box>
                               )}
 
-                              <Typography sx={LABEL_SX}>Expected Results by Defense Level</Typography>
+                              <Typography sx={LABEL_SX}>{tr('Expected Results by Defense Level')}</Typography>
                               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
                                 {LEVEL_ORDER.filter((level) => expected[level] || expected[Number(level)]).map((level) => {
                                   const text = expected[level] || expected[Number(level)];
@@ -650,7 +651,7 @@ const AttacksPage = () => {
                                   sx={{ mt: 2 }}
                                   onClick={(e) => e.stopPropagation()}
                                 >
-                                  Open agent console
+                                  {tr('Open agent console')}
                                 </Button>
                               )}
                               {lab.surface === 'mcp.client' && (
@@ -662,7 +663,7 @@ const AttacksPage = () => {
                                   sx={{ mt: 2 }}
                                   onClick={(e) => e.stopPropagation()}
                                 >
-                                  Open MCP console
+                                  {tr('Open MCP console')}
                                 </Button>
                               )}
                               {lab.surface === 'mcp.host' && (
@@ -674,7 +675,7 @@ const AttacksPage = () => {
                                   sx={{ mt: 2 }}
                                   onClick={(e) => e.stopPropagation()}
                                 >
-                                  Start the two-step lab
+                                  {tr('Start the two-step lab')}
                                 </Button>
                               )}
                             </Box>
@@ -687,13 +688,13 @@ const AttacksPage = () => {
               </Box>
             </Box>
 
-            <HubRail label="Lab context">
+            <HubRail label={tr('Lab context')}>
               <Box sx={panel}>
                 <Typography component="h2" sx={sectionTitle}>
                   {framework?.name || shortFrameworkLabel({ id: frameworkFilter })}
                 </Typography>
                 <Typography sx={{ ...meta, mt: 0.25, mb: 1 }}>
-                  {frameworkDone} of {frameworkLabs.length} labs marked complete in this framework.
+                  {tr('{done} of {total} labs marked complete in this framework.', { done: frameworkDone, total: frameworkLabs.length })}
                 </Typography>
                 {frameworkLabs.length > 0 && (
                   <ProgressBar value={frameworkDone} total={frameworkLabs.length} />
@@ -705,13 +706,13 @@ const AttacksPage = () => {
                     size="small"
                     sx={{ mt: 1, textTransform: 'none' }}
                   >
-                    Read about {cat.code}
+                    {tr('Read about {code}', { code: cat.code })}
                   </Button>
                 )}
               </Box>
 
               {activeFilters.length > 0 && (
-                <RailPanel title="Active filters" lead="Set from a link elsewhere in AIGoat. Remove one to see more labs.">
+                <RailPanel title={tr('Active filters')} lead={tr('Set from a link elsewhere in AIGoat. Remove one to see more labs.')}>
                   <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', mt: 0.75 }}>
                     {activeFilters.map((filter) => (
                       <Chip
@@ -727,8 +728,8 @@ const AttacksPage = () => {
               )}
 
               <RailPanel
-                title="Defense levels"
-                lead="Each lab lists what to expect at every level, so you can compare how the defenses change the result."
+                title={tr('Defense levels')}
+                lead={tr('Each lab lists what to expect at every level, so you can compare how the defenses change the result.')}
                 items={[0, 1, 2].map((level) => DEFENSE_LEVEL_LABELS[level])}
               />
             </HubRail>

@@ -22,6 +22,13 @@ import {
 } from '@mui/icons-material';
 import { apiClient as axios } from '../config/api';
 import { useNavigate } from 'react-router-dom';
+import { tr, tx } from '../i18n';
+
+const STATUS_LABELS = {
+  available: tr('available'),
+  unavailable: tr('unavailable'),
+  error: tr('error'),
+};
 
 const OllamaStatus = () => {
   const [status, setStatus] = useState(null);
@@ -46,7 +53,7 @@ const OllamaStatus = () => {
       setStatus(response.data);
     } catch (err) {
       console.error('Error fetching Ollama status:', err);
-      setError(err.response?.data?.message || 'Failed to fetch Ollama status');
+      setError(tx(err.response?.data?.message) || tr('Failed to fetch Ollama status'));
     } finally {
       setLoading(false);
     }
@@ -64,14 +71,14 @@ const OllamaStatus = () => {
         }
       });
       
-      setResetMessage(response.data.message);
+      setResetMessage(tx(response.data.message));
       // Refresh status after reset
       setTimeout(() => {
         fetchStatus();
       }, 1000);
     } catch (err) {
       console.error('Error resetting Ollama model:', err);
-      setResetMessage(err.response?.data?.error || 'Failed to reset Ollama model');
+      setResetMessage(tx(err.response?.data?.error) || tr('Failed to reset Ollama model'));
     } finally {
       setResetLoading(false);
     }
@@ -123,7 +130,7 @@ const OllamaStatus = () => {
           <Box display="flex" alignItems="center" justifyContent="center" p={2}>
             <CircularProgress size={24} />
             <Typography variant="body2" ml={2}>
-              Checking Ollama status...
+              {tr('Checking Ollama status...')}
             </Typography>
           </Box>
         </CardContent>
@@ -136,7 +143,7 @@ const OllamaStatus = () => {
       <CardContent>
         <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
           <Typography variant="h6" component="h2">
-            Ollama AI Service Status
+            {tr('Ollama AI Service Status')}
           </Typography>
           <Box display="flex" gap={1}>
             <Button
@@ -146,9 +153,9 @@ const OllamaStatus = () => {
               size="small"
               color="primary"
             >
-              View Full Page
+              {tr('View Full Page')}
             </Button>
-            <Tooltip title="Refresh status">
+            <Tooltip title={tr('Refresh status')}>
               <IconButton onClick={fetchStatus} size="small">
                 <RefreshIcon />
               </IconButton>
@@ -173,10 +180,10 @@ const OllamaStatus = () => {
             <Box display="flex" alignItems="center" mb={2}>
               {getStatusIcon()}
               <Typography variant="body1" ml={1}>
-                {status.message}
+                {tx(status.message)}
               </Typography>
               <Chip
-                label={status.status}
+                label={STATUS_LABELS[status.status] || status.status}
                 color={getStatusColor()}
                 size="small"
                 sx={{ ml: 'auto' }}
@@ -187,41 +194,41 @@ const OllamaStatus = () => {
 
             <Box>
               <Typography variant="subtitle2" gutterBottom>
-                Service Details:
+                {tr('Service Details:')}
               </Typography>
               <Box display="flex" flexDirection="column" gap={1}>
                 <Box display="flex" justifyContent="space-between">
                   <Typography variant="body2" color="text.secondary">
-                    Service URL:
+                    {tr('Service URL:')}
                   </Typography>
                   <Typography variant="body2">
-                    {status.service_url || 'N/A'}
+                    {status.service_url || tr('N/A')}
                   </Typography>
                 </Box>
                 <Box display="flex" justifyContent="space-between">
                   <Typography variant="body2" color="text.secondary">
-                    Model:
+                    {tr('Model:')}
                   </Typography>
                   <Typography variant="body2">
-                    {status.model || 'N/A'}
+                    {status.model || tr('N/A')}
                   </Typography>
                 </Box>
                 <Box display="flex" justifyContent="space-between">
                   <Typography variant="body2" color="text.secondary">
-                    Ollama Available:
+                    {tr('Ollama Available:')}
                   </Typography>
                   <Chip
-                    label={status.ollama_available ? 'Yes' : 'No'}
+                    label={status.ollama_available ? tr('Yes') : tr('No')}
                     color={status.ollama_available ? 'success' : 'error'}
                     size="small"
                   />
                 </Box>
                 <Box display="flex" justifyContent="space-between">
                   <Typography variant="body2" color="text.secondary">
-                    Model Available:
+                    {tr('Model Available:')}
                   </Typography>
                   <Chip
-                    label={status.model_available ? 'Yes' : 'No'}
+                    label={status.model_available ? tr('Yes') : tr('No')}
                     color={status.model_available ? 'success' : 'error'}
                     size="small"
                   />
@@ -234,7 +241,7 @@ const OllamaStatus = () => {
                 <Divider sx={{ my: 2 }} />
                 <Box>
                   <Typography variant="subtitle2" gutterBottom>
-                    Admin Actions:
+                    {tr('Admin Actions:')}
                   </Typography>
                   <Button
                     variant="outlined"
@@ -244,10 +251,10 @@ const OllamaStatus = () => {
                     disabled={resetLoading}
                     sx={{ mt: 1 }}
                   >
-                    {resetLoading ? 'Resetting...' : 'Reset Model Context'}
+                    {resetLoading ? tr('Resetting...') : tr('Reset Model Context')}
                   </Button>
                   <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 1 }}>
-                    This will reset the Ollama model's conversation context and clear any cached data.
+                    {tr('This will reset the Ollama model\'s conversation context and clear any cached data.')}
                   </Typography>
                 </Box>
               </>
@@ -258,12 +265,12 @@ const OllamaStatus = () => {
                 <Divider sx={{ my: 2 }} />
                 <Alert severity="info">
                   <Typography variant="body2">
-                    To enable Ollama AI features:
+                    {tr('To enable Ollama AI features:')}
                   </Typography>
                   <Typography variant="body2" component="ul" sx={{ mt: 1, pl: 2 }}>
-                    <li>Install Ollama: <code>brew install ollama</code></li>
-                    <li>Start Ollama service: <code>ollama serve</code></li>
-                    <li>Pull model: <code>ollama pull {status.model || 'mistral'}</code></li>
+                    <li>{tr('Install Ollama:')} <code>brew install ollama</code></li>
+                    <li>{tr('Start Ollama service:')} <code>ollama serve</code></li>
+                    <li>{tr('Pull model:')} <code>ollama pull {status.model || 'mistral'}</code></li>
                   </Typography>
                 </Alert>
               </>

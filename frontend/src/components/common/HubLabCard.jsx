@@ -7,6 +7,7 @@ import SectionCard from './SectionCard';
 import RiskChip from './RiskChip';
 import DifficultyChip from './DifficultyChip';
 import { LAB_SERIES, doneWhen, openLabel } from '../../utils/labTeaching';
+import { tr } from '../../i18n';
 
 const oneLine = (text) => String(text || '').split('\n').map((line) => line.trim()).filter(Boolean)[0] || '';
 
@@ -25,7 +26,7 @@ const HubLabCard = ({ lab, index }) => {
         {code && <RiskChip code={code} />}
         {lab.difficulty && <DifficultyChip difficulty={lab.difficulty} />}
         {lab.completed_at && (
-          <Chip label="Complete" size="small" color="success" variant="outlined" sx={{ height: 22, '& .MuiChip-label': { fontSize: '0.72rem', fontWeight: 700 } }} />
+          <Chip label={tr('Complete')} size="small" color="success" variant="outlined" sx={{ height: 22, '& .MuiChip-label': { fontSize: '0.72rem', fontWeight: 700 } }} />
         )}
       </Box>
       <Typography sx={{ color: 'text.secondary', fontSize: '0.9375rem', lineHeight: 1.5, mb: series || done ? 1 : 1.5 }}>
@@ -38,7 +39,7 @@ const HubLabCard = ({ lab, index }) => {
       )}
       {done && (
         <Typography sx={{ fontSize: '0.875rem', color: 'text.secondary', lineHeight: 1.5, mb: 1.5 }}>
-          Done when: {done}
+          {tr('Done when: {done}', { done })}
         </Typography>
       )}
       <Button

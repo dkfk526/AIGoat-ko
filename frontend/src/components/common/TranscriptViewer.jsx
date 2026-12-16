@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { Box, Typography } from '@mui/material';
 import CodeBlock from './CodeBlock';
 import EmptyState from './EmptyState';
+import { tr } from '../../i18n';
 
 /**
  * @typedef TranscriptViewerProps
@@ -18,9 +19,9 @@ const pretty = (value) => {
   }
 };
 
-const TranscriptViewer = ({ events = [], emptyDescription = 'No transcript events yet.' }) => {
+const TranscriptViewer = ({ events = [], emptyDescription = tr('No transcript events yet.') }) => {
   if (!events.length) {
-    return <EmptyState title="No transcript" description={emptyDescription} />;
+    return <EmptyState title={tr('No transcript')} description={emptyDescription} />;
   }
   return (
     <Box>
