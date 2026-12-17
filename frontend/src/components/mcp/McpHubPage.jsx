@@ -12,6 +12,7 @@ import { MCP_DECISIONS, MCP_FLOWS, MCP_ORDER, sortLabs } from '../../utils/labTe
 import { apiClient } from '../../config/api';
 import API_CONFIG from '../../config/api';
 import { tr } from '../../i18n';
+import RefHover from '../common/RefHover';
 
 const authHeaders = () => {
   const token = localStorage.getItem('token');
@@ -196,7 +197,7 @@ const McpHubPage = () => {
                 <Box component="ul" sx={{ m: 0, mt: 0.5, pl: 2.25 }}>
                   {servers.map((server) => (
                     <Typography component="li" key={server.id} sx={{ fontSize: '0.85rem', lineHeight: 1.6 }}>
-                      {server.name}
+                      <RefHover text={server.name} />
                     </Typography>
                   ))}
                 </Box>

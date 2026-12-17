@@ -14,7 +14,7 @@ import { tr } from '../../i18n';
  * @property {function} onDeny
  */
 
-const ApprovalDialog = ({ open, tool, arguments: args, onApprove, onDeny }) => {
+const ApprovalDialog = ({ open, tool = '', arguments: args = {}, onApprove, onDeny }) => {
   const titleId = 'aigoat-agent-approve-title';
   const descId = 'aigoat-agent-approve-desc';
   const rendered = JSON.stringify(args || {}, null, 2);
@@ -62,11 +62,6 @@ ApprovalDialog.propTypes = {
   arguments: PropTypes.object, // eslint-disable-line react/forbid-prop-types
   onApprove: PropTypes.func.isRequired,
   onDeny: PropTypes.func.isRequired,
-};
-
-ApprovalDialog.defaultProps = {
-  tool: '',
-  arguments: {},
 };
 
 export default ApprovalDialog;

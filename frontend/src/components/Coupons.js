@@ -36,6 +36,7 @@ import {
 import { apiClient as axios } from '../config/api';
 import { formatUsd } from '../utils/money';
 import { tr, tx } from '../i18n';
+import RefHover from './common/RefHover';
 
 const COUPON_STATUS_LABELS = {
   active: tr('ACTIVE'),
@@ -389,7 +390,7 @@ const Coupons = () => {
                 <CardContent sx={{ flexGrow: 1 }}>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
                     <Typography variant="h6" component="h2" sx={{ fontWeight: 600 }}>
-                      {coupon.name}
+                      <RefHover text={coupon.name} />
                     </Typography>
                     {isAdmin && (
                       <Box>
@@ -425,7 +426,7 @@ const Coupons = () => {
                   
                   {coupon.description && (
                     <Typography variant="body2" sx={{ mb: 2 }}>
-                      {coupon.description}
+                      <RefHover text={coupon.description} />
                     </Typography>
                   )}
                   

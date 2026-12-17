@@ -122,11 +122,6 @@ const darkTheme = createTheme({
     ...Array(20).fill('0px 25px 50px rgba(0, 0, 0, 0.4)'),
   ],
   components: {
-    MuiCssBaseline: {
-      styleOverrides: `
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
-      `,
-    },
     MuiButton: {
       styleOverrides: {
         root: {
@@ -257,11 +252,6 @@ const lightTheme = createTheme({
   typography: commonTypography,
   shape: { borderRadius: 10 },
   components: {
-    MuiCssBaseline: {
-      styleOverrides: `
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
-      `,
-    },
     MuiButton: {
       styleOverrides: {
         root: {

@@ -19,6 +19,7 @@ import {
 import { apiClient as api } from '../config/api';
 import TicketThread, { threadOf } from './support/TicketThread';
 import { tr, tx } from '../i18n';
+import RefHover from './common/RefHover';
 
 const authHeaders = () => {
   const token = localStorage.getItem('token');
@@ -50,6 +51,9 @@ const previewOf = (ticket) => {
   const text = (last?.body || ticket.body || '').replace(/\s+/g, ' ').trim();
   return text.length > 80 ? `${text.slice(0, 80)}…` : text;
 };
+
+// 미리보기는 잘라서 보여 주지만, 참고 번역은 잘리기 전 원문 전체로 찾는다.
+const previewSourceOf = (ticket) => threadOf(ticket).at(-1)?.body || ticket.body || '';
 
 const waitingOnUs = (ticket) => {
   if (ticket.status !== 'open') return false;
@@ -265,9 +269,9 @@ const FeedbackManagement = () => {
                           {relativeTime(ticket.created_at)}
                         </Typography>
                       </Box>
-                      <Typography sx={{ fontWeight: 650, fontSize: '0.92rem' }} noWrap>{ticket.subject}</Typography>
+                      <Typography sx={{ fontWeight: 650, fontSize: '0.92rem' }} noWrap><RefHover text={ticket.subject} /></Typography>
                       <Typography sx={{ fontSize: '0.82rem', color: 'text.secondary', mb: 0.75 }} noWrap>
-                        {previewOf(ticket)}
+                        <RefHover text={previewSourceOf(ticket)}>{previewOf(ticket)}</RefHover>
                       </Typography>
                       <Box sx={{ display: 'flex', gap: 0.75 }}>
                         <Chip
@@ -308,7 +312,7 @@ const FeedbackManagement = () => {
                     </IconButton>
                   )}
                   <Box sx={{ minWidth: 0, flex: 1 }}>
-                    <Typography sx={{ fontWeight: 800, fontSize: '1.15rem' }} noWrap>{selected.subject}</Typography>
+                    <Typography sx={{ fontWeight: 800, fontSize: '1.15rem' }} noWrap><RefHover text={selected.subject} /></Typography>
                     <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
                       {tr('{username} · Request #{id} · {time}', { username: selected.username, id: selected.id, time: relativeTime(selected.created_at) })}
                     </Typography>

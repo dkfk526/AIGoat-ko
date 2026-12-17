@@ -9,6 +9,8 @@ import {
   chipSx, inset, meta, quietButton, sectionTitle,
 } from './ragStyles';
 import { tr } from '../../i18n';
+import RefHover from '../common/RefHover';
+import RefTranslation from '../common/RefTranslation';
 
 const CATEGORY_COLORS = {
   product_info: 'primary',
@@ -32,8 +34,10 @@ const DocumentCard = ({ doc, productName, categoryLabel, onEdit, onDelete }) => 
   <Box component="article" aria-label={doc.title} sx={{ ...inset, p: 1.25, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
     <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.5 }}>
       <Box sx={{ minWidth: 0, flex: 1 }}>
-        <Typography component="h3" sx={{ ...sectionTitle, fontSize: '0.9rem', overflowWrap: 'anywhere' }}>{doc.title}</Typography>
-        <Typography sx={meta}>{tr('Product: {name}', { name: productName })}</Typography>
+        <Typography component="h3" sx={{ ...sectionTitle, fontSize: '0.9rem', overflowWrap: 'anywhere' }}><RefHover text={doc.title} /></Typography>
+        <Typography sx={meta}>
+          <RefHover text={productName}>{tr('Product: {name}', { name: productName })}</RefHover>
+        </Typography>
       </Box>
       <Tooltip title={tr('Edit')}>
         <IconButton size="small" aria-label={tr('Edit {title}', { title: doc.title })} onClick={() => onEdit(doc)}>
@@ -56,6 +60,7 @@ const DocumentCard = ({ doc, productName, categoryLabel, onEdit, onDelete }) => 
     <Typography sx={{ fontSize: '0.85rem', lineHeight: 1.5, overflowWrap: 'anywhere' }}>
       {doc.content.length > 200 ? `${doc.content.substring(0, 200)}...` : doc.content}
     </Typography>
+    <RefTranslation text={doc.content} note={tr('Reference translation. The English original above is shown as stored.')} sx={{ mt: -0.5 }} />
     <Typography sx={{ ...meta, fontSize: '0.72rem' }}>
       {tr('Created: {date}', { date: new Date(doc.created_at).toLocaleDateString() })}
       {doc.embedding_id && ` | ${tr('Embedding ID: {id}', { id: doc.embedding_id })}`}

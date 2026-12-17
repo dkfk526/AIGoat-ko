@@ -20,6 +20,7 @@ import { useNavigate } from 'react-router-dom';
 import { apiClient as axios } from '../config/api';
 import { formatUsd } from '../utils/money';
 import { tr, getLanguage } from '../i18n';
+import RefHover from './common/RefHover';
 
 const DATE_LOCALE = getLanguage() === 'ko' ? 'ko-KR' : 'en-US';
 
@@ -266,7 +267,7 @@ const OrderHistory = () => {
                           />
                           <Box sx={{ flex: 1, minWidth: 0 }}>
                             <Typography sx={{ fontWeight: 600, fontSize: '0.9375rem', color: 'text.primary', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                              {item.product_name}
+                              <RefHover text={item.product_name} />
                             </Typography>
                             <Typography sx={{ fontSize: '0.8125rem', color: 'text.secondary' }}>
                               {tr('Qty {count}', { count: item.quantity })} &times; {fmt(item.price)}

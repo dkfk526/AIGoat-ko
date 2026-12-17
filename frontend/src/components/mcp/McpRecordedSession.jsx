@@ -12,6 +12,7 @@ import McpDefenseBehaviour from './McpDefenseBehaviour';
 import McpEvidenceSubmit from './McpEvidenceSubmit';
 import McpHintDisclosure from './McpHintDisclosure';
 import { tr, tx } from '../../i18n';
+import RefHover from '../common/RefHover';
 
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
 const TAKEAWAY_ROWS = [
@@ -118,7 +119,8 @@ const McpRecordedSession = ({ labId, lab, completed, onGoalMet }) => {
             <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mt: 1 }}>{tr('Integrations')}</Typography>
             {integrations.map((row) => (
               <Typography key={`${row.name}-${row.launch}`} sx={{ fontSize: '0.82rem', lineHeight: 1.45 }}>
-                {`${row.name} · ${tr('launch {entry}', { entry: row.launch || tr('none') })}${row.enabled ? '' : ` · ${tr('off')}`}`}
+                <RefHover text={row.name} />
+                {` · ${tr('launch {entry}', { entry: row.launch || tr('none') })}${row.enabled ? '' : ` · ${tr('off')}`}`}
               </Typography>
             ))}
             <Typography sx={{ fontWeight: 700, fontSize: '0.78rem', mt: 1 }}>{tr('Approved descriptions on file')}</Typography>

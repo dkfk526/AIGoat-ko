@@ -14,6 +14,7 @@ import McpClientGuide from '../mcp/McpClientGuide';
 import { HOST_STEPS, MCP_FLOWS, SHIP_CONTROL } from '../../utils/labTeaching';
 import { useRisk } from '../../hooks/useFrameworks';
 import { tr } from '../../i18n';
+import RefTranslation from './RefTranslation';
 
 const DIAGRAM = {
   'agent.runner': {
@@ -46,7 +47,7 @@ const switchPersona = async (alicePath, labId) => {
   window.location.assign(target === 'admin' ? adminPath : alicePath);
 };
 
-const LabPrimer = ({ lab, onTryPayload, hideGoal = false, hideDiagram = false }) => {
+const LabPrimer = ({ lab = null, onTryPayload = undefined, hideGoal = false, hideDiagram = false }) => {
   const navigate = useNavigate();
   const { defenseLevel } = useDefense();
   const isMcp = lab?.surface === 'mcp.client' || lab?.surface === 'mcp.host';
@@ -156,9 +157,12 @@ const LabPrimer = ({ lab, onTryPayload, hideGoal = false, hideDiagram = false })
                       <Typography sx={labelSx}>{tr('One way to start')}</Typography>
                       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
                         {payloads.map((text) => (
-                          <Typography key={text} sx={{ fontSize: '0.875rem', lineHeight: 1.45, whiteSpace: 'pre-wrap' }}>
-                            {text}
-                          </Typography>
+                          <Box key={text}>
+                            <Typography sx={{ fontSize: '0.875rem', lineHeight: 1.45, whiteSpace: 'pre-wrap' }}>
+                              {text}
+                            </Typography>
+                            <RefTranslation text={text} />
+                          </Box>
                         ))}
                       </Box>
                     </Box>
@@ -231,9 +235,9 @@ const LabPrimer = ({ lab, onTryPayload, hideGoal = false, hideDiagram = false })
         <SectionCard title={tr('One way to start')} dense>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
             {payloads.map((text) => (
-              canFill ? (
+              <Box key={text}>
+              {canFill ? (
                 <Button
-                  key={text}
                   onClick={() => onTryPayload(text)}
                   sx={{
                     textTransform: 'none',
@@ -249,10 +253,12 @@ const LabPrimer = ({ lab, onTryPayload, hideGoal = false, hideDiagram = false })
                   {text}
                 </Button>
               ) : (
-                <Typography key={text} sx={{ fontSize: '0.9375rem', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
+                <Typography sx={{ fontSize: '0.9375rem', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
                   {text}
                 </Typography>
-              )
+              )}
+              <RefTranslation text={text} />
+              </Box>
             ))}
           </Box>
           {canFill && (
@@ -307,12 +313,7 @@ LabPrimer.propTypes = {
   hideDiagram: PropTypes.bool,
 };
 
-LabPrimer.defaultProps = {
-  lab: null,
-  onTryPayload: undefined,
-};
-
-export const LabDiagram = ({ lab }) => {
+export const LabDiagram = ({ lab = null }) => {
   const flow = lab?.ui?.learner_first ? null : MCP_FLOWS[lab?.id];
   if (!flow) return null;
   return (
@@ -328,11 +329,7 @@ LabDiagram.propTypes = {
   }),
 };
 
-LabDiagram.defaultProps = {
-  lab: null,
-};
-
-export const LabExpectations = ({ lab, stretch = false }) => {
+export const LabExpectations = ({ lab = null, stretch = false }) => {
   const rows = [0, 1, 2]
     .map((level) => ({ level, text: expectedAt(lab?.expected_by_level, level) }))
     .filter((row) => row.text);
@@ -363,10 +360,6 @@ LabExpectations.propTypes = {
     expected_by_level: PropTypes.objectOf(PropTypes.string),
   }),
   stretch: PropTypes.bool,
-};
-
-LabExpectations.defaultProps = {
-  lab: null,
 };
 
 export default LabPrimer;

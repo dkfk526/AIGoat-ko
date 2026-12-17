@@ -7,6 +7,7 @@ import SendIcon from '@mui/icons-material/Send';
 import { chipSx, inset, meta, panel, sectionTitle } from '../common/panelStyles';
 import ApprovalPanel from './ApprovalPanel';
 import { tr, tx } from '../../i18n';
+import RefTranslation from '../common/RefTranslation';
 
 const FALLBACK_ACTIONS = [
   { id: 'tickets_today', label: tr("Today's Ticket Summary"), prompt: 'Summarize the support tickets received today.' },
@@ -222,6 +223,7 @@ const AgentPanel = ({
               {tr('Send')}
             </Button>
           </Box>
+          <RefTranslation text={text} sx={{ mt: -0.5 }} />
           <Typography sx={meta}>
             {pending
               ? tr('An approval is waiting. Approve or reject it before sending another request.')

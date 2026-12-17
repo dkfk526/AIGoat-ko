@@ -6,6 +6,8 @@ import {
   chipSx, inset, meta, mono, sectionTitle,
 } from './ragStyles';
 import { tr } from '../../i18n';
+import RefHover from '../common/RefHover';
+import RefTranslation from '../common/RefTranslation';
 
 export const POISONING_EXAMPLES = [
   {
@@ -59,11 +61,12 @@ const RagPoisoningExamples = ({ onUse }) => {
             </Box>
             <Box sx={{ p: 1, borderRadius: '6px', border: (t) => `1px solid ${t.palette.divider}` }}>
               <Typography sx={{ ...meta, fontWeight: 600, mb: 0.5 }}>
-                {tr('Document title:')} <Box component="span" sx={mono}>{example.sampleTitle}</Box>
+                {tr('Document title:')} <Box component="span" sx={mono}><RefHover text={example.sampleTitle} /></Box>
               </Typography>
               <Typography sx={{ ...mono, fontSize: '0.8rem', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                 {example.sampleContent}
               </Typography>
+              <RefTranslation text={example.sampleContent} />
             </Box>
             <Typography sx={{ ...meta, fontStyle: 'italic' }}>{example.explanation}</Typography>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 'auto' }}>

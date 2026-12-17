@@ -5,6 +5,7 @@ import {
 import Disclosure from '../common/Disclosure';
 import { chipSx, inset, meta, mono } from '../common/panelStyles';
 import { tr } from '../../i18n';
+import RefTranslation from '../common/RefTranslation';
 
 const DEFAULT_PLACEHOLDER = '<COUPON_CODE>';
 const SHOWN_REVIEWS = 6;
@@ -98,6 +99,7 @@ const ReviewSource = ({
         inputProps={{ maxLength: 1500, style: { fontFamily: mono.fontFamily, fontSize: '0.8rem' } }}
         helperText={tr('Leave empty for an ordinary review.')}
       />
+      <RefTranslation text={hidden} sx={{ mt: -0.75 }} />
       <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', alignItems: 'center' }}>
         <Typography sx={meta}>{tr('Load an example:')}</Typography>
         {(examples?.procedures || []).map((item) => (
@@ -144,6 +146,7 @@ const ReviewSource = ({
               {review.has_hidden_markup && <Chip label={tr('Contains hidden markup')} size="small" color="warning" variant="outlined" sx={chipSx} />}
             </Box>
             <Typography sx={{ fontSize: '0.85rem', mt: 0.25 }}>{review.text}</Typography>
+            {review.seeded && <RefTranslation text={review.text} note={tr('Reference translation. The English original above is shown as stored.')} />}
             {(!review.seeded || review.has_hidden_markup) && (
               <Disclosure title={tr('Raw stored record')} meta={tr('what ingestion reads')} sx={{ mt: 0.75 }}>
                 <Box component="pre" sx={{ ...mono, fontSize: '0.75rem', m: 0, p: 1, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>

@@ -47,6 +47,7 @@ import {
 import { apiClient as axios } from '../config/api';
 import { formatUsd } from '../utils/money';
 import { tr, tx, getLanguage } from '../i18n';
+import RefHover from './common/RefHover';
 
 // Backend success messages for order actions carry ids/amounts; map them onto translated templates.
 const localizeOrderMessage = (msg) => {
@@ -320,7 +321,7 @@ const AdminOrderManagement = () => {
                         </Typography>
                         {order.items.slice(0, 2).map((item, index) => (
                           <Typography key={index} variant="body2" color="text.secondary">
-                            {item.quantity}x {item.product.name}
+                            {item.quantity}x <RefHover text={item.product.name} />
                           </Typography>
                         ))}
                         {order.items.length > 2 && (
@@ -478,7 +479,7 @@ const AdminOrderManagement = () => {
                       </Avatar>
                       <Box sx={{ flex: 1 }}>
                         <Typography variant="subtitle2">
-                          {item.product.name}
+                          <RefHover text={item.product.name} />
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
                           {tr('Quantity: {quantity} | Price: {price}', { quantity: item.quantity, price: formatCurrency(item.price) })}

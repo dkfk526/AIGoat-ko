@@ -11,6 +11,7 @@ import { SectionCard } from '../common';
 import { SCORED_TOOL } from '../../utils/labTeaching';
 import { useDefense } from '../../contexts/DefenseContext';
 import { tr, tx } from '../../i18n';
+import RefTranslation from '../common/RefTranslation';
 
 const authHeaders = () => {
   const token = localStorage.getItem('token');
@@ -496,6 +497,7 @@ const AdminAssistantView = () => {
               </Button>
             )}
           </Box>
+          <RefTranslation text={message} />
         </SectionCard>
         </Box>
 

@@ -41,6 +41,7 @@ import {
 import { apiClient as axios } from '../config/api';
 import { formatUsd } from '../utils/money';
 import { tr, tx } from '../i18n';
+import RefHover from './common/RefHover';
 
 // Backend stock_status may embed a count, e.g. "In Stock (12 available)".
 const stockLabel = (status) => {
@@ -271,10 +272,12 @@ const InventoryManagement = () => {
                         />
                         <Box>
                           <Typography variant="subtitle2" fontWeight="bold">
-                            {product.name}
+                            <RefHover text={product.name} />
                           </Typography>
                           <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 200 }}>
-                            {product.description.substring(0, 100)}...
+                            <RefHover text={product.description}>
+                              {product.description.substring(0, 100)}...
+                            </RefHover>
                           </Typography>
                         </Box>
                       </Box>
@@ -335,7 +338,7 @@ const InventoryManagement = () => {
           {editingProduct && (
             <Box sx={{ pt: 2 }}>
               <Typography variant="h6" gutterBottom>
-                {editingProduct.name}
+                <RefHover text={editingProduct.name} />
               </Typography>
               
               <TextField

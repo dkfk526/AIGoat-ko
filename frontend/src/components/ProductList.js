@@ -39,6 +39,7 @@ import { useSearch } from '../contexts/SearchContext';
 import { StartHerePanel } from './common';
 import ReleaseVersion from './common/ReleaseVersion';
 import TrainingOffer from './common/TrainingOffer';
+import RefHover from './common/RefHover';
 import { formatUsd } from '../utils/money';
 import { tr } from '../i18n';
 
@@ -954,7 +955,7 @@ const ProductList = () => {
                         color: (t) => t.palette.custom?.text?.heading ?? 'text.primary',
                       }}
                     >
-                      {product.name}
+                      <RefHover text={product.name} />
                     </Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4, mb: 0.75 }}>
                       <Rating value={product.average_rating || product.rating || 0} precision={0.5} size="small" readOnly sx={{ fontSize: '0.85rem' }} />
