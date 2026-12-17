@@ -20,6 +20,7 @@ import { useTheme } from '@mui/material/styles';
 import CheckoutForm from './CheckoutForm';
 import { formatUsd } from '../utils/money';
 import { tr } from '../i18n';
+import RefHover from './common/RefHover';
 
 const Cart = () => {
   const theme = useTheme();
@@ -206,7 +207,7 @@ const Cart = () => {
                       mb: 0.25, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                     }}
                   >
-                    {item.product_name}
+                    <RefHover text={item.product_name} />
                   </Typography>
                   <Typography sx={{ fontWeight: 800, fontSize: '0.9375rem', color: (t) => t.palette.custom?.brand?.primary ?? 'primary.main', mb: 1 }}>
                     {formatUsd(item.product_price)}

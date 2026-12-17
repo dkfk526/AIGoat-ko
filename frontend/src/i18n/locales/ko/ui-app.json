@@ -444,5 +444,16 @@
   "Ollama service is not available": "Ollama 서비스를 사용할 수 없습니다",
   "Model context has been reset successfully": "모델 컨텍스트를 초기화했습니다",
   "Cannot reach the server. Check that the AIGoat backend is running, then try again.": "서버에 연결할 수 없습니다. AIGoat 백엔드가 실행 중인지 확인한 뒤 다시 시도하세요.",
-  "Login failed. Please try again.": "로그인에 실패했습니다. 다시 시도하세요."
+  "Login failed. Please try again.": "로그인에 실패했습니다. 다시 시도하세요.",
+  "Make": "브랜드",
+  "Model": "모델",
+  "Manufacturer": "제조사",
+  "Country of origin": "원산지",
+  "Item weight": "무게",
+  "Product dimensions": "크기",
+  "Material": "소재",
+  "Color": "색상",
+  "Size": "사이즈",
+  "Care instructions": "관리 방법",
+  "Warranty": "보증"
 }

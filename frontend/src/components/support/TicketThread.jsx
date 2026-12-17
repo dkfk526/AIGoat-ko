@@ -4,6 +4,7 @@ import { alpha } from '@mui/material/styles';
 import { AttachFile as AttachFileIcon, Send as SendIcon } from '@mui/icons-material';
 import { apiClient as api } from '../../config/api';
 import { tr } from '../../i18n';
+import RefTranslation from '../common/RefTranslation';
 
 const authHeaders = () => {
   const token = localStorage.getItem('token');
@@ -135,6 +136,7 @@ const TicketThread = ({
                 }}
                 >
                   <Typography sx={{ whiteSpace: 'pre-wrap', fontSize: '0.95rem' }}>{message.body}</Typography>
+                  <RefTranslation text={message.body} note={tr('Reference translation. The English original above is shown as stored.')} />
                   {message.attachment_name && (
                     <Box
                       component="button"

@@ -33,6 +33,7 @@ import { useTheme, alpha } from '@mui/material/styles';
 import { useNavigate } from 'react-router-dom';
 import { apiClient as axios } from '../config/api';
 import { tr, tx } from '../i18n';
+import RefHover from './common/RefHover';
 
 const steps = [tr('Cart Review'), tr('Shipping Information'), tr('Payment Details'), tr('Order Confirmation')];
 
@@ -298,7 +299,7 @@ const CheckoutForm = ({ cart, onBack }) => {
                   </Grid>
                   <Grid item xs={6}>
                     <Typography variant="subtitle1" sx={{ color: (t) => t.palette.custom?.text?.body ?? t.palette.text.primary }}>
-                      {item.product_name}
+                      <RefHover text={item.product_name} />
                     </Typography>
                     <Typography variant="body2" sx={{ color: (t) => t.palette.custom?.text?.muted ?? t.palette.text.secondary }}>
                       {tr('Quantity: {count}', { count: item.quantity })}

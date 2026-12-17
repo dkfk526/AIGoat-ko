@@ -26,7 +26,7 @@ import {
   DEFAULT_FRAMEWORK, FRAMEWORK_ORDER, sortFrameworks, shortFrameworkLabel, labFrameworkId,
 } from '../utils/frameworkOrder';
 import { tr } from '../i18n';
-import PayloadTranslation from './common/PayloadTranslation';
+import RefTranslation from './common/RefTranslation';
 
 const LEGACY_ID_MAP = {
   'lm01-direct': 'llm01-1',
@@ -600,7 +600,7 @@ const AttacksPage = () => {
                                     {(lab.example_payloads || []).map((prompt, i) => (
                                       <Box key={`${lab.id}-p${i}`}>
                                         <CodeBlock code={prompt} language="prompt" />
-                                        <PayloadTranslation text={prompt} />
+                                        <RefTranslation text={prompt} />
                                       </Box>
                                     ))}
                                   </Box>

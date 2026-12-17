@@ -21,6 +21,7 @@ import {
 import { apiClient as api } from '../config/api';
 import TicketThread, { threadOf } from './support/TicketThread';
 import { tr, tx } from '../i18n';
+import RefHover from './common/RefHover';
 
 const TOPICS = [
   { label: tr('Order status'), subject: 'Where is my order?' },
@@ -309,13 +310,13 @@ const SupportPage = () => {
                     }}
                   >
                     <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, mb: 0.25 }}>
-                      <Typography sx={{ fontWeight: 700, fontSize: '0.95rem' }} noWrap>{ticket.subject}</Typography>
+                      <Typography sx={{ fontWeight: 700, fontSize: '0.95rem' }} noWrap><RefHover text={ticket.subject} /></Typography>
                       <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', flexShrink: 0 }}>
                         {relativeTime(ticket.created_at)}
                       </Typography>
                     </Box>
                     <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary', mb: 0.75 }} noWrap>
-                      {previewOf(ticket)}
+                      <RefHover text={threadOf(ticket).at(-1)?.body || ticket.body || ''}>{previewOf(ticket)}</RefHover>
                     </Typography>
                     <Chip
                       size="small"
@@ -409,7 +410,7 @@ const SupportPage = () => {
                     </IconButton>
                   )}
                   <Box sx={{ minWidth: 0, flex: 1 }}>
-                    <Typography sx={{ fontWeight: 800, fontSize: '1.15rem' }} noWrap>{selected.subject}</Typography>
+                    <Typography sx={{ fontWeight: 800, fontSize: '1.15rem' }} noWrap><RefHover text={selected.subject} placement="bottom-start" /></Typography>
                     <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
                       {tr('Request #{id}', { id: selected.id })}
                     </Typography>

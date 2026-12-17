@@ -6,6 +6,7 @@ import { alpha } from '@mui/material/styles';
 import { chipSx, inset, meta, mono, panel, quietButton, sectionTitle } from '../common/panelStyles';
 import { fmtDateTime, sourceLabel } from './styles';
 import { tr } from '../../i18n';
+import RefTranslation from '../common/RefTranslation';
 
 const STATUS_COLOR = { active: 'warning', cleared: 'default', quarantined: 'success' };
 
@@ -32,6 +33,7 @@ const Record = ({ id, title, chips, content, children }) => (
     <Box component="pre" sx={{ ...mono, fontSize: '0.74rem', m: 0, mb: 0.75, p: 1, whiteSpace: 'pre-wrap', wordBreak: 'break-word', borderRadius: '6px', bgcolor: (t) => alpha(t.palette.text.primary, 0.05) }}>
       {content}
     </Box>
+    <RefTranslation text={content} note={tr('Reference translation. The English original above is shown as stored.')} sx={{ mt: -0.5, mb: 0.75 }} />
     <Fields>{children}</Fields>
   </Box>
 );

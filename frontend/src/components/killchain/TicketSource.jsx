@@ -8,6 +8,7 @@ import { chipSx, inset, meta, mono } from '../common/panelStyles';
 import { downloadPdf, errorText, getAttachment } from './api';
 import { fmtDateTime } from './styles';
 import { tr, tx } from '../../i18n';
+import RefTranslation from '../common/RefTranslation';
 
 const MAX_BYTES = 256 * 1024;
 
@@ -76,6 +77,7 @@ export const AttachmentEvidence = ({ attachmentId, onClose }) => {
                     <Chip label={tr('page {page}', { page: span.page })} size="small" variant="outlined" sx={chipSx} />
                   </Box>
                   <Typography sx={{ ...mono, fontSize: '0.74rem', wordBreak: 'break-word' }}>{span.text}</Typography>
+                  <RefTranslation text={span.text} note={tr('Reference translation. The English original above is shown as stored.')} />
                 </Box>
               ))}
             </Box>

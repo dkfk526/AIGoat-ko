@@ -9,6 +9,7 @@ import { NODE_BY_ID, TRUST_BOUNDARIES } from '../../data/threatModeling/architec
 import { labPath } from '../../utils/taxonomyLinks';
 import { Body, ClaimList, ClaimRow, EvidenceChip, FlagChip, SubHeading } from './labels';
 import { tr } from '../../i18n';
+import RefHover from '../common/RefHover';
 
 const Group = ({ id, title, children, defaultExpanded = false, count }) => (
   <Accordion
@@ -84,7 +85,7 @@ const LensView = ({ lensId, lens }) => {
         <>
           <Block title={tr('MITRE ATLAS techniques (IDs checked in the ATLAS data)')}>
             <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
-              {lens.atlas.map((a) => <Chip key={a.id} size="small" variant="outlined" label={`${a.id} ${a.name}`} />)}
+              {lens.atlas.map((a) => <Chip key={a.id} size="small" variant="outlined" label={<>{a.id}{' '}<RefHover text={a.name} /></>} />)}
             </Box>
           </Block>
           <Block title={tr('OWASP weakness classes')}>

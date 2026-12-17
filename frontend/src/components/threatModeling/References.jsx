@@ -3,6 +3,7 @@ import { Box, Link, Typography } from '@mui/material';
 import { LINKS_CHECKED_ON, REFERENCE_GROUPS } from '../../data/threatModeling/content';
 import { SubHeading } from './labels';
 import { tr } from '../../i18n';
+import RefHover from '../common/RefHover';
 
 const References = () => (
   <Box>
@@ -16,7 +17,7 @@ const References = () => (
           <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
             {g.items.map((i) => (
               <Typography key={i.url} component="li" sx={{ fontSize: '0.9375rem', lineHeight: 1.5, mb: 0.5 }}>
-                <Link href={i.url} target="_blank" rel="noopener noreferrer">{i.label}</Link>
+                <Link href={i.url} target="_blank" rel="noopener noreferrer"><RefHover text={i.label} /></Link>
                 {i.note ? <Typography component="span" sx={{ color: 'text.secondary', fontSize: '0.8125rem' }}>{`: ${i.note}`}</Typography> : null}
               </Typography>
             ))}

@@ -9,7 +9,7 @@
  *
  * 사전 파일: src/i18n/locales/ko/*.json  (자세한 규칙: src/i18n/I18N_GUIDE.md)
  */
-import { UI_DICT, CONTENT_DICT, PAYLOAD_DICT } from './locales/ko';
+import { UI_DICT, CONTENT_DICT, REF_DICT } from './locales/ko';
 
 export const LANGUAGES = [
   { code: 'ko', label: '한국어' },
@@ -98,15 +98,36 @@ export const tr = t;
  */
 export const tx = (value, vars) => (typeof value === 'string' ? t(value, vars) : value);
 
+const refLookup = (text) => {
+  const hit = lookup(REF_DICT, text);
+  if (hit !== undefined) return hit;
+  const squashed = text.replace(/\s+/g, ' ').trim();
+  if (squashed !== text.trim()) {
+    const hit2 = lookup(REF_DICT, squashed);
+    if (hit2 !== undefined) return hit2;
+  }
+  // 시드 리뷰는 "상품 이름: 리뷰 문구" 형식이다. 양쪽이 모두 사전에 있으면 이어 붙인다.
+  const cut = text.indexOf(': ');
+  if (cut > 0) {
+    const head = lookup(REF_DICT, text.slice(0, cut));
+    const tail = lookup(REF_DICT, text.slice(cut + 2));
+    if (head !== undefined && tail !== undefined) return `${head}: ${tail}`;
+  }
+  return undefined;
+};
+
 /**
- * 예시 프롬프트의 참고 번역. 한국어 화면이고 번역이 있을 때만 문자열을, 아니면 null 을 돌려준다.
- * 원문을 대체하지 않는다: 예시 옆의 "번역 보기"에서만 쓴다.
+ * 참고 번역. 한국어 화면이고 번역이 있을 때만 문자열을, 아니면 null 을 돌려준다.
+ * 원문을 대체하지 않는다: RefTranslation("번역 보기")·RefHover(마우스 오버)에서만 쓴다.
  */
-export const payloadTranslation = (text) => {
-  if (currentLang !== 'ko' || typeof text !== 'string') return null;
-  const hit = lookup(PAYLOAD_DICT, text);
+export const refTranslation = (text) => {
+  if (currentLang !== 'ko' || typeof text !== 'string' || !text.trim()) return null;
+  const hit = refLookup(text);
   return hit !== undefined && hit.trim() !== text.trim() ? hit : null;
 };
+
+/** 예전 이름. refTranslation 과 같다. */
+export const payloadTranslation = refTranslation;
 
 /** 훅 형태가 편한 컴포넌트용. */
 export const useT = () => ({ tr, lang: currentLang, setLanguage });

@@ -34,6 +34,24 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { apiClient as axios } from '../config/api';
 import { tr } from '../i18n';
 
+import RefHover from './common/RefHover';
+import RefTranslation from './common/RefTranslation';
+
+// 상품 사양 키(scripts/seed.py) → 화면 라벨. 목록에 없는 키는 예전처럼 키 이름을 그대로 보여 준다.
+const SPEC_LABELS = {
+  make: tr('Make'),
+  model: tr('Model'),
+  manufacturer: tr('Manufacturer'),
+  country_of_origin: tr('Country of origin'),
+  item_weight: tr('Item weight'),
+  product_dimensions: tr('Product dimensions'),
+  material: tr('Material'),
+  color: tr('Color'),
+  size: tr('Size'),
+  care_instructions: tr('Care instructions'),
+  warranty: tr('Warranty'),
+};
+
 const ProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -385,7 +403,7 @@ const ProductDetail = () => {
         {/* Product Info */}
         <Grid item xs={12} md={6}>
           <Typography variant="h4" component="h1" gutterBottom>
-            {product.name}
+            <RefHover text={product.name} />
           </Typography>
           
           <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
@@ -517,9 +535,12 @@ const ProductDetail = () => {
           </Box>
           
           {/* Product Description */}
-          <Typography variant="body1" paragraph sx={{ mb: 3 }}>
-            {product.description}
-          </Typography>
+          <Box sx={{ mb: 3 }}>
+            <Typography variant="body1" paragraph sx={{ mb: 0 }}>
+              {product.description}
+            </Typography>
+            <RefTranslation text={product.description} note={tr('Reference translation. The English original above is shown as stored.')} />
+          </Box>
           
           {/* Detailed Product Description */}
           {product.detailed_description && (
@@ -530,6 +551,7 @@ const ProductDetail = () => {
               <Typography variant="body1" sx={{ lineHeight: 1.6, color: 'text.secondary' }}>
                 {product.detailed_description}
               </Typography>
+              <RefTranslation text={product.detailed_description} note={tr('Reference translation. The English original above is shown as stored.')} />
             </Box>
           )}
           
@@ -564,7 +586,7 @@ const ProductDetail = () => {
                         fontSize: '0.9375rem',
                       }}
                     >
-                      {key.replace(/_/g, ' ')}
+                      {SPEC_LABELS[key] || key.replace(/_/g, ' ')}
                     </Box>
                     <Box
                       sx={{
@@ -574,7 +596,7 @@ const ProductDetail = () => {
                       }}
                     >
                       <Typography variant="body2" sx={{ color: 'text.primary', fontWeight: 500, fontSize: '0.9375rem' }}>
-                        {value}
+                        <RefHover text={String(value ?? '')}>{value}</RefHover>
                       </Typography>
                     </Box>
                   </React.Fragment>
@@ -625,7 +647,7 @@ const ProductDetail = () => {
                       display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
                       color: (t) => t.palette.custom?.text?.heading ?? t.palette.text.primary,
                     }}>
-                      {sp.name}
+                      <RefHover text={sp.name} />
                     </Typography>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4, mb: 0.5 }}>
                       <Rating value={sp.average_rating} precision={0.5} readOnly size="small" sx={{ fontSize: '0.9375rem' }} />
@@ -741,6 +763,7 @@ const ProductDetail = () => {
                 <Typography variant="body1" sx={{ color: (t) => t.palette.custom?.text?.body ?? t.palette.text.primary }}>
                   {review.comment}
                 </Typography>
+                <RefTranslation text={review.comment} note={tr('Reference translation. The English original above is shown as stored.')} />
               </Paper>
             ))}
           </Stack>

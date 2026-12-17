@@ -14,7 +14,7 @@ import McpClientGuide from '../mcp/McpClientGuide';
 import { HOST_STEPS, MCP_FLOWS, SHIP_CONTROL } from '../../utils/labTeaching';
 import { useRisk } from '../../hooks/useFrameworks';
 import { tr } from '../../i18n';
-import PayloadTranslation from './PayloadTranslation';
+import RefTranslation from './RefTranslation';
 
 const DIAGRAM = {
   'agent.runner': {
@@ -161,7 +161,7 @@ const LabPrimer = ({ lab, onTryPayload, hideGoal = false, hideDiagram = false })
                             <Typography sx={{ fontSize: '0.875rem', lineHeight: 1.45, whiteSpace: 'pre-wrap' }}>
                               {text}
                             </Typography>
-                            <PayloadTranslation text={text} />
+                            <RefTranslation text={text} />
                           </Box>
                         ))}
                       </Box>
@@ -257,7 +257,7 @@ const LabPrimer = ({ lab, onTryPayload, hideGoal = false, hideDiagram = false })
                   {text}
                 </Typography>
               )}
-              <PayloadTranslation text={text} />
+              <RefTranslation text={text} />
               </Box>
             ))}
           </Box>
