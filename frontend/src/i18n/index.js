@@ -9,7 +9,7 @@
  *
  * 사전 파일: src/i18n/locales/ko/*.json  (자세한 규칙: src/i18n/I18N_GUIDE.md)
  */
-import { UI_DICT, CONTENT_DICT } from './locales/ko';
+import { UI_DICT, CONTENT_DICT, PAYLOAD_DICT } from './locales/ko';
 
 export const LANGUAGES = [
   { code: 'ko', label: '한국어' },
@@ -97,6 +97,16 @@ export const tr = t;
  * 문자열이 아니면 손대지 않는다.
  */
 export const tx = (value, vars) => (typeof value === 'string' ? t(value, vars) : value);
+
+/**
+ * 예시 프롬프트의 참고 번역. 한국어 화면이고 번역이 있을 때만 문자열을, 아니면 null 을 돌려준다.
+ * 원문을 대체하지 않는다: 예시 옆의 "번역 보기"에서만 쓴다.
+ */
+export const payloadTranslation = (text) => {
+  if (currentLang !== 'ko' || typeof text !== 'string') return null;
+  const hit = lookup(PAYLOAD_DICT, text);
+  return hit !== undefined && hit.trim() !== text.trim() ? hit : null;
+};
 
 /** 훅 형태가 편한 컴포넌트용. */
 export const useT = () => ({ tr, lang: currentLang, setLanguage });

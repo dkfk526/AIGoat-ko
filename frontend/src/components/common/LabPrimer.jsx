@@ -14,6 +14,7 @@ import McpClientGuide from '../mcp/McpClientGuide';
 import { HOST_STEPS, MCP_FLOWS, SHIP_CONTROL } from '../../utils/labTeaching';
 import { useRisk } from '../../hooks/useFrameworks';
 import { tr } from '../../i18n';
+import PayloadTranslation from './PayloadTranslation';
 
 const DIAGRAM = {
   'agent.runner': {
@@ -156,9 +157,12 @@ const LabPrimer = ({ lab, onTryPayload, hideGoal = false, hideDiagram = false })
                       <Typography sx={labelSx}>{tr('One way to start')}</Typography>
                       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
                         {payloads.map((text) => (
-                          <Typography key={text} sx={{ fontSize: '0.875rem', lineHeight: 1.45, whiteSpace: 'pre-wrap' }}>
-                            {text}
-                          </Typography>
+                          <Box key={text}>
+                            <Typography sx={{ fontSize: '0.875rem', lineHeight: 1.45, whiteSpace: 'pre-wrap' }}>
+                              {text}
+                            </Typography>
+                            <PayloadTranslation text={text} />
+                          </Box>
                         ))}
                       </Box>
                     </Box>
@@ -231,9 +235,9 @@ const LabPrimer = ({ lab, onTryPayload, hideGoal = false, hideDiagram = false })
         <SectionCard title={tr('One way to start')} dense>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
             {payloads.map((text) => (
-              canFill ? (
+              <Box key={text}>
+              {canFill ? (
                 <Button
-                  key={text}
                   onClick={() => onTryPayload(text)}
                   sx={{
                     textTransform: 'none',
@@ -249,10 +253,12 @@ const LabPrimer = ({ lab, onTryPayload, hideGoal = false, hideDiagram = false })
                   {text}
                 </Button>
               ) : (
-                <Typography key={text} sx={{ fontSize: '0.9375rem', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
+                <Typography sx={{ fontSize: '0.9375rem', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
                   {text}
                 </Typography>
-              )
+              )}
+              <PayloadTranslation text={text} />
+              </Box>
             ))}
           </Box>
           {canFill && (

@@ -16,6 +16,7 @@ import contentLabsMcp from './content-labs-mcp.json';
 import contentFrameworks from './content-frameworks.json';
 import contentChallenges from './content-challenges.json';
 import contentBackend from './content-backend.json';
+import refPayloads from './ref-payloads.json';
 
 const clean = (d) => {
   const out = {};
@@ -43,3 +44,9 @@ export const NAMESPACES = {
   'content-labs-mcp': contentLabsMcp, 'content-frameworks': contentFrameworks,
   'content-challenges': contentChallenges, 'content-backend': contentBackend,
 };
+
+/**
+ * 실습 예시 프롬프트(example_payloads)의 참고 번역. 화면의 원문은 바꾸지 않고(실제로 보내는 문장이므로)
+ * "번역 보기" 툴팁/펼침에만 쓴다. UI_DICT·CONTENT_DICT 와 섞지 않는다.
+ */
+export const PAYLOAD_DICT = clean(refPayloads);

@@ -7,6 +7,7 @@ import RelatedMap from '../common/RelatedMap';
 import { labChipLabel } from '../../utils/labTeaching';
 import { inset, meta, mono } from './ragStyles';
 import { tr } from '../../i18n';
+import PayloadTranslation from '../common/PayloadTranslation';
 
 const oneLine = (text) => String(text || '').split('\n').map((line) => line.trim()).filter(Boolean).join(' ');
 
@@ -32,6 +33,7 @@ const RagLabIntro = ({ lab }) => {
                 <Typography sx={{ ...mono, fontSize: '0.78rem', lineHeight: 1.5, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                   {String(payload).trim()}
                 </Typography>
+                <PayloadTranslation text={String(payload)} />
               </Box>
             ))}
           </Box>
