@@ -57,6 +57,7 @@ const ProductDetail = () => {
   const navigate = useNavigate();
   const [product, setProduct] = useState(null);
   const [reviews, setReviews] = useState([]);
+  const [reviewsNeedLogin, setReviewsNeedLogin] = useState(false);
   const [similarProducts, setSimilarProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -90,10 +91,21 @@ const ProductDetail = () => {
   };
 
   const fetchReviews = async () => {
+    // /api/reviews 는 백엔드 미들웨어에서 로그인이 필요하다. 토큰이 없으면 요청하지 않고 안내만 보여 준다.
+    const token = localStorage.getItem('token');
+    if (!token) {
+      setReviews([]);
+      setReviewsNeedLogin(true);
+      return;
+    }
     try {
-      const response = await axios.get(`/api/reviews/${id}/`);
+      const response = await axios.get(`/api/reviews/${id}/`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       setReviews(response.data);
+      setReviewsNeedLogin(false);
     } catch (error) {
+      if (error.response?.status === 401) setReviewsNeedLogin(true);
       console.error('Error fetching reviews:', error);
     }
   };
@@ -778,7 +790,9 @@ const ProductDetail = () => {
             }}
           >
             <Typography variant="body1" sx={{ color: 'text.secondary' }}>
-              {tr('No reviews yet. Be the first to review this product!')}
+              {reviewsNeedLogin
+                ? tr('Log in to read reviews.')
+                : tr('No reviews yet. Be the first to review this product!')}
             </Typography>
           </Paper>
         )}

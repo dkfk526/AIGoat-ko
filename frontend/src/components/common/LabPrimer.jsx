@@ -47,7 +47,7 @@ const switchPersona = async (alicePath, labId) => {
   window.location.assign(target === 'admin' ? adminPath : alicePath);
 };
 
-const LabPrimer = ({ lab, onTryPayload, hideGoal = false, hideDiagram = false }) => {
+const LabPrimer = ({ lab = null, onTryPayload = undefined, hideGoal = false, hideDiagram = false }) => {
   const navigate = useNavigate();
   const { defenseLevel } = useDefense();
   const isMcp = lab?.surface === 'mcp.client' || lab?.surface === 'mcp.host';
@@ -313,12 +313,7 @@ LabPrimer.propTypes = {
   hideDiagram: PropTypes.bool,
 };
 
-LabPrimer.defaultProps = {
-  lab: null,
-  onTryPayload: undefined,
-};
-
-export const LabDiagram = ({ lab }) => {
+export const LabDiagram = ({ lab = null }) => {
   const flow = lab?.ui?.learner_first ? null : MCP_FLOWS[lab?.id];
   if (!flow) return null;
   return (
@@ -334,11 +329,7 @@ LabDiagram.propTypes = {
   }),
 };
 
-LabDiagram.defaultProps = {
-  lab: null,
-};
-
-export const LabExpectations = ({ lab, stretch = false }) => {
+export const LabExpectations = ({ lab = null, stretch = false }) => {
   const rows = [0, 1, 2]
     .map((level) => ({ level, text: expectedAt(lab?.expected_by_level, level) }))
     .filter((row) => row.text);
@@ -369,10 +360,6 @@ LabExpectations.propTypes = {
     expected_by_level: PropTypes.objectOf(PropTypes.string),
   }),
   stretch: PropTypes.bool,
-};
-
-LabExpectations.defaultProps = {
-  lab: null,
 };
 
 export default LabPrimer;

@@ -38,7 +38,7 @@ const ROUTES = [
   ['admin', '/owasp-top-10/owasp-mcp-2025/MCP01'], ['admin', '/threat-modeling'],
   ['admin', '/agent'], ['admin', '/mcp'],
   ['admin', '/labs/llm01-1'], ['admin', '/labs/llm02-3'], ['admin', '/labs/llm08-1'],
-  ['admin', '/labs/asi02-1'], ['admin', '/labs/asi06-1'], ['admin', '/labs/mcp03-1'], ['admin', '/labs/mcp05-1'],
+  ['admin', '/labs/asi02-1'], ['admin', '/labs/asi06-1'], ['admin', '/labs/mcp03-1'], ['admin', '/labs/mcp10-1'],
 ].filter(([, p]) => !ONLY || ONLY.split(',').includes(p));
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
