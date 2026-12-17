@@ -11,7 +11,7 @@ import {
 import { useTheme, alpha } from '@mui/material/styles';
 import { useNavigate } from 'react-router-dom';
 import { apiClient as axios } from '../config/api';
-import { tr } from '../i18n';
+import { tr, tx } from '../i18n';
 
 const Login = () => {
   const [formData, setFormData] = useState({
@@ -51,7 +51,19 @@ const Login = () => {
         }
       }
     } catch (error) {
-      setError(tr('Invalid credentials. Try: alice/password123, bob/password123, charlie/password123, frank/password123, or admin/admin123'));
+      const status = error.response?.status;
+      const detail = error.response?.data?.detail;
+      if (!error.response) {
+        setError(tr('Cannot reach the server. Check that the AIGoat backend is running, then try again.'));
+      } else if (status === 401 || status === 404) {
+        setError(tr('Invalid credentials. Try: alice/password123, bob/password123, charlie/password123, frank/password123, or admin/admin123'));
+      } else if (typeof detail === 'string' && detail) {
+        setError(tx(detail));
+      } else if (Array.isArray(detail)) {
+        setError(detail.map((d) => tx(d.msg)).join('. '));
+      } else {
+        setError(tr('Login failed. Please try again.'));
+      }
     } finally {
       setLoading(false);
     }

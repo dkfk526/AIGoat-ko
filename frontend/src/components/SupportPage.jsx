@@ -38,7 +38,7 @@ const authHeaders = () => {
 const errorText = (err, fallback) => {
   const detail = err.response?.data?.detail;
   if (Array.isArray(detail)) {
-    return detail.map((item) => item.msg || String(item)).join(' ');
+    return detail.map((item) => tx(item.msg || String(item))).join(' ');
   }
   if (typeof detail === 'string' && detail) return tx(detail);
   return fallback;

@@ -46,6 +46,6 @@ export const errorText = (error, fallback = tr('The request failed.')) => {
   if (status === 403) return tr('This lab needs an administrator. Sign in as admin / admin123.');
   const detail = error?.response?.data?.detail;
   if (typeof detail === 'string' && detail) return tx(detail);
-  if (Array.isArray(detail) && detail[0]?.msg) return String(detail[0].msg);
+  if (Array.isArray(detail) && detail[0]?.msg) return tx(String(detail[0].msg));
   return fallback;
 };

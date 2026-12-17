@@ -75,7 +75,7 @@ const SignUp = () => {
       if (typeof detail === 'string') {
         setError(tx(detail));
       } else if (Array.isArray(detail)) {
-        setError(detail.map((d) => d.msg).join('. '));
+        setError(detail.map((d) => tx(d.msg)).join('. '));
       } else {
         setError(tr('Signup failed. Please try again.'));
       }
